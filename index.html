@@ -707,8 +707,934 @@ header img[alt="Logo MAGU"],
   }
 }
 
+
+/* ===== Inventario + recetas ===== */
+.inventory-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.inventory-kpi{background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px;min-width:0}
+.inventory-kpi span{display:block;font-size:8px;text-transform:uppercase;font-weight:900;color:var(--muted);letter-spacing:.04em}
+.inventory-kpi strong{display:block;margin-top:4px;font-size:19px;color:var(--navy)}
+.inventory-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#F2F5F9;padding:4px;border-radius:13px;margin-bottom:11px}
+.inventory-tab{border:0;background:transparent;border-radius:10px;min-height:38px;font-weight:900;color:var(--muted);font-size:10px}
+.inventory-tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(10,40,87,.06)}
+.inventory-panel{display:none}.inventory-panel.active{display:block}
+.inventory-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.inventory-actions p{margin:0;font-size:9px;color:var(--muted);line-height:1.35}
+.inventory-actions button{flex:0 0 auto}
+.material-list,.recipe-list{display:grid;gap:9px}
+.material-card,.recipe-card{border:1px solid var(--line);border-radius:15px;background:#fff;padding:12px;min-width:0}
+.material-top,.recipe-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.material-name,.recipe-name{font-size:12px;font-weight:950;color:var(--navy);line-height:1.2}
+.material-unit,.recipe-meta{font-size:8px;color:var(--muted);margin-top:2px}
+.material-stock{font-size:18px;font-weight:950;color:var(--navy);white-space:nowrap}
+.material-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.material-stat{background:#F8FAFD;border-radius:10px;padding:8px;min-width:0}
+.material-stat span{display:block;font-size:7px;color:var(--muted);text-transform:uppercase;font-weight:900}
+.material-stat b{display:block;font-size:10px;color:var(--navy);margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.material-stat.low b{color:#A9574B}
+.material-actions{display:flex;gap:6px;margin-top:9px}
+.material-actions button{flex:1;min-height:35px;border-radius:10px;font-size:9px;font-weight:900}
+.recipe-card{cursor:pointer}.recipe-card:active{transform:scale(.99)}
+.recipe-ingredients{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.recipe-chip{font-size:7.5px;padding:5px 7px;border-radius:999px;background:#F3F6FA;color:#536273;font-weight:800}
+.recipe-empty{font-size:9px;color:var(--muted);margin-top:8px}
+.stock-progress{height:6px;background:#EDF1F5;border-radius:999px;overflow:hidden;margin-top:8px}
+.stock-progress i{display:block;height:100%;background:var(--navy);border-radius:999px}
+.stock-progress.low i{background:#A9574B}
+.inventory-note{font-size:8px;color:var(--muted);line-height:1.45;margin:8px 2px 0}
+.recipe-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 30px;gap:6px;align-items:end;margin-bottom:7px}
+.recipe-row .field{margin:0}
+.recipe-row button{height:42px;border:1px solid var(--line);background:#fff;border-radius:10px;color:#8C5960;font-weight:950}
+.recipe-add{width:100%;min-height:39px;border:1px dashed #BFCBDD;background:#F8FAFD;border-radius:11px;color:var(--navy);font-size:9px;font-weight:900}
+.stock-add-card{background:var(--blue-soft);border-radius:14px;padding:11px;margin-bottom:10px}
+.stock-add-card small{display:block;color:var(--muted);font-size:8px;margin-top:3px}
+.inventory-empty{padding:20px 10px;text-align:center;color:var(--muted);font-size:9px}
+.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.bottom-nav .nav-btn span{font-size:7px}
+.bottom-nav .nav-btn svg{width:19px;height:19px}
+.nav-add-order .nav-plus{width:38px;height:38px;font-size:25px}
+@media(max-width:370px){
+  .bottom-nav .nav-btn span{font-size:6.3px}
+  .inventory-summary{grid-template-columns:1fr 1fr}
+  .inventory-summary .inventory-kpi:last-child{grid-column:1/-1}
+}
+
+
+/* ===== Finanzas estandarizadas + costo de receta ===== */
+.breakdown-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.6fr) 76px 82px 96px 34px!important;
+  gap:6px!important;
+  align-items:end!important;
+  padding:9px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:#fff;
+}
+.breakdown-row .mini-field{min-width:0}
+.breakdown-row .mini-field label{
+  display:block;font-size:7px;font-weight:900;text-transform:uppercase;
+  color:var(--muted);margin:0 0 4px 2px;letter-spacing:.03em
+}
+.breakdown-row .mini-field input,
+.breakdown-row .mini-field select{
+  width:100%;min-width:0;padding:9px 7px!important;border:1px solid var(--line);
+  border-radius:9px;background:#fff;font-size:9px
+}
+.breakdown-remove{align-self:end!important;height:36px!important;width:34px!important}
+.recipe-cost{
+  margin-top:8px;padding:8px 9px;border-radius:10px;background:#F7F9FC;
+  display:flex;justify-content:space-between;gap:8px;align-items:center
+}
+.recipe-cost span{font-size:7.5px;color:var(--muted);font-weight:850}
+.recipe-cost strong{font-size:10px;color:var(--navy);white-space:nowrap}
+.recipe-cost small{display:block;font-size:6.8px;color:var(--muted);margin-top:2px}
+.receipt-qty{display:block;font-size:7px;color:var(--muted);font-weight:700;margin-top:2px}
+@media(max-width:520px){
+  .breakdown-row{
+    grid-template-columns:minmax(0,1fr) 72px 72px 30px!important;
+  }
+  .breakdown-row .concept-field{grid-column:1/-1}
+  .breakdown-row .cost-field{grid-column:1/2}
+  .breakdown-row .qty-field{grid-column:2/3}
+  .breakdown-row .unit-field{grid-column:3/4}
+  .breakdown-row .breakdown-remove{grid-column:4/5}
+}
+
+
+/* ===== Empaques + margen y rentabilidad ===== */
+.packaging-list{display:grid;gap:9px}
+.packaging-card{border:1px solid var(--line);border-radius:15px;background:#fff;padding:11px}
+.packaging-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.packaging-name{font-size:10px;font-weight:950;color:var(--navy)}
+.packaging-meta{font-size:7.5px;color:var(--muted);margin-top:3px;font-weight:750}
+.packaging-cost{text-align:right}
+.packaging-cost span{display:block;font-size:6.8px;color:var(--muted);font-weight:850;text-transform:uppercase}
+.packaging-cost strong{font-size:12px;color:var(--navy)}
+.packaging-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.packaging-stat{background:#F7F9FC;border-radius:10px;padding:7px}
+.packaging-stat span{display:block;font-size:6.5px;color:var(--muted);font-weight:850}
+.packaging-stat b{display:block;font-size:9px;color:var(--navy);margin-top:2px}
+.packaging-actions{display:flex;gap:6px;margin-top:9px}
+.packaging-actions button{flex:1}
+.profit-box{margin-top:9px;border-top:1px solid var(--line);padding-top:8px}
+.profit-title{font-size:7px;font-weight:950;text-transform:uppercase;color:var(--muted);letter-spacing:.04em;margin-bottom:5px}
+.profit-row{display:grid;grid-template-columns:minmax(100px,1.35fr) minmax(72px,.75fr) minmax(82px,.85fr) minmax(115px,1fr);column-gap:14px;align-items:center;padding:6px 0;border-bottom:1px dashed #E7EBF1}
+.profit-row:last-child{border-bottom:0}
+.profit-row span{font-size:8.5px;color:var(--muted);font-weight:750;min-width:0}
+.profit-row b{font-size:9px;color:var(--navy);text-align:right;white-space:nowrap;min-width:0}
+.profit-row .positive{color:#147A4A}
+.profit-head span{font-size:7.2px;text-transform:uppercase;font-weight:900;white-space:nowrap}
+.profit-head span:nth-child(n+2){text-align:right}
+@media(max-width:520px){
+  .profit-row{grid-template-columns:minmax(72px,1.15fr) minmax(48px,.7fr) minmax(58px,.8fr) minmax(86px,1fr);column-gap:7px}
+  .profit-row span{font-size:7.6px}
+  .profit-row b{font-size:8.2px}
+  .profit-head span{font-size:6.6px}
+}
+.packaging-note{font-size:7.2px;color:var(--muted);line-height:1.45;margin-top:8px}
+
+
+.recipe-pricing-editor{margin-top:13px;padding:11px;border:1px solid var(--line);border-radius:13px;background:#F7F9FC}
+.recipe-pricing-editor h4{margin:0 0 4px;font-size:10px;color:var(--navy)}
+.recipe-pricing-editor p{margin:0 0 9px;font-size:7.5px;color:var(--muted);line-height:1.45}
+.recipe-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.recipe-price-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px}
+.recipe-price-box label{display:block;font-size:6.8px;text-transform:uppercase;font-weight:900;color:var(--muted);margin-bottom:5px}
+.recipe-price-box input{width:100%;font-size:12px;font-weight:850}
+.recipe-suggested-price{font-size:14px;font-weight:950;color:var(--navy);margin-top:5px}
+.recipe-suggested-price small{display:block;font-size:6.8px;font-weight:750;color:var(--muted);margin-top:3px;line-height:1.35}
+
+
+.recipe-main-metrics{
+  margin-top:9px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.recipe-main-metric{
+  background:#F7F9FC;
+  border-radius:11px;
+  padding:9px 10px;
+  min-width:0;
+}
+.recipe-main-metric span{
+  display:block;
+  font-size:7px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.025em;
+  color:var(--muted);
+  margin-bottom:4px;
+}
+.recipe-main-metric strong{
+  display:block;
+  font-size:12px;
+  line-height:1.1;
+  color:var(--navy);
+  white-space:nowrap;
+}
+.recipe-main-metric small{
+  display:block;
+  margin-top:4px;
+  font-size:6.7px;
+  line-height:1.3;
+  color:var(--muted);
+}
+.recipe-main-metric .good{color:#147A4A}
+.recipe-main-metric .warn{color:#A66A08}
+.recipe-main-metric .bad{color:#B83A3A}
+
+
+/* ===== Dashboard: resumen de cada pestaña ===== */
+.dashboard-overview-title{
+  display:flex;justify-content:space-between;align-items:end;gap:10px;
+  margin:14px 1px 8px;
+}
+.dashboard-overview-title h3{margin:0;font-size:13px;color:var(--navy)}
+.dashboard-overview-title small{font-size:7.5px;color:var(--muted);font-weight:750}
+.dashboard-overview{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin-bottom:12px;
+}
+.dash-summary-card{
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:#fff;
+  padding:11px;
+  box-shadow:0 6px 18px rgba(10,40,87,.045);
+  cursor:pointer;
+  min-width:0;
+}
+.dash-summary-card:active{transform:scale(.995)}
+.dash-summary-head{
+  display:flex;justify-content:space-between;gap:8px;align-items:flex-start;
+  margin-bottom:9px;
+}
+.dash-summary-head b{font-size:10.5px;color:var(--navy)}
+.dash-summary-head span{font-size:15px;color:#8A97A8;line-height:1}
+.dash-summary-sub{font-size:7px;color:var(--muted);margin-top:2px;font-weight:750}
+.dash-summary-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
+}
+.dash-summary-stat{
+  border-radius:10px;
+  background:#F6F8FB;
+  padding:7px 6px;
+  min-width:0;
+}
+.dash-summary-stat span{
+  display:block;font-size:6.3px;text-transform:uppercase;letter-spacing:.025em;
+  color:var(--muted);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dash-summary-stat strong{
+  display:block;margin-top:3px;font-size:10px;color:var(--navy);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dash-summary-foot{
+  margin-top:8px;padding-top:7px;border-top:1px dashed #E5EAF1;
+  display:flex;justify-content:space-between;gap:8px;align-items:center;
+  font-size:7px;color:var(--muted);font-weight:750;
+}
+.dash-summary-foot b{color:var(--navy);font-size:7.5px;text-align:right}
+.dash-alert{color:#B83A3A!important}
+.dash-positive{color:#147A4A!important}
+@media(max-width:520px){
+  .dashboard-overview{grid-template-columns:1fr 1fr;gap:7px}
+  .dash-summary-card{padding:9px}
+  .dash-summary-grid{grid-template-columns:1fr}
+  .dash-summary-stat{display:flex;justify-content:space-between;align-items:center;padding:6px 7px}
+  .dash-summary-stat strong{margin-top:0;font-size:9.5px}
+  .dash-summary-foot{display:block}
+  .dash-summary-foot b{display:block;margin-top:3px;text-align:left}
+}
+@media(max-width:360px){
+  .dashboard-overview{grid-template-columns:1fr}
+  .dash-summary-grid{grid-template-columns:repeat(3,1fr)}
+  .dash-summary-stat{display:block}
+  .dash-summary-stat strong{margin-top:3px}
+}
+
+
+/* ===== Dashboard visual ===== */
+.dash-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dash-chart-card{border:1px solid var(--line);border-radius:17px;background:#fff;padding:12px;box-shadow:0 6px 18px rgba(10,40,87,.04);cursor:pointer;min-width:0}
+.dash-wide{grid-column:1/-1}
+.dash-chart-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:10px}
+.dash-chart-head h3{margin:0;font-size:11px;color:var(--navy)}
+.dash-chart-head small{display:block;margin-top:2px;font-size:7px;color:var(--muted);font-weight:750}
+.dash-chart-head>span{font-size:16px;color:#8A97A8}
+.dash-chart-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:9px;padding-top:8px;border-top:1px dashed #E6EAF0}
+.dash-chart-footer span{font-size:7px;color:var(--muted);font-weight:800}
+.dash-chart-footer strong{font-size:10px;color:var(--navy)}
+
+.dash-donut-wrap{display:flex;align-items:center;gap:12px}
+.dash-donut,.dash-stock-ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:conic-gradient(#0A2857 0 25%,#7FA9E8 25% 50%,#B9C9E8 50% 75%,#DDE5F1 75% 100%)}
+.dash-donut::after,.dash-stock-ring::after{content:"";position:absolute}
+.dash-donut-center,.dash-stock-ring>div{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center;text-align:center}
+.dash-donut-center strong,.dash-stock-ring strong{font-size:15px;color:var(--navy)}
+.dash-donut-center span,.dash-stock-ring span{font-size:6px;color:var(--muted);font-weight:850;text-transform:uppercase}
+.dash-legend{display:grid;gap:6px;min-width:0;flex:1}
+.dash-legend-row{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:7px}
+.dash-legend-row span{display:flex;align-items:center;gap:5px;color:var(--muted);font-weight:800;min-width:0}
+.dash-legend-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.dash-legend-row b{color:var(--navy);font-size:8px}
+
+.dash-bars{height:126px;display:grid;grid-template-columns:repeat(6,1fr);gap:7px;align-items:end;padding-top:8px}
+.dash-month-col{height:100%;display:grid;grid-template-rows:1fr auto;gap:5px;min-width:0}
+.dash-month-bars{display:flex;justify-content:center;gap:3px;align-items:end;height:100%}
+.dash-bar-income,.dash-bar-expense{width:9px;border-radius:5px 5px 2px 2px;min-height:2px}
+.dash-bar-income{background:#0A2857}
+.dash-bar-expense{background:#AFC4E8}
+.dash-month-label{text-align:center;font-size:6px;color:var(--muted);font-weight:850;text-transform:uppercase}
+
+.dash-week-chart{height:126px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
+.dash-day-col{height:100%;display:grid;grid-template-rows:1fr auto;gap:4px}
+.dash-day-bar-wrap{display:flex;align-items:end;justify-content:center;height:100%;background:#F6F8FB;border-radius:8px;padding:3px}
+.dash-day-bar{width:100%;border-radius:6px;background:#7FA9E8;min-height:3px;position:relative}
+.dash-day-bar b{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:6.5px;color:var(--navy)}
+.dash-day-label{text-align:center;font-size:6px;color:var(--muted);font-weight:850}
+
+.dash-stock-visual{display:flex;align-items:center;gap:12px}
+.dash-stock-ring{position:relative;background:conic-gradient(#0A2857 0 0%,#E9EEF5 0 100%)}
+.dash-stock-bars{display:grid;gap:7px;flex:1}
+.dash-stock-row{display:grid;grid-template-columns:72px 1fr 28px;gap:6px;align-items:center}
+.dash-stock-row span{font-size:6.5px;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-stock-track{height:7px;border-radius:99px;background:#EEF2F7;overflow:hidden}
+.dash-stock-fill{height:100%;border-radius:99px;background:#0A2857}
+.dash-stock-row b{text-align:right;font-size:7px;color:var(--navy)}
+
+.dash-flavor-chart,.dash-margin-chart{display:grid;gap:8px}
+.dash-hbar-row{display:grid;grid-template-columns:125px 1fr 52px;gap:8px;align-items:center}
+.dash-hbar-label{font-size:7px;color:var(--navy);font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-hbar-track{height:9px;background:#EEF2F7;border-radius:99px;overflow:hidden}
+.dash-hbar-fill{height:100%;border-radius:99px;background:#7FA9E8}
+.dash-hbar-row b{font-size:7.5px;color:var(--navy);text-align:right;white-space:nowrap}
+.dash-margin-fill{background:#0A2857}
+.dash-margin-fill.low{background:#B9C9E8}
+.dash-empty-chart{padding:18px 8px;text-align:center;font-size:7.5px;color:var(--muted);background:#F7F9FC;border-radius:10px}
+
+@media(max-width:520px){
+  .dash-visual-grid{grid-template-columns:1fr}
+  .dash-wide{grid-column:auto}
+  .dash-chart-card{padding:11px}
+  .dash-donut,.dash-stock-ring{width:88px;height:88px}
+  .dash-donut-center,.dash-stock-ring>div{width:58px;height:58px}
+  .dash-hbar-row{grid-template-columns:105px 1fr 46px}
+}
+
+
+/* ===== Dashboard simple y visual ===== */
+.simple-dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.simple-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:13px;box-shadow:0 8px 22px rgba(10,40,87,.045);cursor:pointer;min-width:0}.simple-margin{grid-column:1/-1}.simple-head{display:grid;grid-template-columns:34px 1fr 14px;gap:8px;align-items:center;margin-bottom:11px}.simple-icon{width:34px;height:34px;border-radius:12px;background:#F4F7FB;display:grid;place-items:center;font-size:17px}.simple-head h3{margin:0;color:var(--navy);font-size:11.5px}.simple-head small{display:block;margin-top:2px;color:var(--muted);font-size:7px;font-weight:750}.simple-arrow{font-size:18px;color:#9AA6B6;text-align:right}.order-visual{display:flex;gap:12px;align-items:center}.simple-donut{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}.simple-donut>div{width:61px;height:61px;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center;text-align:center}.simple-donut strong{font-size:17px;color:var(--navy);line-height:1}.simple-donut span{font-size:6px;color:var(--muted);font-weight:850;text-transform:uppercase;margin-top:3px}.order-status-pills{display:grid;gap:6px;flex:1}.status-pill{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:99px;padding:7px 9px;background:#F4F7FB;font-size:7px;color:var(--muted);font-weight:850}.status-pill b{font-size:9px;color:var(--navy)}.status-pill.ready{background:#EEF6F2}.status-pill.wait{background:#F8F5EE}.simple-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:11px;padding-top:9px;border-top:1px solid #EEF1F5}.simple-bottom span{font-size:7px;color:var(--muted);font-weight:800}.simple-bottom b{font-size:7.5px;color:var(--navy);text-align:right}.money-bubbles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.money-bubble{background:#F4F7FB;border-radius:14px;padding:10px 8px;text-align:center}.money-bubble span{display:block;font-size:6.5px;color:var(--muted);font-weight:850}.money-bubble strong{display:block;margin-top:4px;font-size:11px;color:var(--navy)}.money-result{background:#EEF4FF}.money-mini{display:flex;gap:4px;align-items:end;height:42px;margin-top:11px}.money-mini-bar{flex:1;border-radius:5px 5px 2px 2px;background:#DCE7F6;min-height:4px}.money-mini-bar.current{background:#0A2857}.stock-face-wrap{display:flex;align-items:center;gap:11px;background:#F7F9FC;border-radius:15px;padding:11px}.stock-face{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#EAF5EF;color:#147A4A;font-size:20px;font-weight:950}.stock-face.warn{background:#FFF5E7;color:#A66A08}.stock-face.bad{background:#FDEEEE;color:#B83A3A}.stock-message{display:block;font-size:11px;color:var(--navy)}.stock-submessage{display:block;font-size:7px;color:var(--muted);margin-top:3px;font-weight:750}.stock-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.stock-chip{border-radius:99px;background:#F2F5F9;padding:6px 8px;font-size:6.5px;color:var(--muted);font-weight:850}.stock-chip.low{background:#FDEEEE;color:#B83A3A}.flavor-podium{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-items:end;padding-top:4px}.podium-item{border-radius:14px;background:#F5F8FC;padding:10px 7px;text-align:center;min-height:78px;display:flex;flex-direction:column;justify-content:flex-end}.podium-item.first{min-height:98px;background:#EEF4FF}.podium-rank{font-size:16px;line-height:1}.podium-name{margin-top:6px;font-size:7px;font-weight:900;color:var(--navy);line-height:1.25}.podium-count{margin-top:4px;font-size:6.5px;color:var(--muted);font-weight:800}.margin-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.margin-mini-card{background:#F6F8FB;border-radius:13px;padding:9px}.margin-mini-card span{display:block;font-size:6.5px;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.margin-mini-card strong{display:block;margin-top:5px;font-size:12px;color:var(--navy)}.margin-mini-track{height:5px;background:#E8EDF4;border-radius:99px;overflow:hidden;margin-top:7px}.margin-mini-fill{height:100%;background:#0A2857;border-radius:99px}.margin-mini-fill.low{background:#AFC4E8}.simple-empty{text-align:center;background:#F7F9FC;border-radius:12px;padding:16px 9px;font-size:7px;color:var(--muted)}@media(max-width:520px){.simple-dash{grid-template-columns:1fr}.simple-margin{grid-column:auto}.simple-card{padding:12px}.margin-cards{grid-template-columns:repeat(2,1fr)}}
+
+.recipe-dash-visual{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;align-items:end;height:72px;padding-top:6px}
+.recipe-dash-item{border-radius:8px 8px 4px 4px;background:#E8EEF7;min-height:10px;position:relative}
+.recipe-dash-item.ready{background:#7FA9E8}
+.recipe-dash-item span{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:7px;font-weight:900;color:#0A2857}
+.menu-dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.menu-dash-grid>div{background:#F6F8FB;border-radius:12px;padding:10px}
+.menu-dash-grid span{display:block;font-size:6.7px;color:var(--muted);font-weight:850}
+.menu-dash-grid strong{display:block;margin-top:4px;font-size:12px;color:var(--navy)}
+.bottom-nav{grid-template-columns:repeat(8,minmax(62px,1fr))!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bottom-nav::-webkit-scrollbar{display:none}
+.nav-btn{min-width:62px}
+@media(max-width:520px){
+  .bottom-nav{left:10px!important;right:10px!important;transform:none!important;width:auto!important;grid-template-columns:repeat(8,64px)!important;justify-content:start}
+  .nav-btn{font-size:7.5px;min-height:54px;padding:6px 2px}
+  .nav-btn svg{width:19px;height:19px}
+}
+
+
+.biz-dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.biz-card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:13px;box-shadow:0 7px 20px rgba(10,40,87,.045);cursor:pointer;min-width:0}.biz-wide{grid-column:1/-1}.biz-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:11px}.biz-title h3{margin:0;font-size:11.5px;color:var(--navy)}.biz-title small{display:block;margin-top:2px;font-size:7px;color:var(--muted);font-weight:750}.biz-title>span{font-size:18px;color:#9AA6B6}.biz-order-row{display:flex;gap:13px;align-items:center}.biz-donut{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}.biz-donut>div{width:61px;height:61px;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center;text-align:center}.biz-donut b{font-size:17px;color:var(--navy)}.biz-donut small{font-size:6px;color:var(--muted);font-weight:850}.biz-status{display:grid;gap:6px;flex:1}.biz-status div{display:flex;justify-content:space-between;background:#F5F7FA;border-radius:99px;padding:7px 9px;font-size:7px;color:var(--muted);font-weight:850}.biz-status b{color:var(--navy);font-size:9px}.biz-foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #EEF1F5;margin-top:10px;padding-top:8px}.biz-foot span{font-size:7px;color:var(--muted);font-weight:800}.biz-foot b{font-size:7.5px;color:var(--navy);text-align:right}.biz-money{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.biz-money>div{background:#F5F7FA;border-radius:13px;padding:10px 7px;text-align:center}.biz-money .focus{background:#EDF3FC}.biz-money span{display:block;font-size:6.5px;color:var(--muted);font-weight:850}.biz-money b{display:block;font-size:11px;color:var(--navy);margin-top:4px}.biz-spark{height:48px;display:flex;align-items:end;gap:5px;margin-top:10px}.biz-spark i{flex:1;background:#D9E5F5;border-radius:5px 5px 2px 2px;min-height:4px}.biz-spark i:last-child{background:#0A2857}.biz-ranking,.biz-margin-chart{display:grid;gap:8px}.biz-rank{display:grid;grid-template-columns:105px 1fr 38px;gap:7px;align-items:center}.biz-rank span{font-size:7px;color:var(--navy);font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.biz-track{height:9px;border-radius:99px;background:#EDF1F6;overflow:hidden}.biz-fill{height:100%;border-radius:99px;background:#7FA9E8}.biz-rank:first-child .biz-fill{background:#0A2857}.biz-rank b{font-size:7.5px;color:var(--navy);text-align:right}.biz-pack-chart{height:125px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;align-items:end}.biz-pack-col{height:100%;display:grid;grid-template-rows:1fr auto;gap:5px}.biz-pack-wrap{display:flex;align-items:end;height:100%;background:#F6F8FB;border-radius:10px;padding:5px}.biz-pack-bar{width:100%;background:#AFC4E8;border-radius:7px 7px 4px 4px;min-height:4px;position:relative}.biz-pack-bar b{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:7px;color:var(--navy)}.biz-pack-col:first-child .biz-pack-bar{background:#0A2857}.biz-pack-col small{text-align:center;font-size:6.3px;color:var(--muted);font-weight:850}.biz-stock-head{display:flex;align-items:center;gap:10px;background:#F6F8FB;border-radius:14px;padding:10px}.biz-stock-signal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#EAF5EF;color:#147A4A;font-size:19px;font-weight:950}.biz-stock-signal.warn{background:#FFF3E2;color:#A66A08}.biz-stock-signal.bad{background:#FDEEEE;color:#B83A3A}.biz-stock-head b{display:block;font-size:10px;color:var(--navy)}.biz-stock-head small{display:block;font-size:7px;color:var(--muted);margin-top:3px}.biz-low-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.biz-low-list span{font-size:6.5px;font-weight:850;color:#B83A3A;background:#FDEEEE;border-radius:99px;padding:6px 8px}.biz-margin-fill{background:#0A2857}.biz-empty{padding:15px;text-align:center;background:#F6F8FB;border-radius:11px;color:var(--muted);font-size:7px}@media(max-width:520px){.biz-dash{grid-template-columns:1fr}.biz-wide{grid-column:auto}}
+
+/* ===== + Pedido siempre centrado ===== */
+.bottom-nav{
+  position:fixed !important;
+}
+.bottom-nav .nav-btn.add-order,
+.bottom-nav .nav-btn.center-add,
+.bottom-nav [data-new-order],
+.bottom-nav [data-action="new-order"]{
+  position:absolute !important;
+  left:50% !important;
+  transform:translateX(-50%) !important;
+  z-index:8 !important;
+}
+
+.bottom-nav .center-add{
+  bottom:7px !important;
+  width:64px !important;
+  min-width:64px !important;
+  height:64px !important;
+  border-radius:50% !important;
+  background:var(--navy) !important;
+  color:#fff !important;
+  box-shadow:0 7px 20px rgba(10,40,87,.24) !important;
+}
+.bottom-nav .center-add span{color:#fff !important;font-weight:900 !important}
+.bottom-nav .center-add svg{color:#fff !important}
+@media(max-width:520px){
+  .bottom-nav .center-add{
+    position:fixed !important;
+    left:50% !important;
+    bottom:calc(8px + env(safe-area-inset-bottom)) !important;
+    transform:translateX(-50%) !important;
+  }
+}
+
+
+/* ===== Dashboard: línea de ventas + top ordenado ===== */
+.biz-line-wrap{margin-top:11px}
+.biz-line-chart{width:100%;height:112px;display:block;overflow:visible}
+.biz-line-labels{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:4px}
+.biz-line-labels span{text-align:center;font-size:6.3px;color:var(--muted);font-weight:850;text-transform:capitalize}
+.biz-line-grid{stroke:#E9EDF3;stroke-width:1}
+.biz-line-path{fill:none;stroke:#0A2857;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.biz-line-area{fill:rgba(127,169,232,.14)}
+.biz-line-dot{fill:#fff;stroke:#0A2857;stroke-width:2.4}
+.biz-line-last{fill:#0A2857}
+.biz-line-value{font-size:7px;fill:#0A2857;font-weight:900;text-anchor:middle}
+.biz-rank{grid-template-columns:24px 105px 1fr 38px!important}
+.biz-rank-num{
+  width:22px;height:22px;border-radius:8px;background:#EEF3FA;color:#0A2857;
+  display:grid;place-items:center;font-size:7.5px;font-weight:950
+}
+.biz-rank:first-child .biz-rank-num{background:#0A2857;color:#fff}
+.biz-rank:nth-child(2) .biz-rank-num{background:#DDE7F5}
+.biz-rank:nth-child(3) .biz-rank-num{background:#EDF2F8}
+@media(max-width:520px){
+  .biz-rank{grid-template-columns:22px 96px 1fr 34px!important}
+  .biz-line-chart{height:104px}
+}
+
+
+/* ===== Barra inferior ordenada ===== */
+.bottom-nav{
+  position:fixed !important;
+  display:grid !important;
+  grid-template-columns:repeat(8,minmax(62px,1fr)) !important;
+  gap:2px !important;
+  overflow-x:auto !important;
+  overflow-y:visible !important;
+  padding-left:6px !important;
+  padding-right:6px !important;
+}
+.bottom-nav .center-add{
+  position:absolute !important;
+  left:50% !important;
+  bottom:7px !important;
+  transform:translateX(-50%) !important;
+  width:66px !important;
+  min-width:66px !important;
+  height:66px !important;
+  border-radius:50% !important;
+  background:var(--navy) !important;
+  color:#fff !important;
+  z-index:20 !important;
+  box-shadow:0 8px 22px rgba(10,40,87,.28) !important;
+}
+.bottom-nav .center-add .nav-plus{
+  width:auto !important;
+  height:auto !important;
+  background:transparent !important;
+  color:#fff !important;
+  font-size:24px !important;
+  line-height:1 !important;
+  box-shadow:none !important;
+}
+.bottom-nav .center-add span:last-child{
+  color:#fff !important;
+  font-size:7px !important;
+  font-weight:900 !important;
+}
+.bottom-nav .nav-btn[data-page="home"]{order:1}
+.bottom-nav .nav-btn[data-page="orders"]{order:2}
+.bottom-nav .nav-btn[data-page="calendar"]{order:3}
+.bottom-nav .center-add{order:4}
+.bottom-nav .nav-btn[data-page="finance"]{order:5}
+.bottom-nav .nav-btn[data-page="inventory"]{order:6}
+.bottom-nav #navRecipes{order:7}
+.bottom-nav .nav-btn[data-page="menu"]{order:8}
+
+@media(max-width:520px){
+  .bottom-nav{
+    left:10px !important;
+    right:10px !important;
+    width:auto !important;
+    grid-template-columns:repeat(8,64px) !important;
+    justify-content:start !important;
+    padding-left:4px !important;
+    padding-right:4px !important;
+    padding-bottom:calc(6px + env(safe-area-inset-bottom)) !important;
+  }
+  .bottom-nav .center-add{
+    position:fixed !important;
+    left:50% !important;
+    bottom:calc(8px + env(safe-area-inset-bottom)) !important;
+    transform:translateX(-50%) !important;
+  }
+}
+
+
+/* ===== Barra limpia de 7 accesos ===== */
+.bottom-nav{
+  display:grid!important;
+  grid-template-columns:repeat(7,1fr)!important;
+  overflow:visible!important;
+  gap:3px!important;
+}
+.bottom-nav .center-add{
+  position:relative!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  justify-self:center!important;
+  align-self:center!important;
+  width:64px!important;
+  min-width:64px!important;
+  height:64px!important;
+  margin-top:-20px!important;
+  margin-bottom:-3px!important;
+  z-index:20!important;
+}
+.bottom-nav .nav-btn[data-page="home"]{order:1}
+.bottom-nav .nav-btn[data-page="orders"]{order:2}
+.bottom-nav .nav-btn[data-page="calendar"]{order:3}
+.bottom-nav .center-add{order:4}
+.bottom-nav .nav-btn[data-page="finance"]{order:5}
+.bottom-nav .nav-btn[data-page="inventory"]{order:6}
+.bottom-nav .nav-btn[data-page="menu"]{order:7}
+.menu-recipe-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#EEF2F7;padding:4px;border-radius:14px;margin:0 0 12px}
+.menu-recipe-tab{border:0;background:transparent;border-radius:10px;padding:9px;font:inherit;font-size:8px;font-weight:900;color:var(--muted);cursor:pointer}
+.menu-recipe-tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(10,40,87,.08)}
+.menu-recipe-panel{display:none}.menu-recipe-panel.active{display:block}
+@media(max-width:520px){
+ .bottom-nav{
+   left:10px!important;right:10px!important;width:auto!important;
+   grid-template-columns:repeat(7,1fr)!important;
+   overflow:visible!important;padding-left:5px!important;padding-right:5px!important
+ }
+ .bottom-nav .nav-btn{min-width:0!important}
+ .bottom-nav .center-add{
+   position:relative!important;left:auto!important;bottom:auto!important;
+   transform:none!important;width:60px!important;min-width:60px!important;height:60px!important
+ }
+}
+
+/* ===== Barra con Recetas como acceso independiente ===== */
+.bottom-nav{
+  display:grid!important;
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;
+  gap:2px!important;
+  overflow:visible!important;
+  padding-left:8px!important;
+  padding-right:8px!important;
+}
+.bottom-nav .nav-btn{min-width:0!important}
+.bottom-nav .center-add{
+  position:absolute!important;
+  left:50%!important;
+  bottom:7px!important;
+  transform:translateX(-50%)!important;
+  width:62px!important;
+  min-width:62px!important;
+  height:62px!important;
+  border-radius:50%!important;
+  z-index:25!important;
+  margin:0!important;
+}
+/* Deja espacio real alrededor del botón central */
+.bottom-nav .nav-btn[data-page="calendar"]{margin-right:34px!important}
+.bottom-nav .nav-btn[data-page="finance"]{margin-left:34px!important}
+@media(max-width:520px){
+  .bottom-nav{
+    left:8px!important;
+    right:8px!important;
+    width:auto!important;
+    grid-template-columns:repeat(8,minmax(48px,1fr))!important;
+    gap:0!important;
+    padding-left:3px!important;
+    padding-right:3px!important;
+  }
+  .bottom-nav .center-add{
+    position:fixed!important;
+    left:50%!important;
+    bottom:calc(8px + env(safe-area-inset-bottom))!important;
+    transform:translateX(-50%)!important;
+    width:58px!important;
+    min-width:58px!important;
+    height:58px!important;
+  }
+  .bottom-nav .nav-btn[data-page="calendar"]{margin-right:26px!important}
+  .bottom-nav .nav-btn[data-page="finance"]{margin-left:26px!important}
+  .bottom-nav .nav-btn span:last-child{font-size:6.7px!important}
+}
+
+
+/* ===== Navegación final: alineada y balanceada ===== */
+.bottom-nav{
+  position:fixed!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(920px,calc(100% - 32px))!important;
+  display:grid!important;
+  grid-template-columns:repeat(8,1fr)!important;
+  align-items:center!important;
+  gap:0!important;
+  padding:8px 14px!important;
+  overflow:visible!important;
+}
+.bottom-nav .nav-btn{
+  position:relative!important;
+  min-width:0!important;
+  width:auto!important;
+  margin:0!important;
+  padding:7px 2px!important;
+  justify-self:stretch!important;
+}
+.bottom-nav .center-add{
+  position:absolute!important;
+  left:50%!important;
+  bottom:8px!important;
+  transform:translateX(-50%)!important;
+  width:66px!important;
+  min-width:66px!important;
+  height:66px!important;
+  margin:0!important;
+  padding:0!important;
+  justify-self:auto!important;
+  z-index:30!important;
+}
+/* Reserva un hueco simétrico en el centro */
+.bottom-nav .nav-btn[data-page="calendar"]{margin-right:42px!important}
+.bottom-nav .nav-btn[data-page="finance"]{margin-left:42px!important}
+
+/* Ubicación visual de cada acceso */
+.bottom-nav .nav-btn[data-page="home"]{grid-column:1}
+.bottom-nav .nav-btn[data-page="orders"]{grid-column:2}
+.bottom-nav .nav-btn[data-page="calendar"]{grid-column:3 / span 2}
+.bottom-nav .nav-btn[data-page="finance"]{grid-column:5 / span 2}
+.bottom-nav .nav-btn[data-page="inventory"]{grid-column:7}
+.bottom-nav #navRecipes{grid-column:8}
+
+/* Menú pasa a la esquina derecha como botón compacto, sin desbalancear la barra */
+.bottom-nav .nav-btn[data-page="menu"]{
+  position:absolute!important;
+  right:16px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  width:58px!important;
+  z-index:4!important;
+}
+.bottom-nav #navRecipes{padding-right:52px!important}
+
+@media(max-width:620px){
+  .bottom-nav{
+    width:calc(100% - 16px)!important;
+    padding:7px 6px calc(7px + env(safe-area-inset-bottom))!important;
+  }
+  .bottom-nav .center-add{
+    width:60px!important;min-width:60px!important;height:60px!important;
+    bottom:calc(7px + env(safe-area-inset-bottom))!important;
+  }
+  .bottom-nav .nav-btn[data-page="calendar"]{margin-right:34px!important}
+  .bottom-nav .nav-btn[data-page="finance"]{margin-left:34px!important}
+  .bottom-nav .nav-btn[data-page="menu"]{right:5px!important;width:48px!important}
+  .bottom-nav #navRecipes{padding-right:42px!important}
+  .bottom-nav .nav-btn span:last-child{font-size:6.3px!important}
+}
+
+/* ===== Barra final: 3 + Pedido + 3 ===== */
+.bottom-nav{
+  position:fixed!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(920px,calc(100% - 32px))!important;
+  display:grid!important;
+  grid-template-columns:repeat(7,1fr)!important;
+  align-items:center!important;
+  gap:0!important;
+  overflow:visible!important;
+  padding:8px 14px!important;
+}
+.bottom-nav .nav-btn{
+  min-width:0!important;
+  width:auto!important;
+  margin:0!important;
+  padding:7px 2px!important;
+  justify-self:stretch!important;
+}
+.bottom-nav .center-add{
+  position:relative!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  grid-column:4!important;
+  width:66px!important;
+  min-width:66px!important;
+  height:66px!important;
+  border-radius:50%!important;
+  justify-self:center!important;
+  margin-top:-20px!important;
+  margin-bottom:-3px!important;
+  z-index:30!important;
+}
+.bottom-nav .nav-btn[data-page="home"]{grid-column:1!important}
+.bottom-nav .nav-btn[data-page="orders"]{grid-column:2!important}
+.bottom-nav .nav-btn[data-page="calendar"]{grid-column:3!important}
+.bottom-nav .nav-btn[data-page="finance"]{grid-column:5!important}
+.bottom-nav .nav-btn[data-page="inventory"]{grid-column:6!important}
+.bottom-nav .nav-btn[data-page="menu"]{grid-column:7!important}
+
+.menu-recipe-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:5px;
+  background:#EEF2F7;padding:4px;border-radius:14px;margin:0 0 12px
+}
+.menu-recipe-tab{
+  border:0;background:transparent;border-radius:10px;padding:9px;
+  font:inherit;font-size:8px;font-weight:900;color:var(--muted);cursor:pointer
+}
+.menu-recipe-tab.active{
+  background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(10,40,87,.08)
+}
+.menu-recipe-panel{display:none}
+.menu-recipe-panel.active{display:block}
+
+@media(max-width:620px){
+  .bottom-nav{
+    width:calc(100% - 16px)!important;
+    grid-template-columns:repeat(7,1fr)!important;
+    padding:7px 6px calc(7px + env(safe-area-inset-bottom))!important;
+  }
+  .bottom-nav .center-add{
+    width:60px!important;min-width:60px!important;height:60px!important;
+  }
+  .bottom-nav .nav-btn span:last-child{
+    font-size:6.2px!important;
+  }
+}
+
+
+/* ===== Barra inferior corregida y realmente balanceada ===== */
+.bottom-nav{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:12px!important;
+  transform:translateX(-50%)!important;
+  width:min(920px,calc(100% - 32px))!important;
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  gap:0!important;
+  padding:10px 12px!important;
+  overflow:visible!important;
+}
+
+.bottom-nav .nav-btn{
+  position:relative!important;
+  left:auto!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  width:100%!important;
+  min-width:0!important;
+  height:64px!important;
+  margin:0!important;
+  padding:7px 2px!important;
+  border-radius:16px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  justify-self:stretch!important;
+}
+
+.bottom-nav .nav-btn svg{
+  width:20px!important;
+  height:20px!important;
+  flex:0 0 auto!important;
+}
+
+.bottom-nav .nav-btn span:last-child{
+  font-size:7px!important;
+  line-height:1.05!important;
+  text-align:center!important;
+  white-space:normal!important;
+  max-width:74px!important;
+}
+
+.bottom-nav .nav-btn.active{
+  width:calc(100% - 8px)!important;
+  justify-self:center!important;
+}
+
+/* El botón de Pedido ocupa exactamente la columna central */
+.bottom-nav .center-add{
+  grid-column:4!important;
+  position:relative!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  width:68px!important;
+  min-width:68px!important;
+  height:68px!important;
+  padding:0!important;
+  margin:-24px auto -2px!important;
+  border-radius:50%!important;
+  justify-self:center!important;
+  z-index:30!important;
+  background:var(--navy)!important;
+  color:#fff!important;
+  box-shadow:0 8px 20px rgba(10,40,87,.22)!important;
+}
+
+.bottom-nav .center-add .nav-plus{
+  font-size:24px!important;
+  line-height:1!important;
+  color:#fff!important;
+  background:transparent!important;
+  width:auto!important;
+  height:auto!important;
+  box-shadow:none!important;
+}
+
+.bottom-nav .center-add span:last-child{
+  color:#fff!important;
+  font-size:7px!important;
+  font-weight:900!important;
+}
+
+/* 3 accesos a cada lado del centro */
+.bottom-nav .nav-btn[data-page="home"]{grid-column:1!important}
+.bottom-nav .nav-btn[data-page="orders"]{grid-column:2!important}
+.bottom-nav .nav-btn[data-page="calendar"]{grid-column:3!important}
+.bottom-nav .nav-btn[data-page="finance"]{grid-column:5!important}
+.bottom-nav .nav-btn[data-page="inventory"]{grid-column:6!important}
+.bottom-nav .nav-btn[data-page="menu"]{grid-column:7!important}
+
+@media(max-width:620px){
+  .bottom-nav{
+    width:calc(100% - 16px)!important;
+    bottom:calc(8px + env(safe-area-inset-bottom))!important;
+    padding:8px 6px!important;
+  }
+  .bottom-nav .nav-btn{
+    height:58px!important;
+    padding:6px 1px!important;
+  }
+  .bottom-nav .nav-btn svg{
+    width:18px!important;
+    height:18px!important;
+  }
+  .bottom-nav .nav-btn span:last-child{
+    font-size:6.2px!important;
+    max-width:58px!important;
+  }
+  .bottom-nav .center-add{
+    width:60px!important;
+    min-width:60px!important;
+    height:60px!important;
+    margin:-20px auto -1px!important;
+  }
+}
+
+
+/* ===== FIX DEFINITIVO: 7 posiciones iguales ===== */
+nav.bottom-nav{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(920px,calc(100vw - 32px))!important;
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-template-rows:70px!important;
+  align-items:center!important;
+  justify-items:center!important;
+  column-gap:0!important;
+  padding:7px 10px!important;
+  overflow:visible!important;
+}
+nav.bottom-nav > button.nav-btn{
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  float:none!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:58px!important;
+  margin:0!important;
+  padding:5px 2px!important;
+  justify-self:stretch!important;
+  align-self:center!important;
+}
+nav.bottom-nav > button[data-page="home"]{grid-column:1!important;grid-row:1!important}
+nav.bottom-nav > button[data-page="orders"]{grid-column:2!important;grid-row:1!important}
+nav.bottom-nav > button[data-page="calendar"]{grid-column:3!important;grid-row:1!important}
+nav.bottom-nav > #openOrder.center-add{
+  grid-column:4!important;
+  grid-row:1!important;
+  position:static!important;
+  inset:auto!important;
+  left:auto!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  width:68px!important;
+  min-width:68px!important;
+  max-width:68px!important;
+  height:68px!important;
+  margin:-14px auto 0!important;
+  padding:0!important;
+  justify-self:center!important;
+  align-self:center!important;
+  border-radius:50%!important;
+  z-index:30!important;
+}
+nav.bottom-nav > button[data-page="finance"]{grid-column:5!important;grid-row:1!important}
+nav.bottom-nav > button[data-page="inventory"]{grid-column:6!important;grid-row:1!important}
+nav.bottom-nav > button[data-page="menu"]{grid-column:7!important;grid-row:1!important}
+
+nav.bottom-nav > button.nav-btn svg{width:20px!important;height:20px!important}
+nav.bottom-nav > button.nav-btn span:last-child{
+  font-size:7px!important;line-height:1.1!important;text-align:center!important;
+  white-space:normal!important;max-width:80px!important
+}
+nav.bottom-nav > #openOrder.center-add .nav-plus{
+  font-size:25px!important;line-height:.9!important
+}
+nav.bottom-nav > #openOrder.center-add span:last-child{
+  color:#fff!important;font-size:7px!important;font-weight:900!important
+}
+@media(max-width:620px){
+  nav.bottom-nav{
+    width:calc(100vw - 16px)!important;
+    grid-template-rows:62px!important;
+    padding:6px 4px!important;
+  }
+  nav.bottom-nav > button.nav-btn{height:52px!important}
+  nav.bottom-nav > #openOrder.center-add{
+    width:58px!important;min-width:58px!important;max-width:58px!important;height:58px!important;
+    margin:-10px auto 0!important
+  }
+  nav.bottom-nav > button.nav-btn span:last-child{font-size:6px!important;max-width:54px!important}
+}
+
 </style>
 <!-- MAGU build 1788893499 -->
+<!-- MAGU inventory login fix -->
+<!-- MAGU inventory synced with expense concepts -->
+<!-- MAGU finance-stock-cost standardization -->
+<!-- MAGU packaging + profitability integration -->
 </head>
 <body>
 <div id="authScreen" class="auth-screen">
@@ -735,43 +1661,38 @@ header img[alt="Logo MAGU"],
 
 <main class="content">
 <section id="home" class="page active">
-  <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-<div><h2>Dashboard</h2><p>Resumen general de MAGU.</p></div>
-<button class="menu-top-btn" data-go="menu" aria-label="Abrir menú">
-<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="15.5" cy="10" r=".9" fill="currentColor"/><circle cx="11" cy="15.5" r=".9" fill="currentColor"/></svg>
-<span>Menú</span></button></div>
-  <div class="metrics">
-    <div class="metric"><div class="metric-label">Pedidos</div><div class="metric-value" id="mOrders">0</div><div class="metric-sub">registrados</div></div>
-    <div class="metric"><div class="metric-label">Ventas</div><div class="metric-value" id="mSales">$0</div><div class="metric-sub">acumuladas</div></div>
-    
-    <div class="metric"><div class="metric-label">Semana</div><div class="metric-value" id="mWeek">0</div><div class="metric-sub">entregas</div></div>
-  </div>
-  <div class="card dashboard-finance">
-    <div class="card-head"><h3>Este mes</h3><button class="text-btn" data-go="finance">Ver finanzas</button></div>
-    <div class="dash-fin-grid">
-      <div><span>Ingresos</span><strong id="dashIncome">$0</strong></div>
-      <div><span>Gastos</span><strong id="dashExpense">$0</strong></div>
-      <div class="result"><span>Resultado</span><strong id="dashNet">$0</strong></div>
+  <div class="section-head"><h2>Dashboard</h2><p>Lo importante de MAGU, de un vistazo.</p></div>
+  <div class="biz-dash">
+    <div class="biz-card" data-go="orders">
+      <div class="biz-title"><div><h3>Pedidos</h3><small>Qué falta por entregar</small></div><span>›</span></div>
+      <div class="biz-order-row"><div class="biz-donut" id="bizOrderDonut"><div><b id="bizOpenOrders">0</b><small>activos</small></div></div><div class="biz-status" id="bizOrderStatus"></div></div>
+      <div class="biz-foot"><span>Próxima entrega</span><b id="bizNext">—</b></div>
     </div>
-    <div class="trend-head">
-      <div>
-        <div class="payment-title" style="margin-bottom:2px">Evolución mensual</div>
-        <div class="trend-sub">Comparación de ingresos y gastos de los últimos 6 meses</div>
+    <div class="biz-card" data-go="finance">
+      <div class="biz-title"><div><h3>Ventas</h3><small>Cómo han cambiado mes a mes</small></div><span>›</span></div>
+      <div class="biz-money"><div><span>Entró</span><b id="bizIncome">$0</b></div><div><span>Gasté</span><b id="bizExpense">$0</b></div><div class="focus"><span>Me queda</span><b id="bizNet">$0</b></div></div>
+      <div class="biz-line-wrap">
+        <svg class="biz-line-chart" id="bizSalesTrend" viewBox="0 0 320 120" preserveAspectRatio="none" aria-label="Tendencia de ventas"></svg>
+        <div class="biz-line-labels" id="bizSalesLabels"></div>
       </div>
     </div>
-    <div class="trend-legend">
-      <span><i class="legend-dot income-dot"></i>Ingresos</span>
-      <span><i class="legend-dot expense-dot"></i>Gastos</span>
+    <div class="biz-card" data-go="orders">
+      <div class="biz-title"><div><h3>Top más compradas</h3><small>De mayor a menor</small></div><span>›</span></div>
+      <div class="biz-ranking" id="bizFlavorRanking"></div>
     </div>
-    <div class="monthly-chart" id="monthlyChart"></div>
-  </div>
-  <div class="card">
-    <div class="card-head"><h3>Entregas de hoy</h3><button class="text-btn" data-go="orders">Ver pedidos</button></div>
-    <div id="todayOrders"></div>
-  </div>
-  <div class="card">
-    <div class="card-head"><h3>Próximas entregas</h3><button class="text-btn" data-go="calendar">Calendario</button></div>
-    <div id="nextOrders"></div>
+    <div class="biz-card" data-go="menu">
+      <div class="biz-title"><div><h3>Cómo compran</h3><small>Individual vs cajas</small></div><span>›</span></div>
+      <div class="biz-pack-chart" id="bizPackChart"></div>
+    </div>
+    <div class="biz-card" data-go="inventory">
+      <div class="biz-title"><div><h3>Stock</h3><small>Qué hace falta comprar</small></div><span>›</span></div>
+      <div class="biz-stock-head"><div class="biz-stock-signal" id="bizStockSignal">✓</div><div><b id="bizStockText">Todo bien</b><small id="bizStockSub">Sin faltantes</small></div></div>
+      <div class="biz-low-list" id="bizLowStock"></div>
+    </div>
+    <div class="biz-card biz-wide" data-go="inventory">
+      <div class="biz-title"><div><h3>Qué galleta deja más</h3><small>Margen actual de venta individual</small></div><span>›</span></div>
+      <div class="biz-margin-chart" id="bizMargins"></div>
+    </div>
   </div>
 </section>
 
@@ -813,7 +1734,7 @@ header img[alt="Logo MAGU"],
   <div class="finance-entry-card">
     <div class="finance-entry-copy">
       <b>Nuevo gasto</b>
-      <small>Captura el total y desglósalo por concepto. Se guardará como un ticket.</small>
+      <small>Captura material, cantidad, unidad y costo. La compra se suma automáticamente al stock.</small>
     </div>
     <button type="button" class="finance-entry-btn" id="openExpenseBtn">+ Registrar gasto</button>
   </div>
@@ -827,15 +1748,70 @@ header img[alt="Logo MAGU"],
   </div>
 </section>
 
+
+<section id="inventory" class="page">
+  <div class="section-head"><h2>Inventario</h2><p>Control aproximado de materia prima según tus recetas y pedidos.</p></div>
+
+  <div class="inventory-summary">
+    <div class="inventory-kpi"><span>Materiales</span><strong id="invMaterialCount">0</strong></div>
+    <div class="inventory-kpi"><span>Con poco stock</span><strong id="invLowCount">0</strong></div>
+    <div class="inventory-kpi"><span>Recetas listas</span><strong id="invRecipeCount">0/6</strong></div>
+  </div>
+
+  <div class="inventory-tabs">
+    <button type="button" class="inventory-tab active" data-inv-tab="materials">Materiales</button>
+    <button type="button" class="inventory-tab" data-inv-tab="packaging">Empaque</button>
+    <button type="button" class="inventory-tab" data-inv-tab="recipes">Recetas</button>
+  </div>
+
+  <div id="inventoryMaterialsPanel" class="inventory-panel active">
+    <div class="inventory-actions">
+      <p>Los materiales son los mismos conceptos disponibles en <b>Gastos</b>. Solo indica cuánto tienes y asígnalos a cada receta.</p>
+    </div>
+    <div id="materialList" class="material-list"></div>
+    <div class="inventory-note">
+      Cuando un pedido pase a <b>Entregado</b>, la receta se descuenta del stock físico. 
+      Mientras siga Pendiente, Preparando o Listo, aparece como material comprometido.
+    </div>
+  </div>
+
+  <div id="inventoryPackagingPanel" class="inventory-panel">
+    <div class="inventory-actions">
+      <p>Cada presentación utiliza <b>1 empaque propio</b>. Su existencia también aparece en Materiales y se descuenta al entregar un pedido.</p>
+    </div>
+    <div id="packagingList" class="packaging-list"></div>
+    <div class="inventory-note">
+      El costo unitario del empaque es editable y se utiliza para calcular el costo estimado y margen de cada presentación.
+    </div>
+  </div>
+
+  <div id="inventoryRecipesPanel" class="inventory-panel">
+    <div class="inventory-actions">
+      <p>Define cuánto material utiliza <b>1 galleta</b> de cada sabor.</p>
+    </div>
+    <div id="recipeList" class="recipe-list"></div>
+  </div>
+</section>
+
 <section id="menu" class="page">
   <div class="section-head"><h2>Menú</h2><p>Precios y sabores como referencia rápida.</p></div>
-  <div class="menu-grid">
+  <div class="menu-recipe-tabs">
+    <button class="menu-recipe-tab active" data-menu-tab="catalog">Menú</button>
+    <button class="menu-recipe-tab" data-menu-tab="recipes">Recetas</button>
+  </div>
+  <div id="menuCatalogPanel" class="menu-recipe-panel active">
+
+<div class="menu-grid">
     <div class="menu-box"><b>Individual</b><strong>$30</strong><small>1 galleta</small></div>
     <div class="menu-box"><b>Box de 4</b><strong>$110</strong><small>4 galletas</small></div>
     <div class="menu-box"><b>Box de 6</b><strong>$165</strong><small>6 galletas</small></div>
     <div class="menu-box"><b>Box de 10</b><strong>$270</strong><small>10 galletas</small></div>
   </div>
   <div class="card"><div class="card-head"><h3>Sabores</h3></div><div class="flavors" id="menuFlavors"></div></div>
+</div>
+  <div id="menuRecipesPanel" class="menu-recipe-panel">
+    <div id="menuRecipesMount"></div>
+  </div>
 </section>
 </main>
 <nav class="bottom-nav" aria-label="Navegación principal">
@@ -843,17 +1819,20 @@ header img[alt="Logo MAGU"],
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8"/><path d="M5.5 9.8V21h13V9.8"/><path d="M9.5 21v-6h5v6"/></svg>
     <span>Dashboard</span>
   </button>
+
   <button class="nav-btn" data-page="orders">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
     <span>Pedidos</span>
   </button>
-  <button class="nav-btn nav-add-order" id="openOrder" type="button" aria-label="Nuevo pedido">
-    <span class="nav-plus">+</span>
-    <span>Pedido</span>
-  </button>
+
   <button class="nav-btn" data-page="calendar">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
     <span>Calendario</span>
+  </button>
+
+  <button class="nav-btn nav-add-order center-add" id="openOrder" type="button" aria-label="Nuevo pedido">
+    <span class="nav-plus">+</span>
+    <span>Pedido</span>
   </button>
 
   <button class="nav-btn" data-page="finance">
@@ -861,6 +1840,15 @@ header img[alt="Logo MAGU"],
     <span>Finanzas</span>
   </button>
 
+  <button class="nav-btn" data-page="inventory">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+    <span>Stock</span>
+  </button>
+
+  <button class="nav-btn" data-page="menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+    <span>Menú + Recetas</span>
+  </button>
 </nav>
 </div>
 
@@ -886,7 +1874,7 @@ header img[alt="Logo MAGU"],
         </div>
         <div class="breakdown-panel">
           <div class="breakdown-head">
-            <div><b>¿En qué se gastó?</b><small>Selecciona de tu lista y escribe cuánto correspondió a cada concepto.</small></div>
+            <div><b>¿En qué se gastó?</b><small>Selecciona el material, cantidad, unidad y costo total de esa compra.</small></div>
           </div>
           <div id="expenseBreakdownList" class="breakdown-list"></div>
           <button type="button" class="breakdown-add" id="addExpenseLine">+ Agregar otro concepto</button>
@@ -1017,6 +2005,68 @@ header img[alt="Logo MAGU"],
   </div>
 </dialog>
 
+
+<dialog id="materialDialog">
+  <div class="modal-head"><h3 id="materialDialogTitle">Agregar material</h3><button class="close" id="closeMaterialDialog">×</button></div>
+  <div class="modal-body">
+    <form id="materialForm">
+      <input type="hidden" id="materialId">
+      <div class="field"><label>Material</label><input id="materialName" required placeholder="Ej. Mantequilla"></div>
+      <div class="order-compact-grid">
+        <div class="field"><label>Unidad</label><select id="materialUnit"><option value="g">gramos (g)</option><option value="ml">mililitros (ml)</option><option value="pza">piezas</option></select></div>
+        <div class="field"><label>Cantidad actual</label><input id="materialStock" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0"></div>
+      </div>
+      <div class="field"><label>Avísame cuando quede menos de</label><input id="materialMin" type="number" min="0" step="0.01" inputmode="decimal" value="0" placeholder="Opcional"></div>
+      <div class="actions"><button type="button" class="secondary" id="cancelMaterial">Cancelar</button><button type="submit" class="primary">Guardar material</button></div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="stockDialog">
+  <div class="modal-head"><h3>Cargar material</h3><button class="close" id="closeStockDialog">×</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="stockMaterialId">
+    <div class="stock-add-card"><b id="stockMaterialName">Material</b><small id="stockCurrentText"></small></div>
+    <div class="field"><label>Cantidad que vas a agregar</label><input id="stockAddAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+    <div class="actions"><button type="button" class="secondary" id="cancelStock">Cancelar</button><button type="button" class="primary" id="saveStockAdd">Agregar al stock</button></div>
+  </div>
+</dialog>
+
+<dialog id="packagingDialog">
+  <div class="modal-head">
+    <div><h3 id="packagingDialogTitle">Editar empaque</h3><small style="display:block;color:var(--muted);font-size:8px;margin-top:2px">Costo utilizado para rentabilidad</small></div>
+    <button class="close" id="closePackagingDialog">×</button>
+  </div>
+  <div class="modal-body">
+    <input type="hidden" id="packagingPackId">
+    <div class="field"><label>Presentación</label><input id="packagingName" readonly></div>
+    <div class="field"><label>Costo por 1 empaque</label><input id="packagingUnitCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+    <div class="actions" style="margin-top:12px"><button type="button" class="secondary" id="cancelPackaging">Cancelar</button><button type="button" class="primary" id="savePackaging">Guardar costo</button></div>
+  </div>
+</dialog>
+
+<dialog id="recipeDialog">
+  <div class="modal-head">
+    <div><h3 id="recipeDialogTitle">Receta</h3><small style="display:block;color:var(--muted);font-size:8px;margin-top:2px">Cantidad utilizada por 1 galleta</small></div>
+    <button class="close" id="closeRecipeDialog">×</button>
+  </div>
+  <div class="modal-body">
+    <input type="hidden" id="recipeFlavorId">
+    <div id="recipeRows"></div>
+    <button type="button" class="recipe-add" id="addRecipeRow">+ Agregar ingrediente</button>
+    <div class="recipe-pricing-editor">
+      <h4>Costo y precio de la galleta</h4>
+      <p>Registra el precio al que vendes una galleta individual. El precio sugerido se calcula aparte con el costo estimado de materiales y un margen objetivo del 50%.</p>
+      <div class="recipe-price-grid">
+        <div class="recipe-price-box"><label>Precio de venta individual</label><input id="recipeManualCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="$0.00"></div>
+        <div class="recipe-price-box"><label>Precio sugerido</label><div class="recipe-suggested-price" id="recipeSuggestedPrice">—<small>Margen objetivo 50%</small></div></div>
+      </div>
+      <div class="profit-box" id="recipeProfitability"></div>
+    </div>
+    <div class="actions" style="margin-top:12px"><button type="button" class="secondary" id="cancelRecipe">Cancelar</button><button type="button" class="primary" id="saveRecipe">Guardar receta</button></div>
+  </div>
+</dialog>
+
 <script>
 const flavors=[
 {id:'og',name:'OG Chocolate Chip'},
@@ -1035,11 +2085,17 @@ const packs=[
 const baseExpenseItems=[
 'Splenda moscabado','Splenda repostera','Mantequilla','Oreo','Lotus','Nutella',
 'Nuez','Avena','Harina de trigo','Bicarbonato','Huevos','Extracto de vainilla',
-'Chispas sin azúcar','Cocoa','Stickers','Bolsas celofán','Cajas','Papel grado alimenticio'
+'Chispas sin azúcar','Cocoa','Stickers','Bolsas celofán','Cajas','Papel grado alimenticio',
+'Empaque individual','Empaque box de 4','Empaque box de 6','Empaque box de 10'
 ];
 let customExpenseItems=[];
 let orders=[];
 let finance=[];
+let inventoryMaterials=[];
+let cookieRecipes={};
+let packagingCosts={};
+let manualCookieCosts={};
+
 
 const SHARED_API='/.netlify/functions/state';
 const CACHE_KEY='magu_shared_cache_v1';
@@ -1055,13 +2111,19 @@ function setSyncStatus(text,kind=''){
   el.className=kind;
 }
 function snapshotState(){
-  return {orders,finance,customExpenseItems,updatedAt:new Date().toISOString()};
+  return {orders,finance,customExpenseItems,inventoryMaterials,cookieRecipes,packagingCosts,manualCookieCosts,updatedAt:new Date().toISOString()};
 }
 function applyState(state){
   if(!state||typeof state!=='object')return;
   orders=Array.isArray(state.orders)?state.orders:[];
   finance=Array.isArray(state.finance)?state.finance:[];
   customExpenseItems=Array.isArray(state.customExpenseItems)?state.customExpenseItems:[];
+  inventoryMaterials=Array.isArray(state.inventoryMaterials)?state.inventoryMaterials:[];
+  cookieRecipes=(state.cookieRecipes&&typeof state.cookieRecipes==='object')?state.cookieRecipes:{};
+  packagingCosts=(state.packagingCosts&&typeof state.packagingCosts==='object')?state.packagingCosts:{};
+  manualCookieCosts=(state.manualCookieCosts&&typeof state.manualCookieCosts==='object')?state.manualCookieCosts:{};
+  ensurePackagingDefaults();
+  ensureInventoryCatalog();
 }
 function authHeaders(extra={}){
   return {...extra,'x-magu-password':sharedPassword};
@@ -1168,6 +2230,445 @@ const today=()=>new Date().toISOString().slice(0,10);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
 const pretty=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
 
+/* ================== INVENTARIO ================== */
+const packagingMeta={
+  pack1:{material:'Empaque individual',label:'Individual'},
+  pack4:{material:'Empaque box de 4',label:'Box de 4'},
+  pack6:{material:'Empaque box de 6',label:'Box de 6'},
+  pack10:{material:'Empaque box de 10',label:'Box de 10'}
+};
+function ensurePackagingDefaults(){
+  packs.forEach(p=>{
+    if(packagingCosts[p.id]==null||Number(packagingCosts[p.id])<0)packagingCosts[p.id]=0;
+  });
+}
+function packagingMaterial(packId){
+  const meta=packagingMeta[packId];
+  return meta?materialForCategory(meta.material):null;
+}
+function packagingUsageForPacks(packRows=[]){
+  const usage={};
+  packRows.forEach(p=>{
+    const m=packagingMaterial(p.id),qty=Number(p.qty||0);
+    if(m&&qty>0)usage[m.id]=(usage[m.id]||0)+qty;
+  });
+  return usage;
+}
+function fullOrderInventoryUsage(order){
+  const usage=recipeUsageForFlavors(order?.flavors||[]);
+  const packaging=packagingUsageForPacks(order?.packs||[]);
+  Object.entries(packaging).forEach(([id,qty])=>usage[id]=(usage[id]||0)+qty);
+  return usage;
+}
+function currentIndividualSalePrice(flavorId){
+  const assigned=Number(manualCookieCosts[flavorId]||0);
+  const individual=packs.find(p=>p.id==='pack1');
+  return assigned>0?assigned:Number(individual?.price||0);
+}
+function currentIndividualProfitability(flavorId){
+  const sale=currentIndividualSalePrice(flavorId);
+  const pack=packs.find(p=>p.id==='pack1');
+  const x=pack?presentationProfit(flavorId,pack):{estimatedCost:0};
+  const cost=Number(x.estimatedCost||0);
+  const profit=sale-cost;
+  const margin=sale>0?(profit/sale)*100:0;
+  return {sale,cost,profit,margin};
+}
+function suggestedPrice50(cost){
+  cost=Math.max(0,Number(cost||0));
+  return cost>0?cost/(1-0.50):0;
+}
+function updateRecipePricingPreview(){
+  const flavorId=$('#recipeFlavorId')?.value;if(!flavorId)return;
+  const estimate=recipeEstimatedCost(flavorId);
+  const suggested=suggestedPrice50(estimate.cost);
+  $('#recipeSuggestedPrice').innerHTML=estimate.cost>0
+    ? `${money(suggested)}<small>Costo de materiales ${money(estimate.cost)} · margen objetivo 50%</small>`
+    : `—<small>Registra compras y receta para calcularlo</small>`;
+  const rows=Array.isArray(cookieRecipes[flavorId])?cookieRecipes[flavorId]:[];
+  $('#recipeProfitability').innerHTML=`
+    <div class="profit-title">Margen y rentabilidad por presentación</div>
+    <div class="profit-row profit-head"><span>Venta</span><span>Precio</span><span>Costo est.</span><span>Margen</span></div>
+    ${packs.map(p=>{
+      const x=presentationProfit(flavorId,p);
+      return `<div class="profit-row"><span>${esc(p.label)}</span><b>${money(x.salePerCookie)}</b><b>${rows.length?money(x.estimatedCost):'—'}</b><b class="${x.profit>=0?'positive':''}">${rows.length?`${money(x.profit)} · ${x.margin.toFixed(1)}%`:'—'}</b></div>`;
+    }).join('')}
+    <div class="packaging-note">Costo estimado = materiales + empaque proporcional.</div>`;
+}
+function presentationProfit(flavorId,pack){
+  const ingredient=recipeEstimatedCost(flavorId);
+  const ingredientCost=ingredient.cost||0;
+  const packageCost=Math.max(0,Number(packagingCosts[pack.id]||0));
+  const salePerCookie=pack.id==='pack1' && Number(manualCookieCosts[flavorId]||0)>0
+    ? Number(manualCookieCosts[flavorId])
+    : Number(pack.price||0)/Number(pack.size||1);
+  const packagePerCookie=packageCost/Number(pack.size||1);
+  const estimatedCost=ingredientCost+packagePerCookie;
+  const profit=salePerCookie-estimatedCost;
+  const margin=salePerCookie>0?(profit/salePerCookie)*100:0;
+  return {salePerCookie,ingredientCost,packagePerCookie,estimatedCost,profit,margin,coverage:ingredient};
+}
+const defaultInventoryUnit=(name)=>{
+  const pieces=['Oreo','Lotus','Huevos','Stickers','Bolsas celofán','Cajas','Papel grado alimenticio','Empaque individual','Empaque box de 4','Empaque box de 6','Empaque box de 10'];
+  if(pieces.includes(name))return 'pza';
+  if(name==='Extracto de vainilla')return 'ml';
+  return 'g';
+};
+const defaultPurchaseUnit=(name)=>{
+  const kgItems=['Avena','Harina de trigo'];
+  if(kgItems.includes(name))return 'kg';
+  return defaultInventoryUnit(name);
+};
+const purchaseUnits=['kg','g','pza','ml'];
+function normalizePurchaseQty(category,qty,unit){
+  const base=defaultInventoryUnit(category);
+  qty=Number(qty||0);
+  if(qty<=0)return {ok:false,qty:0,base};
+  if(base==='g'&&(unit==='g'||unit==='kg')) return {ok:true,qty:unit==='kg'?qty*1000:qty,base:'g'};
+  if(base==='ml'&&unit==='ml') return {ok:true,qty,base:'ml'};
+  if(base==='pza'&&unit==='pza') return {ok:true,qty,base:'pza'};
+  return {ok:false,qty:0,base};
+}
+function materialForCategory(category){
+  ensureInventoryCatalog();
+  return inventoryMaterials.find(m=>String(m.name||'').toLowerCase()===String(category||'').toLowerCase())||null;
+}
+function expenseStockUsage(breakdown=[]){
+  const usage={};
+  breakdown.forEach(b=>{
+    if(!b.category||Number(b.quantity||0)<=0||!b.unit)return;
+    const n=normalizePurchaseQty(b.category,b.quantity,b.unit);
+    if(!n.ok)return;
+    const m=materialForCategory(b.category);
+    if(!m)return;
+    usage[m.id]=(usage[m.id]||0)+n.qty;
+  });
+  return usage;
+}
+function revertExpenseStock(expense){
+  if(!expense?.stockApplied||!expense.stockUsage)return;
+  Object.entries(expense.stockUsage).forEach(([id,qty])=>{
+    const m=materialById(id);
+    if(m)m.stock=Math.max(0,Number(m.stock||0)-Number(qty||0));
+  });
+}
+function applyExpenseStock(expense){
+  const usage=expenseStockUsage(expense.breakdown||[]);
+  Object.entries(usage).forEach(([id,qty])=>{
+    const m=materialById(id);
+    if(m)m.stock=Number(m.stock||0)+Number(qty||0);
+  });
+  expense.stockUsage=usage;
+  expense.stockApplied=true;
+}
+function materialUnitCost(materialId){
+  const m=materialById(materialId);
+  if(!m)return null;
+  let totalCost=0,totalQty=0;
+  finance.filter(x=>x.type==='Gasto').forEach(x=>{
+    (x.breakdown||[]).forEach(b=>{
+      if(String(b.category||'').toLowerCase()!==String(m.name||'').toLowerCase())return;
+      const q=Number(b.quantity||0), cost=Number(b.amount||0);
+      if(q<=0||cost<=0||!b.unit)return;
+      const n=normalizePurchaseQty(b.category,q,b.unit);
+      if(!n.ok)return;
+      totalQty+=n.qty; totalCost+=cost;
+    });
+  });
+  return totalQty>0?totalCost/totalQty:null;
+}
+function recipeEstimatedCost(flavorId){
+  const rows=Array.isArray(cookieRecipes[flavorId])?cookieRecipes[flavorId]:[];
+  let cost=0,priced=0,missing=[];
+  rows.forEach(r=>{
+    const m=materialById(r.materialId);
+    if(!m)return;
+    const unitCost=materialUnitCost(m.id);
+    if(unitCost==null){missing.push(m.name);return;}
+    cost+=Number(r.amount||0)*unitCost;
+    priced++;
+  });
+  return {cost,priced,total:rows.length,missing};
+}
+const inventoryIdForName=(name)=>'mat_'+name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+function expenseCatalog(){
+  return [...baseExpenseItems,...customExpenseItems.filter(x=>!baseExpenseItems.includes(x))];
+}
+function ensureInventoryCatalog(){
+  const catalog=expenseCatalog();
+  const byName=new Map(inventoryMaterials.map(m=>[String(m.name||'').trim().toLowerCase(),m]));
+  inventoryMaterials=catalog.map(name=>{
+    const existing=byName.get(name.toLowerCase());
+    if(existing)return existing;
+    return {id:inventoryIdForName(name),name,unit:defaultInventoryUnit(name),stock:0,min:0};
+  });
+}
+const fmtQty=(n,unit='')=>{
+  const v=Math.max(0,Number(n||0));
+  return `${v.toLocaleString('es-MX',{maximumFractionDigits:2})}${unit?' '+unit:''}`;
+};
+function materialById(id){return inventoryMaterials.find(m=>m.id===id)}
+function recipeUsageForFlavors(flavorRows=[]){
+  const usage={};
+  flavorRows.forEach(f=>{
+    const qty=Number(f.qty||0);
+    const recipe=Array.isArray(cookieRecipes[f.id])?cookieRecipes[f.id]:[];
+    recipe.forEach(r=>{
+      if(!r.materialId||Number(r.amount||0)<=0)return;
+      usage[r.materialId]=(usage[r.materialId]||0)+(Number(r.amount)*qty);
+    });
+  });
+  return usage;
+}
+function openOrderMaterialCommitment(){
+  const usage={};
+  orders.filter(o=>['Pendiente','Preparando','Listo'].includes(o.status)).forEach(o=>{
+    const u=fullOrderInventoryUsage(o);
+    Object.entries(u).forEach(([id,amount])=>usage[id]=(usage[id]||0)+amount);
+  });
+  return usage;
+}
+function adjustStockForOrderTransition(oldOrder,newOrder){
+  const oldApplied=oldOrder?.status==='Entregado'&&oldOrder?.inventoryApplied===true;
+  if(oldApplied&&oldOrder.inventoryUsage){
+    Object.entries(oldOrder.inventoryUsage).forEach(([id,amount])=>{
+      const m=materialById(id); if(m)m.stock=Number(m.stock||0)+Number(amount||0);
+    });
+  }
+
+  if(newOrder.status==='Entregado'){
+    if(oldOrder?.status==='Entregado'&&oldOrder?.inventoryApplied!==true){
+      newOrder.inventoryApplied=false;
+      delete newOrder.inventoryUsage;
+      return;
+    }
+    const usage=fullOrderInventoryUsage(newOrder);
+    Object.entries(usage).forEach(([id,amount])=>{
+      const m=materialById(id); if(m)m.stock=Math.max(0,Number(m.stock||0)-Number(amount||0));
+    });
+    newOrder.inventoryUsage=usage;
+    newOrder.inventoryApplied=true;
+  }else{
+    newOrder.inventoryApplied=false;
+    delete newOrder.inventoryUsage;
+  }
+}
+function restoreInventoryFromDeletedOrder(order){
+  if(order?.status!=='Entregado'||order?.inventoryApplied!==true||!order.inventoryUsage)return;
+  Object.entries(order.inventoryUsage).forEach(([id,amount])=>{
+    const m=materialById(id); if(m)m.stock=Number(m.stock||0)+Number(amount||0);
+  });
+}
+
+function renderInventory(){
+  ensureInventoryCatalog();
+  const committed=openOrderMaterialCommitment();
+  const recipeDone=flavors.filter(f=>Array.isArray(cookieRecipes[f.id])&&cookieRecipes[f.id].length).length;
+  const low=inventoryMaterials.filter(m=>{
+    const projected=Number(m.stock||0)-Number(committed[m.id]||0);
+    return Number(m.min||0)>0&&projected<=Number(m.min||0);
+  }).length;
+
+  $('#invMaterialCount').textContent=inventoryMaterials.length;
+  $('#invLowCount').textContent=low;
+  $('#invRecipeCount').textContent=`${recipeDone}/${flavors.length}`;
+
+  $('#materialList').innerHTML=inventoryMaterials.length?inventoryMaterials.map(m=>{
+    const stock=Number(m.stock||0),needed=Number(committed[m.id]||0),projected=stock-needed;
+    const isLow=Number(m.min||0)>0&&projected<=Number(m.min||0);
+    const pct=stock>0?Math.max(0,Math.min(100,(projected/stock)*100)):0;
+    return `<div class="material-card">
+      <div class="material-top">
+        <div><div class="material-name">${esc(m.name)}</div><div class="material-unit">Unidad · ${esc(m.unit)}${materialUnitCost(m.id)!=null?` · ${money(materialUnitCost(m.id))}/${esc(m.unit)}`:''} </div></div>
+        <div class="material-stock">${fmtQty(stock,m.unit)}</div>
+      </div>
+      <div class="material-grid">
+        <div class="material-stat"><span>Stock físico</span><b>${fmtQty(stock,m.unit)}</b></div>
+        <div class="material-stat"><span>Comprometido</span><b>${fmtQty(needed,m.unit)}</b></div>
+        <div class="material-stat ${isLow?'low':''}"><span>Disponible</span><b>${projected<0?'-':''}${fmtQty(Math.abs(projected),m.unit)}</b></div>
+      </div>
+      <div class="stock-progress ${isLow?'low':''}"><i style="width:${pct}%"></i></div>
+      <div class="material-actions">
+        <button type="button" class="secondary" data-material-edit="${m.id}">Editar</button>
+        <button type="button" class="primary" data-material-stock="${m.id}">+ Stock</button>
+      </div>
+    </div>`;
+  }).join(''):'<div class="inventory-empty">Todavía no has cargado materia prima.</div>';
+
+  ensurePackagingDefaults();
+  $('#packagingList').innerHTML=packs.map(p=>{
+    const meta=packagingMeta[p.id],m=packagingMaterial(p.id);
+    const stock=Number(m?.stock||0),needed=Number(committed[m?.id]||0),available=stock-needed;
+    const cost=Number(packagingCosts[p.id]||0);
+    return `<div class="packaging-card">
+      <div class="packaging-top">
+        <div><div class="packaging-name">${esc(meta.label)}</div><div class="packaging-meta">1 ${esc(meta.material)} por venta</div></div>
+        <div class="packaging-cost"><span>Costo unitario</span><strong>${money(cost)}</strong></div>
+      </div>
+      <div class="packaging-grid">
+        <div class="packaging-stat"><span>Stock físico</span><b>${fmtQty(stock,'pza')}</b></div>
+        <div class="packaging-stat"><span>Comprometido</span><b>${fmtQty(needed,'pza')}</b></div>
+        <div class="packaging-stat"><span>Disponible</span><b>${available<0?'-':''}${fmtQty(Math.abs(available),'pza')}</b></div>
+      </div>
+      <div class="packaging-actions">
+        <button type="button" class="secondary" data-packaging-edit="${p.id}">Editar costo</button>
+        ${m?`<button type="button" class="primary" data-material-stock="${m.id}">+ Stock</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#recipeList').innerHTML=flavors.map(f=>{
+    const rows=Array.isArray(cookieRecipes[f.id])?cookieRecipes[f.id]:[];
+    const chips=rows.slice(0,5).map(r=>{
+      const m=materialById(r.materialId);
+      return m?`<span class="recipe-chip">${esc(m.name)} · ${fmtQty(r.amount,m.unit)}</span>`:'';
+    }).join('');
+    const estimate=recipeEstimatedCost(f.id);
+    const costText=rows.length
+      ? (estimate.priced?money(estimate.cost):'Sin costo aún')
+      : 'Agrega receta';
+    const coverage=rows.length
+      ? (estimate.priced===estimate.total?'Basado en tus compras registradas':`${estimate.priced}/${estimate.total} ingredientes con precio`)
+      : 'Define ingredientes y cantidades';
+    return `<div class="recipe-card" data-recipe-flavor="${f.id}" tabindex="0" role="button">
+      <div class="recipe-top"><div><div class="recipe-name">${esc(f.name)}</div><div class="recipe-meta">Receta por 1 galleta</div></div><div style="font-size:18px;color:var(--muted)">›</div></div>
+      ${rows.length?`<div class="recipe-ingredients">${chips}${rows.length>5?`<span class="recipe-chip">+${rows.length-5}</span>`:''}</div>`:'<div class="recipe-empty">Toca para agregar su receta.</div>'}
+      ${(()=>{
+        const current=currentIndividualProfitability(f.id);
+        const hasCost=rows.length&&current.cost>0;
+        const cls=current.margin>=50?'good':current.margin>=30?'warn':'bad';
+        return `<div class="recipe-main-metrics">
+          <div class="recipe-main-metric">
+            <span>Precio de venta individual</span>
+            <strong>${money(current.sale)}</strong>
+            <small>${Number(manualCookieCosts[f.id]||0)>0?'Precio asignado en esta receta':'Precio individual del catálogo'}</small>
+          </div>
+          <div class="recipe-main-metric">
+            <span>Margen actual</span>
+            <strong class="${hasCost?cls:''}">${hasCost?`${current.margin.toFixed(1)}%`:'—'}</strong>
+            <small>${hasCost?`${money(current.profit)} de utilidad · costo ${money(current.cost)}`:'Falta completar costos de materiales/empaque'}</small>
+          </div>
+        </div>`;
+      })()}
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('[data-packaging-edit]').forEach(b=>b.onclick=()=>openPackagingDialog(b.dataset.packagingEdit));
+  document.querySelectorAll('[data-material-edit]').forEach(b=>b.onclick=()=>openMaterialDialog(b.dataset.materialEdit));
+  document.querySelectorAll('[data-material-stock]').forEach(b=>b.onclick=()=>openStockDialog(b.dataset.materialStock));
+  document.querySelectorAll('[data-recipe-flavor]').forEach(c=>{
+    const open=()=>openRecipeDialog(c.dataset.recipeFlavor);
+    c.onclick=open;
+    c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+  });
+}
+
+document.querySelectorAll('[data-inv-tab]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-inv-tab]').forEach(x=>x.classList.toggle('active',x===btn));
+  $('#inventoryMaterialsPanel').classList.toggle('active',btn.dataset.invTab==='materials');
+  $('#inventoryPackagingPanel').classList.toggle('active',btn.dataset.invTab==='packaging');
+  $('#inventoryRecipesPanel').classList.toggle('active',btn.dataset.invTab==='recipes');
+}));
+
+function openPackagingDialog(packId){
+  ensurePackagingDefaults();
+  const p=packs.find(x=>x.id===packId);if(!p)return;
+  $('#packagingPackId').value=packId;
+  $('#packagingName').value=packagingMeta[packId]?.label||p.label;
+  $('#packagingUnitCost').value=Number(packagingCosts[packId]||0);
+  $('#packagingDialog').showModal();
+}
+$('#closePackagingDialog').onclick=$('#cancelPackaging').onclick=()=>$('#packagingDialog').close();
+$('#savePackaging').onclick=()=>{
+  const id=$('#packagingPackId').value;
+  packagingCosts[id]=Math.max(0,Number($('#packagingUnitCost').value||0));
+  saveSharedState();renderInventory();$('#packagingDialog').close();
+};
+
+function openMaterialDialog(id=''){
+  const m=id?materialById(id):null;
+  $('#materialForm').reset();
+  $('#materialId').value=m?.id||'';
+  $('#materialDialogTitle').textContent=m?'Editar material':'Agregar material';
+  $('#materialName').value=m?.name||'';
+  $('#materialName').readOnly=!!m;
+  $('#materialUnit').value=m?.unit||'g';
+  $('#materialStock').value=m?.stock??'';
+  $('#materialMin').value=m?.min??0;
+  $('#materialDialog').showModal();
+}
+$('#closeMaterialDialog').onclick=$('#cancelMaterial').onclick=()=>$('#materialDialog').close();
+
+$('#materialForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=$('#materialId').value||String(Date.now());
+  const name=$('#materialName').value.trim(),unit=$('#materialUnit').value;
+  const stock=Math.max(0,Number($('#materialStock').value||0));
+  const min=Math.max(0,Number($('#materialMin').value||0));
+  if(!name)return;
+  const duplicate=inventoryMaterials.find(m=>m.name.toLowerCase()===name.toLowerCase()&&m.id!==id);
+  if(duplicate){alert('Ese material ya existe.');return}
+  const rec={id,name,unit,stock,min};
+  const i=inventoryMaterials.findIndex(m=>m.id===id);
+  if(i>=0)inventoryMaterials[i]=rec;else inventoryMaterials.push(rec);
+  saveSharedState();renderInventory();$('#materialDialog').close();
+});
+
+function openStockDialog(id){
+  const m=materialById(id);if(!m)return;
+  $('#stockMaterialId').value=id;
+  $('#stockMaterialName').textContent=m.name;
+  $('#stockCurrentText').textContent=`Actualmente tienes ${fmtQty(m.stock,m.unit)}`;
+  $('#stockAddAmount').value='';
+  $('#stockDialog').showModal();
+}
+$('#closeStockDialog').onclick=$('#cancelStock').onclick=()=>$('#stockDialog').close();
+$('#saveStockAdd').addEventListener('click',()=>{
+  const m=materialById($('#stockMaterialId').value);if(!m)return;
+  const amount=Math.max(0,Number($('#stockAddAmount').value||0));
+  if(amount<=0){alert('Escribe una cantidad mayor a 0.');return}
+  m.stock=Number(m.stock||0)+amount;
+  saveSharedState();renderInventory();$('#stockDialog').close();
+});
+
+function recipeMaterialOptions(selected=''){
+  return `<option value="">Selecciona material</option>`+inventoryMaterials.map(m=>`<option value="${m.id}" ${m.id===selected?'selected':''}>${esc(m.name)} (${esc(m.unit)})</option>`).join('');
+}
+function addRecipeRow(data={materialId:'',amount:''}){
+  if(!inventoryMaterials.length){alert('Primero agrega al menos un material.');return}
+  const row=document.createElement('div');row.className='recipe-row';
+  row.innerHTML=`<div class="field"><label>Ingrediente</label><select data-recipe-material>${recipeMaterialOptions(data.materialId)}</select></div>
+    <div class="field"><label>Cantidad</label><input data-recipe-amount type="number" min="0" step="0.01" inputmode="decimal" value="${data.amount??''}" placeholder="0"></div>
+    <button type="button" aria-label="Eliminar ingrediente">×</button>`;
+  row.querySelector('button').onclick=()=>row.remove();
+  $('#recipeRows').appendChild(row);
+}
+function openRecipeDialog(flavorId){
+  const f=flavors.find(x=>x.id===flavorId);if(!f)return;
+  $('#recipeFlavorId').value=flavorId;$('#recipeDialogTitle').textContent=f.name;$('#recipeRows').innerHTML='';
+  const rows=Array.isArray(cookieRecipes[flavorId])?cookieRecipes[flavorId]:[];
+  if(rows.length)rows.forEach(addRecipeRow);else addRecipeRow();
+  $('#recipeManualCost').value=manualCookieCosts[flavorId]??'';
+  $('#recipeDialog').showModal();
+  updateRecipePricingPreview();
+}
+$('#addRecipeRow').onclick=()=>addRecipeRow();
+$('#closeRecipeDialog').onclick=$('#cancelRecipe').onclick=()=>$('#recipeDialog').close();
+$('#saveRecipe').addEventListener('click',()=>{
+  const flavorId=$('#recipeFlavorId').value;
+  const rows=[...document.querySelectorAll('#recipeRows .recipe-row')].map(row=>({
+    materialId:row.querySelector('[data-recipe-material]').value,
+    amount:Number(row.querySelector('[data-recipe-amount]').value||0)
+  })).filter(r=>r.materialId&&r.amount>0);
+  const ids=rows.map(r=>r.materialId);
+  if(new Set(ids).size!==ids.length){alert('No repitas el mismo material dentro de una receta.');return}
+  cookieRecipes[flavorId]=rows;
+  manualCookieCosts[flavorId]=Math.max(0,Number($('#recipeManualCost').value||0));
+  saveSharedState();renderInventory();$('#recipeDialog').close();
+});
+
+
+
 $('#menuFlavors').innerHTML=flavors.map(f=>`<div class="flavor"><div class="cookie">🍪</div><div><b>${f.name}</b><small>Disponible en cualquier presentación</small></div></div>`).join('');
 const qtyOptions=(max=40)=>Array.from({length:max+1},(_,i)=>`<option value="${i}">${i}</option>`).join('');
 $('#orderFlavors').innerHTML=flavors.map(f=>`
@@ -1244,7 +2745,6 @@ function switchPage(id){
 }
 document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.go)));
-
 function resetForm(){
   $('#orderForm').reset();$('#orderId').value='';$('#modalTitle').textContent='Nuevo pedido';
   $('#deliveryDate').value=today();$('#paid').value=0;$('#extra').value=0;
@@ -1360,6 +2860,8 @@ $('#orderForm').addEventListener('submit',e=>{
     packs:packs.map(p=>({id:p.id,label:p.label,qty:Number(document.getElementById(p.id).value||0)})).filter(p=>p.qty>0),
     flavors:flavors.map(f=>({id:f.id,name:f.name,qty:Number(document.getElementById('fl-'+f.id).value||0)})).filter(f=>f.qty>0)
   };
+  const previousOrder=orders.find(o=>o.id===id)||null;
+  adjustStockForOrderTransition(previousOrder,record);
   const i=orders.findIndex(o=>o.id===id);if(i>=0)orders[i]=record;else orders.push(record);
   saveSharedState();$('#orderDialog').close();renderAll();
 });
@@ -1369,24 +2871,60 @@ function rowHTML(o){
 }
 function renderHome(){
   const active=orders.filter(o=>o.status!=='Cancelado');
-  $('#mOrders').textContent=orders.length;
-  $('#mSales').textContent=money(active.reduce((s,o)=>s+Number(o.total||0),0));
-  const a=new Date();a.setHours(0,0,0,0);const b=new Date(a);b.setDate(b.getDate()+7);
-  $('#mWeek').textContent=active.filter(o=>{const d=new Date(o.deliveryDate+'T00:00:00');return d>=a&&d<=b&&o.status!=='Entregado'}).length;
-  const todays=active.filter(o=>o.deliveryDate===today()&&o.status!=='Entregado');
-  $('#todayOrders').innerHTML=todays.length?todays.map(rowHTML).join(''):'<div class="empty">No hay entregas pendientes hoy.</div>';
-  const upcoming=active.filter(o=>o.deliveryDate>today()&&o.status!=='Entregado').sort((a,b)=>a.deliveryDate.localeCompare(b.deliveryDate)).slice(0,4);
-  $('#nextOrders').innerHTML=upcoming.length?upcoming.map(rowHTML).join(''):'<div class="empty">No hay próximas entregas.</div>';
+  const pending=active.filter(o=>o.status==='Pendiente').length, prep=active.filter(o=>o.status==='Preparando').length, ready=active.filter(o=>o.status==='Listo').length;
+  const open=pending+prep+ready, denom=Math.max(1,open), a=pending/denom*100, b=a+prep/denom*100;
+  $('#bizOrderDonut').style.background=open?`conic-gradient(#0A2857 0 ${a}%,#7FA9E8 ${a}% ${b}%,#D5E0F0 ${b}% 100%)`:'conic-gradient(#E8EDF4 0 100%)';
+  $('#bizOpenOrders').textContent=open;
+  $('#bizOrderStatus').innerHTML=`<div><span>Pendientes</span><b>${pending}</b></div><div><span>Preparando</span><b>${prep}</b></div><div><span>Listos</span><b>${ready}</b></div>`;
+  const next=active.filter(o=>o.status!=='Entregado'&&o.deliveryDate>=today()).sort((x,y)=>(x.deliveryDate+(x.deliveryTime||'')).localeCompare(y.deliveryDate+(y.deliveryTime||'')))[0];
+  $('#bizNext').textContent=next?`${next.customer||'Pedido'} · ${pretty(next.deliveryDate)}`:'Sin entregas';
 
-  const month=today().slice(0,7);
-  const inc=orders.filter(o=>o.paymentStatus==='Pagado'&&o.deliveryDate&&o.deliveryDate.startsWith(month)&&o.status!=='Cancelado')
-                  .reduce((a,o)=>a+Number(o.total||0),0);
-  const exp=finance.filter(x=>x.type==='Gasto'&&x.date&&x.date.startsWith(month))
-                   .reduce((a,x)=>a+Number(x.amount||0),0);
-  $('#dashIncome').textContent=money(inc);
-  $('#dashExpense').textContent=money(exp);
-  $('#dashNet').textContent=money(inc-exp);
-  renderMonthlyChart();
+  const now=new Date(), months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;const income=orders.filter(o=>o.paymentStatus==='Pagado'&&o.status!=='Cancelado'&&o.deliveryDate?.startsWith(key)).reduce((s,o)=>s+Number(o.total||0),0);const expense=finance.filter(x=>x.type==='Gasto'&&x.date?.startsWith(key)).reduce((s,x)=>s+Number(x.amount||0),0);months.push({income,expense});}
+  const cur=months[5], mx=Math.max(1,...months.map(x=>x.income));
+  $('#bizIncome').textContent=money(cur.income);$('#bizExpense').textContent=money(cur.expense);$('#bizNet').textContent=money(cur.income-cur.expense);
+
+  // Línea de ventas de los últimos 6 meses
+  const chartW=320, chartH=120, padX=18, padY=18;
+  const usableW=chartW-padX*2, usableH=chartH-padY*2;
+  const points=months.map((x,i)=>{
+    const px=padX+(usableW/(months.length-1))*i;
+    const py=chartH-padY-(x.income/mx)*usableH;
+    return {x:px,y:py,value:x.income};
+  });
+  const linePath=points.map((p,i)=>`${i?'L':'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const areaPath=`M ${points[0].x} ${chartH-padY} `+
+    points.map((p,i)=>`${i?'L':'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')+
+    ` L ${points[points.length-1].x} ${chartH-padY} Z`;
+  const grid=[0.25,0.5,0.75].map(r=>`<line class="biz-line-grid" x1="${padX}" x2="${chartW-padX}" y1="${chartH-padY-usableH*r}" y2="${chartH-padY-usableH*r}"/>`).join('');
+  $('#bizSalesTrend').innerHTML=
+    `${grid}<path class="biz-line-area" d="${areaPath}"></path><path class="biz-line-path" d="${linePath}"></path>`+
+    points.map((p,i)=>`<circle class="${i===points.length-1?'biz-line-dot biz-line-last':'biz-line-dot'}" cx="${p.x}" cy="${p.y}" r="${i===points.length-1?4.3:3.5}"></circle>`).join('')+
+    points.map((p,i)=>p.value?`<text class="biz-line-value" x="${p.x}" y="${Math.max(9,p.y-8)}">${p.value>=1000?(p.value/1000).toFixed(p.value>=10000?0:1)+'k':Math.round(p.value)}</text>`:'').join('');
+  const monthNames=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);monthNames.push(d.toLocaleDateString('es-MX',{month:'short'}).replace('.',''));}
+  $('#bizSalesLabels').innerHTML=monthNames.map(x=>`<span>${esc(x)}</span>`).join('');
+
+  const ft=flavors.map(f=>({name:f.name,qty:active.reduce((s,o)=>s+Number((o.flavors||[]).find(x=>x.id===f.id)?.qty||0),0)})).sort((a,b)=>b.qty-a.qty), mf=Math.max(1,...ft.map(x=>x.qty));
+  $('#bizFlavorRanking').innerHTML=ft.some(x=>x.qty)?ft.map((x,i)=>`<div class="biz-rank">
+    <div class="biz-rank-num">${i+1}</div>
+    <span>${esc(x.name)}</span>
+    <div class="biz-track"><div class="biz-fill" style="width:${x.qty/mf*100}%"></div></div>
+    <b>${x.qty}</b>
+  </div>`).join(''):'<div class="biz-empty">Aún no hay ventas.</div>';
+
+  const pt=packs.map(p=>({label:p.label,qty:active.reduce((s,o)=>s+Number((o.packs||[]).find(x=>x.id===p.id)?.qty||0),0)})), mp=Math.max(1,...pt.map(x=>x.qty));
+  $('#bizPackChart').innerHTML=pt.map(x=>`<div class="biz-pack-col"><div class="biz-pack-wrap"><div class="biz-pack-bar" style="height:${x.qty?Math.max(8,x.qty/mp*100):4}%">${x.qty?`<b>${x.qty}</b>`:''}</div></div><small>${esc(x.label.replace('Box de ','Box '))}</small></div>`).join('');
+
+  ensureInventoryCatalog();ensurePackagingDefaults();const committed=openOrderMaterialCommitment();
+  const low=inventoryMaterials.filter(m=>{const av=Number(m.stock||0)-Number(committed[m.id]||0);return Number(m.min||0)>0&&av<=Number(m.min||0)});
+  const sig=$('#bizStockSignal');sig.className='biz-stock-signal '+(low.length===0?'':low.length<=2?'warn':'bad');sig.textContent=low.length===0?'✓':low.length<=2?'!':'×';
+  $('#bizStockText').textContent=low.length===0?'Todo bien':low.length<=2?'Compra pronto':'Hace falta comprar';
+  $('#bizStockSub').textContent=low.length===0?'Sin faltantes':`${low.length} material${low.length===1?'':'es'} con poco stock`;
+  $('#bizLowStock').innerHTML=low.length?low.slice(0,6).map(m=>`<span>${esc(m.name)}</span>`).join(''):'';
+
+  const md=flavors.map(f=>{const rows=Array.isArray(cookieRecipes[f.id])?cookieRecipes[f.id]:[];if(!rows.length)return{name:f.name,margin:null};const x=currentIndividualProfitability(f.id);return{name:f.name,margin:x.cost>0?x.margin:null}});
+  $('#bizMargins').innerHTML=md.some(x=>x.margin!==null)?md.map(x=>{const pct=x.margin===null?0:Math.max(0,Math.min(100,x.margin));return `<div class="biz-rank"><span>${esc(x.name)}</span><div class="biz-track"><div class="biz-fill biz-margin-fill" style="width:${pct}%"></div></div><b>${x.margin===null?'—':x.margin.toFixed(0)+'%'}</b></div>`}).join(''):'<div class="biz-empty">Completa costos y recetas para ver la ganancia.</div>';
 }
 
 function renderMonthlyChart(){
@@ -1524,7 +3062,7 @@ function openOrderDetail(id){
 $('#closeOrderDetail').addEventListener('click',()=>$('#orderDetailDialog').close());
 
 window.editOrder=id=>{const o=orders.find(x=>x.id===id);if(o)openOrder(o)};
-window.deleteOrder=id=>{const o=orders.find(x=>x.id===id);if(o&&confirm(`¿Eliminar el pedido de ${o.customer}?`)){orders=orders.filter(x=>x.id!==id);saveSharedState();renderAll()}};
+window.deleteOrder=id=>{const o=orders.find(x=>x.id===id);if(o&&confirm(`¿Eliminar el pedido de ${o.customer}?`)){restoreInventoryFromDeletedOrder(o);orders=orders.filter(x=>x.id!==id);saveSharedState();renderAll()}};
 
 
 function renderQuickFinance(){}
@@ -1532,26 +3070,46 @@ function renderQuickFinance(){}
 function expenseRowsData(){
   return [...document.querySelectorAll('.breakdown-row')].map(row=>({
     category:row.querySelector('[data-expense-concept]')?.value.trim()||'',
+    quantity:Number(row.querySelector('[data-expense-qty]')?.value||0),
+    unit:row.querySelector('[data-expense-unit]')?.value||'',
     amount:Number(row.querySelector('[data-expense-amount]')?.value||0)
-  })).filter(x=>x.category||x.amount>0);
+  })).filter(x=>x.category||x.quantity>0||x.amount>0);
 }
 function expenseConceptOptionsHTML(selected=''){
-  const items=[...baseExpenseItems,...customExpenseItems.filter(x=>!baseExpenseItems.includes(x))];
+  const items=expenseCatalog();
   return `<option value="">Selecciona concepto</option>`+
     items.map(item=>`<option value="${esc(item)}" ${item===selected?'selected':''}>${esc(item)}</option>`).join('');
 }
-function addExpenseBreakdownRow(category='',amount=''){
+function expenseUnitOptionsHTML(selected=''){
+  return purchaseUnits.map(u=>`<option value="${u}" ${u===selected?'selected':''}>${u}</option>`).join('');
+}
+function addExpenseBreakdownRow(category='',amount='',quantity='',unit=''){
   const list=$('#expenseBreakdownList');
   const row=document.createElement('div');
   row.className='breakdown-row';
-  row.innerHTML=`<select data-expense-concept aria-label="Concepto del gasto">${expenseConceptOptionsHTML(category)}</select><input data-expense-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="$0" value="${amount||''}"><button type="button" class="breakdown-remove" aria-label="Eliminar concepto">×</button>`;
-  row.querySelector('[data-expense-concept]').addEventListener('change',calcExpense);
+  const chosenUnit=unit||defaultPurchaseUnit(category||'');
+  row.innerHTML=`
+    <div class="mini-field concept-field"><label>Material</label><select data-expense-concept aria-label="Material">${expenseConceptOptionsHTML(category)}</select></div>
+    <div class="mini-field qty-field"><label>Cantidad</label><input data-expense-qty type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${quantity||''}"></div>
+    <div class="mini-field unit-field"><label>Unidad</label><select data-expense-unit aria-label="Unidad">${expenseUnitOptionsHTML(chosenUnit)}</select></div>
+    <div class="mini-field cost-field"><label>Costo total</label><input data-expense-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="$0" value="${amount||''}"></div>
+    <button type="button" class="breakdown-remove" aria-label="Eliminar concepto">×</button>`;
+  const concept=row.querySelector('[data-expense-concept]');
+  const unitSelect=row.querySelector('[data-expense-unit]');
+  concept.addEventListener('change',()=>{
+    unitSelect.value=defaultPurchaseUnit(concept.value||'');
+    calcExpense();
+  });
+  row.querySelector('[data-expense-qty]').addEventListener('input',calcExpense);
+  unitSelect.addEventListener('change',calcExpense);
   row.querySelector('[data-expense-amount]').addEventListener('input',calcExpense);
   row.querySelector('.breakdown-remove').addEventListener('click',()=>{
     if(document.querySelectorAll('.breakdown-row').length>1) row.remove();
     else{
-      row.querySelector('[data-expense-concept]').value='';
+      concept.value='';
+      row.querySelector('[data-expense-qty]').value='';
       row.querySelector('[data-expense-amount]').value='';
+      unitSelect.value='g';
     }
     calcExpense();
   });
@@ -1559,7 +3117,7 @@ function addExpenseBreakdownRow(category='',amount=''){
 }
 function resetExpenseBreakdown(rows=[]){
   $('#expenseBreakdownList').innerHTML='';
-  (rows.length?rows:[{category:'',amount:''}]).forEach(r=>addExpenseBreakdownRow(r.category,r.amount));
+  (rows.length?rows:[{category:'',amount:'',quantity:'',unit:''}]).forEach(r=>addExpenseBreakdownRow(r.category,r.amount,r.quantity,r.unit));
   calcExpense();
 }
 function calcExpense(){
@@ -1602,18 +3160,38 @@ $('#financeForm').addEventListener('submit',e=>{
   const duplicateConcepts=breakdown.map(x=>x.category).filter((x,i,a)=>a.indexOf(x)!==i);
   if(duplicateConcepts.length){alert('Cada concepto debe seleccionarse una sola vez.');return}
   if(breakdown.length===0){alert('Selecciona al menos un concepto del gasto.');return}
-  if(c.remaining>0.009){breakdown.push({category:'Otros / sin asignar',amount:c.remaining});}
+
+  for(const b of breakdown){
+    if(Number(b.quantity||0)<=0){alert(`Escribe la cantidad comprada de ${b.category}.`);return}
+    if(!b.unit){alert(`Selecciona la unidad de ${b.category}.`);return}
+    const n=normalizePurchaseQty(b.category,b.quantity,b.unit);
+    if(!n.ok){
+      const expected=defaultInventoryUnit(b.category);
+      const allowed=expected==='g'?'g o kg':expected;
+      alert(`${b.category} se maneja en ${allowed}. Cambia la unidad para poder agregarlo al stock.`);
+      return;
+    }
+  }
+
+  if(c.remaining>0.009){
+    breakdown.push({category:'Otros / sin asignar',quantity:0,unit:'',amount:c.remaining});
+  }
   const description=breakdown.map(x=>`${x.category}: ${money(x.amount)}`).join(' · ');
+  const previous=finance.find(x=>x.id===id&&x.type==='Gasto')||null;
+  if(previous?.stockApplied)revertExpenseStock(previous);
+
   const rec={
     id,type:'Gasto',date:$('#financeDate').value||today(),amount:c.total,
     method:$('#financeMethod').value,
     category:breakdown.length===1?breakdown[0].category:'Gasto general',
     description,breakdown
   };
+  applyExpenseStock(rec);
+
   const i=finance.findIndex(x=>x.id===id); if(i>=0)finance[i]=rec; else finance.push(rec);
   saveSharedState();
   $('#financeDialog').close();
-  renderFinance();renderHome();
+  renderFinance();renderHome();renderInventory();
 });
 
 function paidOrderIncome(){
@@ -1633,7 +3211,7 @@ function renderFinance(){
 
   $('#financeList').innerHTML=expenses.length?expenses.map(x=>{
     const lines=Array.isArray(x.breakdown)&&x.breakdown.length
-      ? x.breakdown.slice(0,2).map(b=>`<div class="receipt-line"><b>${esc(b.category)}</b><span>${money(b.amount)}</span></div>`).join('')
+      ? x.breakdown.slice(0,2).map(b=>`<div class="receipt-line"><b>${esc(b.category)}${b.quantity?`<span class="receipt-qty">${fmtQty(b.quantity,b.unit||'')}</span>`:''}</b><span>${money(b.amount)}</span></div>`).join('')
       : `<div class="receipt-line"><b>${esc(x.category||'Gasto')}</b><span>${money(x.amount)}</span></div>`;
     const more=(x.breakdown||[]).length>2?`<div class="receipt-line"><b>+ ${(x.breakdown||[]).length-2} más</b><span></span></div>`:'';
     return `<button type="button" class="receipt-card" data-expense-id="${x.id}">
@@ -1656,14 +3234,14 @@ $('#financeMonth').addEventListener('input',renderFinance);
 
 function openExpenseTicket(id){
   const x=finance.find(r=>r.id===id&&r.type==='Gasto'); if(!x)return;
-  const rows=(x.breakdown||[]).map(b=>`<div class="detail-list-row"><span>${esc(b.category)}</span><span>${money(b.amount)}</span></div>`).join('');
+  const rows=(x.breakdown||[]).map(b=>`<div class="detail-list-row"><span>${esc(b.category)}${b.quantity?` · ${fmtQty(b.quantity,b.unit||'')}`:''}</span><span>${money(b.amount)}</span></div>`).join('');
   $('#expenseTicketDetail').innerHTML=`
     <div class="receipt-paper" style="box-shadow:none;margin-bottom:12px">
       <div class="receipt-brand">MAGU</div>
       <div class="receipt-sub">Ticket de gasto</div>
       <div class="receipt-rule"></div>
       <div class="receipt-meta"><span>${pretty(x.date)}</span><span>${esc(x.method||'')}</span></div>
-      <div class="receipt-lines">${(x.breakdown||[]).map(b=>`<div class="receipt-line"><b>${esc(b.category)}</b><span>${money(b.amount)}</span></div>`).join('')}</div>
+      <div class="receipt-lines">${(x.breakdown||[]).map(b=>`<div class="receipt-line"><b>${esc(b.category)}${b.quantity?`<span class="receipt-qty">${fmtQty(b.quantity,b.unit||'')}</span>`:''}</b><span>${money(b.amount)}</span></div>`).join('')}</div>
       <div class="receipt-rule"></div>
       <div class="receipt-total"><span>TOTAL</span><strong>${money(x.amount)}</strong></div>
     </div>
@@ -1692,13 +3270,14 @@ $('#closeExpenseTicket').addEventListener('click',()=>$('#expenseTicketDialog').
 window.deleteFinance=id=>{
   const item=finance.find(x=>x.id===id);
   if(item&&confirm('¿Eliminar este movimiento?')){
+    if(item.type==='Gasto'&&item.stockApplied)revertExpenseStock(item);
     finance=finance.filter(x=>x.id!==id);
     saveSharedState();
-    renderFinance();renderHome();
+    renderFinance();renderHome();renderInventory();
   }
 };
 
-function renderAll(){renderHome();renderOrders();renderCalendar();renderFinance()}
+function renderAll(){renderHome();renderOrders();renderCalendar();renderFinance();renderInventory()}
 resetForm();
 initAuth();
 
@@ -1712,6 +3291,40 @@ document.getElementById('authLogin')?.addEventListener('click',submitLogin);
 document.getElementById('authPassword')?.addEventListener('keydown',e=>{if(e.key==='Enter')submitLogin();});
 document.getElementById('logoutBtn')?.addEventListener('click',()=>{localStorage.removeItem(AUTH_KEY);sharedPassword='';cloudReady=false;showAuth();setSyncStatus('Bloqueado','error');});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
+
+
+document.querySelectorAll('.simple-card[data-go]').forEach(card=>{
+  card.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}
+  });
+});
+
+
+
+const originalRecipeParent=$('#inventoryRecipesPanel');
+const originalRecipeChildren=()=>Array.from(originalRecipeParent?.childNodes||[]);
+let recipeNodesCache=null;
+
+function showMenuRecipeTab(tab){
+  document.querySelectorAll('.menu-recipe-tab').forEach(b=>b.classList.toggle('active',b.dataset.menuTab===tab));
+  $('#menuCatalogPanel')?.classList.toggle('active',tab==='catalog');
+  $('#menuRecipesPanel')?.classList.toggle('active',tab==='recipes');
+
+  if(tab==='recipes'){
+    renderInventory();
+    const mount=$('#menuRecipesMount');
+    if(originalRecipeParent&&mount){
+      recipeNodesCache=recipeNodesCache||originalRecipeChildren();
+      recipeNodesCache.forEach(n=>mount.appendChild(n));
+    }
+  }else if(originalRecipeParent&&recipeNodesCache){
+    recipeNodesCache.forEach(n=>originalRecipeParent.appendChild(n));
+  }
+}
+
+document.querySelectorAll('.menu-recipe-tab').forEach(
+  b=>b.addEventListener('click',()=>showMenuRecipeTab(b.dataset.menuTab))
+);
 </script>
 </body>
 </html>
