@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MAGU">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="/magu-logo-fast.webp" as="image" type="image/webp">
 <link rel="apple-touch-icon" href="/apple-touch-icon-fast.png">
 <link rel="icon" type="image/png" href="/favicon-fast.png">
 <style>
@@ -3057,7 +3056,7 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
 <body>
 <div id="authScreen" class="auth-screen">
   <div class="auth-card">
-    <img src="/magu-logo-fast.webp" class="auth-logo" alt="MAGU">
+    <img src="icon-512.png" class="auth-logo" alt="MAGU">
     <h2>MAGU Registro</h2>
     <p>Ingresa la contraseña compartida para ver y editar los pedidos.</p>
     <input id="authPassword" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="•••">
@@ -3070,7 +3069,7 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
 <header class="topbar">
   <div class="brand">
     <div class="brand-main">
-      <img class="logo" src="/magu-logo-fast.webp" alt="Logo MAGU">
+      <img class="logo" src="icon-512.png" alt="Logo MAGU">
       <div><h1>MAGU</h1><p>Pedidos · calendario · finanzas</p></div>
     </div>
     <button class="logout-btn" id="logoutBtn" type="button" aria-label="Cerrar sesión">Salir</button>
@@ -3229,11 +3228,21 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
   <div id="menuCatalogPanel" class="menu-recipe-panel active">
 
 <div class="menu-grid">
-    <div class="menu-box"><b>Individual</b><strong>$30</strong><small>1 galleta</small></div>
-    <div class="menu-box"><b>Box de 4</b><strong>$110</strong><small>4 galletas</small></div>
-    <div class="menu-box"><b>Box de 6</b><strong>$165</strong><small>6 galletas</small></div>
-    <div class="menu-box"><b>Box de 10</b><strong>$270</strong><small>10 galletas</small></div>
+    <div class="menu-box"><b>Individual</b><strong id="menuPriceLabel_pack1">$35</strong><small>1 galleta</small></div>
+    <div class="menu-box"><b>Box de 4</b><strong id="menuPriceLabel_pack4">$130</strong><small>4 galletas</small></div>
+    <div class="menu-box"><b>Box de 6</b><strong id="menuPriceLabel_pack6">$190</strong><small>6 galletas</small></div>
+    <div class="menu-box"><b>Box de 10</b><strong id="menuPriceLabel_pack10">$300</strong><small>10 galletas</small></div>
   </div>
+  <details class="price-editor-panel">
+    <summary style="cursor:pointer;color:var(--navy);font-size:10px;font-weight:900">Editar precios de venta</summary>
+    <div class="income-price-grid" style="margin-top:9px">
+      <div class="income-price-card"><label>Individual</label><div class="income-price-input"><span>$</span><input id="menuPriceInput_pack1" type="number" min="0" step="1"></div></div>
+      <div class="income-price-card"><label>Box de 4</label><div class="income-price-input"><span>$</span><input id="menuPriceInput_pack4" type="number" min="0" step="1"></div></div>
+      <div class="income-price-card"><label>Box de 6</label><div class="income-price-input"><span>$</span><input id="menuPriceInput_pack6" type="number" min="0" step="1"></div></div>
+      <div class="income-price-card"><label>Box de 10</label><div class="income-price-input"><span>$</span><input id="menuPriceInput_pack10" type="number" min="0" step="1"></div></div>
+    </div>
+    <button type="button" class="primary" id="saveMenuPrices" style="width:100%;margin-top:9px">Guardar precios</button>
+  </details>
   <div class="card"><div class="card-head"><h3>Sabores</h3></div><div class="flavors" id="menuFlavors"></div></div>
 </div>
   <div id="menuRecipesPanel" class="menu-recipe-panel">
@@ -3369,10 +3378,10 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
       <div class="order-stage">
         <div class="order-stage-head"><b>2 · Presentación</b><small>Selecciona cantidad</small></div>
         <div class="order-select-grid">
-          <div class="order-select-card"><label>Individual</label><small>$30 c/u</small><select id="pack1"></select></div>
-          <div class="order-select-card"><label>Box de 4</label><small>$110</small><select id="pack4"></select></div>
-          <div class="order-select-card"><label>Box de 6</label><small>$165</small><select id="pack6"></select></div>
-          <div class="order-select-card"><label>Box de 10</label><small>$270</small><select id="pack10"></select></div>
+          <div class="order-select-card"><label>Individual</label><small id="orderPriceLabel_pack1">$35 c/u</small><select id="pack1"></select></div>
+          <div class="order-select-card"><label>Box de 4</label><small id="orderPriceLabel_pack4">$130</small><select id="pack4"></select></div>
+          <div class="order-select-card"><label>Box de 6</label><small id="orderPriceLabel_pack6">$190</small><select id="pack6"></select></div>
+          <div class="order-select-card"><label>Box de 10</label><small id="orderPriceLabel_pack10">$300</small><select id="pack10"></select></div>
         </div>
         <div class="order-progress-note">Al seleccionar una presentación se abrirá automáticamente la sección de sabores.</div>
       </div>
@@ -3510,10 +3519,10 @@ const flavors=[
 {id:'biscoff',name:'Biscoff'}
 ];
 const packs=[
-{id:'pack1',label:'Individual',size:1,price:30},
-{id:'pack4',label:'Box de 4',size:4,price:110},
-{id:'pack6',label:'Box de 6',size:6,price:165},
-{id:'pack10',label:'Box de 10',size:10,price:270}
+{id:'pack1',label:'Individual',size:1,price:35},
+{id:'pack4',label:'Box de 4',size:4,price:130},
+{id:'pack6',label:'Box de 6',size:6,price:190},
+{id:'pack10',label:'Box de 10',size:10,price:300}
 ];
 const baseExpenseItems=[
 'Azúcar morena','Splenda granular','Mantequilla','Oreo','Lotus','Nutella',
@@ -3528,11 +3537,14 @@ let inventoryMaterials=[];
 let cookieRecipes={};
 let packagingCosts={};
 let manualCookieCosts={};
+let packPrices={};
 const RECIPE_REVISION='magu-recetas-base-exacta-tsp-2026-09-14';
 const NUTTY_RECIPE_REVISION='magu-nutty-vainilla-tsp-2026-09-14';
+const PRICE_REVISION='magu-precios-35-130-190-300-2026-09-14';
 const INITIAL_MATERIAL_EXPENSE_ID='gasto_materiales_iniciales_magu_2026_09_13';
 let recipeRevision=RECIPE_REVISION;
 let nuttyRecipeRevision=NUTTY_RECIPE_REVISION;
+let priceRevision=PRICE_REVISION;
 
 // Recetas MAGU por unidad. La receta base original rinde 2 galletas,
 // por eso sus cantidades están divididas entre dos.
@@ -3618,12 +3630,13 @@ function setSyncStatus(text,kind=''){
   el.className=kind;
 }
 function snapshotState(){
-  return {orders,finance,customExpenseItems,inventoryMaterials,cookieRecipes,packagingCosts,manualCookieCosts,recipeRevision,nuttyRecipeRevision,updatedAt:new Date().toISOString()};
+  return {orders,finance,customExpenseItems,inventoryMaterials,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,priceRevision,updatedAt:new Date().toISOString()};
 }
 function applyState(state){
   if(!state||typeof state!=='object')return;
   const needsRecipeUpdate=state.recipeRevision!==RECIPE_REVISION;
   const needsNuttyRecipeUpdate=state.nuttyRecipeRevision!==NUTTY_RECIPE_REVISION;
+  const needsPriceUpdate=state.priceRevision!==PRICE_REVISION;
   orders=Array.isArray(state.orders)?state.orders:[];
   finance=Array.isArray(state.finance)?state.finance:[];
   customExpenseItems=Array.isArray(state.customExpenseItems)?state.customExpenseItems:[];
@@ -3631,6 +3644,12 @@ function applyState(state){
   cookieRecipes=(state.cookieRecipes&&typeof state.cookieRecipes==='object')?state.cookieRecipes:{};
   packagingCosts=(state.packagingCosts&&typeof state.packagingCosts==='object')?state.packagingCosts:{};
   manualCookieCosts=(state.manualCookieCosts&&typeof state.manualCookieCosts==='object')?state.manualCookieCosts:{};
+  packPrices=(state.packPrices&&typeof state.packPrices==='object')?state.packPrices:{};
+  if(needsPriceUpdate){
+    flavors.forEach(f=>manualCookieCosts[f.id]=35);
+    packPrices={pack1:35,pack4:130,pack6:190,pack10:300};
+  }
+  packs.forEach(p=>{if(Number(packPrices[p.id])>0)p.price=Number(packPrices[p.id])});
   ensurePackagingDefaults();
   ensureInventoryCatalog();
   if(needsRecipeUpdate)Object.assign(cookieRecipes,defaultRecipesPerCookie());
@@ -3639,7 +3658,8 @@ function applyState(state){
   const initialExpenseAdded=ensureInitialMaterialExpense();
   recipeRevision=RECIPE_REVISION;
   nuttyRecipeRevision=NUTTY_RECIPE_REVISION;
-  return needsRecipeUpdate||needsNuttyRecipeUpdate||initialExpenseAdded;
+  priceRevision=PRICE_REVISION;
+  return needsRecipeUpdate||needsNuttyRecipeUpdate||needsPriceUpdate||initialExpenseAdded;
 }
 function authHeaders(extra={}){
   return {...extra,'x-magu-password':sharedPassword};
@@ -4893,7 +4913,26 @@ window.deleteFinance=id=>{
   }
 };
 
-function renderAll(){renderHome();renderOrders();renderCalendar();renderFinance();renderInventory()}
+function renderPackPrices(){
+  packs.forEach(p=>{
+    const menuLabel=document.getElementById(`menuPriceLabel_${p.id}`);
+    const orderLabel=document.getElementById(`orderPriceLabel_${p.id}`);
+    const input=document.getElementById(`menuPriceInput_${p.id}`);
+    if(menuLabel)menuLabel.textContent=money(p.price);
+    if(orderLabel)orderLabel.textContent=`${money(p.price)}${p.id==='pack1'?' c/u':''}`;
+    if(input)input.value=p.price;
+  });
+}
+document.getElementById('saveMenuPrices')?.addEventListener('click',()=>{
+  packs.forEach(p=>{
+    const value=Math.max(0,Number(document.getElementById(`menuPriceInput_${p.id}`)?.value||0));
+    if(value>0){p.price=value;packPrices[p.id]=value}
+  });
+  flavors.forEach(f=>manualCookieCosts[f.id]=packs.find(p=>p.id==='pack1')?.price||35);
+  saveSharedState();
+  renderAll();
+});
+function renderAll(){renderHome();renderOrders();renderCalendar();renderFinance();renderInventory();renderPackPrices()}
 initRecipeBatchCalculator();
 resetForm();
 // Mantiene el catálogo y las recetas disponibles incluso sin conexión.
