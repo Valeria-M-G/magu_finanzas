@@ -3140,7 +3140,7 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
 
 
 <section id="finance" class="page">
-  <div class="section-head"><h2>Finanzas</h2><p>Los ingresos se generan automáticamente cuando un pedido queda pagado. Aquí registras y consultas tus gastos.</p></div>
+  <div class="section-head"><h2>Finanzas</h2><p>Los ingresos usan el monto realmente recibido en cada pedido. También puedes registrar ingresos adicionales y gastos.</p></div>
 
   <div class="finance-summary">
     <div class="finance-kpi income"><span>Ingresos pagados</span><strong id="fIncome">$0</strong></div>
@@ -3154,6 +3154,18 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
       <small>Captura material, cantidad, unidad y costo. La compra se suma automáticamente al stock.</small>
     </div>
     <button type="button" class="finance-entry-btn" id="openExpenseBtn">+ Registrar gasto</button>
+  </div>
+  <div class="finance-entry-card">
+    <div class="finance-entry-copy">
+      <b>Nuevo ingreso</b>
+      <small>Registra dinero recibido que no provenga directamente de un pedido.</small>
+    </div>
+    <button type="button" class="finance-entry-btn" id="openIncomeBtn">+ Registrar ingreso</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Ingresos adicionales</h3></div>
+    <div id="incomeList" class="receipt-grid"></div>
   </div>
 
   <div class="card">
@@ -3320,6 +3332,7 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
           </div>
           <div id="expenseBreakdownList" class="breakdown-list"></div>
           <button type="button" class="breakdown-add" id="addExpenseLine">+ Agregar otro concepto</button>
+          <button type="button" class="breakdown-add" id="openCustomExpense" style="margin-top:6px">+ Crear concepto que no está en la lista</button>
           <div class="breakdown-summary">
             <div class="breakdown-stat"><span>Desglosado</span><strong id="expenseAssigned">$0</strong></div>
             <div class="breakdown-stat" id="expenseRemainingBox"><span>Por asignar</span><strong id="expenseRemaining">$0</strong></div>
@@ -3335,13 +3348,37 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
   </div>
 </dialog>
 
+<dialog id="incomeDialog">
+  <div class="modal-head">
+    <h3>Registrar ingreso</h3>
+    <button class="close" id="closeIncomeDialog">×</button>
+  </div>
+  <div class="modal-body">
+    <form id="incomeForm">
+      <div class="finance-total-card">
+        <label>Monto recibido</label>
+        <div class="finance-money-input"><span>$</span><input id="incomeAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+      </div>
+      <div class="finance-meta-grid">
+        <div class="field"><label>Fecha</label><input id="incomeDate" type="date" required></div>
+        <div class="field"><label>Método</label><select id="incomeMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></div>
+      </div>
+      <div class="field"><label>Concepto</label><input id="incomeConcept" placeholder="Ej. Venta especial" required></div>
+      <div class="actions">
+        <button type="button" class="secondary" id="cancelIncome">Cancelar</button>
+        <button type="submit" class="primary">Guardar ingreso</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
 <dialog id="customExpenseDialog">
   <div class="modal-head">
-    <h3>Agregar materia prima</h3>
+    <h3>Agregar concepto de gasto</h3>
     <button class="close" id="closeCustomExpense">×</button>
   </div>
   <div class="modal-body">
-    <div class="field"><label>Nombre</label><input id="customExpenseName" placeholder="Ej. Colorante rojo"></div>
+    <div class="field"><label>Nombre del gasto</label><input id="customExpenseName" placeholder="Ej. Publicidad, gasolina o utensilios"></div>
     <div class="actions">
       <button type="button" class="secondary" id="cancelCustomExpense">Cancelar</button>
       <button type="button" class="primary" id="saveCustomExpense">Agregar</button>
@@ -3398,7 +3435,7 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
           <div class="field"><label>Estado</label><select id="status"><option>Pendiente</option><option>Preparando</option><option>Listo</option><option>Entregado</option><option>Cancelado</option></select></div>
           <div class="field"><label>Pago</label><select id="paymentStatus"><option>Pendiente</option><option>Parcial</option><option>Pagado</option></select></div>
           <div class="field"><label>Método</label><select id="paymentMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></div>
-          <div class="field" id="paidField"><label>Pagado</label><input id="paid" type="number" min="0" step="0.01" inputmode="decimal" value="0"></div>
+          <div class="field" id="paidField"><label>Total pagado realmente</label><input id="paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Escribe lo recibido"></div>
         </div>
       </div>
 
@@ -3439,7 +3476,7 @@ nav.bottom-nav > #openOrder.center-add span:last-child{
       </div>
 
       <div class="summary">
-        <div><small>Total</small><strong id="total">$0.00</strong></div>
+        <div><small>Precio calculado</small><strong id="total">$0.00</strong></div>
         <div style="text-align:right"><small id="cookieCount">0 galletas</small><small id="balance">Saldo $0.00</small></div>
       </div>
       <div class="actions"><button type="button" class="secondary" id="cancelOrder">Cancelar</button><button type="submit" class="primary">Guardar pedido</button></div>
@@ -3531,6 +3568,7 @@ const baseExpenseItems=[
 'Empaque individual','Empaque box de 4','Empaque box de 6','Empaque box de 10'
 ];
 let customExpenseItems=[];
+let customGeneralExpenseItems=[];
 let orders=[];
 let finance=[];
 let inventoryMaterials=[];
@@ -3630,7 +3668,7 @@ function setSyncStatus(text,kind=''){
   el.className=kind;
 }
 function snapshotState(){
-  return {orders,finance,customExpenseItems,inventoryMaterials,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,priceRevision,updatedAt:new Date().toISOString()};
+  return {orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,priceRevision,updatedAt:new Date().toISOString()};
 }
 function applyState(state){
   if(!state||typeof state!=='object')return;
@@ -3640,6 +3678,7 @@ function applyState(state){
   orders=Array.isArray(state.orders)?state.orders:[];
   finance=Array.isArray(state.finance)?state.finance:[];
   customExpenseItems=Array.isArray(state.customExpenseItems)?state.customExpenseItems:[];
+  customGeneralExpenseItems=Array.isArray(state.customGeneralExpenseItems)?state.customGeneralExpenseItems:[];
   inventoryMaterials=Array.isArray(state.inventoryMaterials)?state.inventoryMaterials:[];
   cookieRecipes=(state.cookieRecipes&&typeof state.cookieRecipes==='object')?state.cookieRecipes:{};
   packagingCosts=(state.packagingCosts&&typeof state.packagingCosts==='object')?state.packagingCosts:{};
@@ -3956,11 +3995,16 @@ function recipeEstimatedCost(flavorId){
   return {cost,priced,total:rows.length,missing};
 }
 const inventoryIdForName=(name)=>'mat_'+name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-function expenseCatalog(){
+function materialCatalog(){
   return [...baseExpenseItems,...customExpenseItems.filter(x=>!baseExpenseItems.includes(x))];
 }
+function expenseCatalog(){
+  const materials=materialCatalog();
+  return [...materials,...customGeneralExpenseItems.filter(x=>!materials.includes(x))];
+}
+function isMaterialExpense(name){return materialCatalog().includes(name)}
 function ensureInventoryCatalog(){
-  const catalog=expenseCatalog();
+  const catalog=materialCatalog();
   const byName=new Map(inventoryMaterials.map(m=>[String(m.name||'').trim().toLowerCase(),m]));
   inventoryMaterials=catalog.map(name=>{
     const existing=byName.get(name.toLowerCase());
@@ -4383,7 +4427,7 @@ document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.addEventListener('
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.go)));
 function resetForm(){
   $('#orderForm').reset();$('#orderId').value='';$('#modalTitle').textContent='Nuevo pedido';
-  $('#deliveryDate').value=today();$('#paid').value=0;$('#extra').value=0;
+  $('#deliveryDate').value=today();$('#paid').value='';$('#extra').value=0;
   packs.forEach(p=>document.getElementById(p.id).value=0);
   flavors.forEach(f=>{document.getElementById('fl-'+f.id).value=0;refreshFlavorTap(f.id);});
   $('#orderMoreFields')?.classList.remove('open');
@@ -4471,9 +4515,7 @@ function calc(){
   $('#paymentStage')?.classList.toggle('locked',count===0);
   if($('#flavorStageCount')) $('#flavorStageCount').textContent=`${count} galletas`;
   const payStatus=$('#paymentStatus')?.value||'Pendiente';
-  if($('#paidField')) $('#paidField').style.display=payStatus==='Pendiente'?'none':'';
-  if(payStatus==='Pagado' && Number($('#paid').value||0)===0 && total>0) $('#paid').value=total;
-  if(payStatus==='Pendiente') $('#paid').value=0;
+  if($('#paidField')) $('#paidField').style.display='';
   $('#balance').textContent='Saldo '+money(Math.max(0,total-Number($('#paid').value||0)));
   return{total,count,flavorCount};
 }
@@ -4485,13 +4527,15 @@ $('#orderForm').addEventListener('submit',e=>{
   e.preventDefault();const c=calc();
   if(c.count===0){alert('Selecciona al menos una presentación.');return}
   if(c.count!==c.flavorCount){alert('La cantidad de sabores debe coincidir con el total de galletas.');return}
+  const actualPaid=Math.max(0,Number($('#paid').value||0));
+  if($('#paymentStatus').value==='Pagado'&&actualPaid<=0){alert('Escribe el total que realmente te pagaron.');return}
   const id=$('#orderId').value||String(Date.now());
   const shippingYes=$('#hasShipping').value==='Si';
   $('#extraConcept').value=shippingYes?'Envío':'';
   if(!shippingYes) $('#extra').value=0;
   const record={
     id,customer:$('#customer').value.trim(),phone:$('#phone').value.trim(),deliveryDate:$('#deliveryDate').value,deliveryTime:$('#deliveryTime').value,
-    status:$('#status').value,paymentStatus:$('#paymentStatus').value,paymentMethod:$('#paymentMethod').value,paid:($('#paymentStatus').value==='Pagado'?c.total:Number($('#paid').value||0)),
+    status:$('#status').value,paymentStatus:$('#paymentStatus').value,paymentMethod:$('#paymentMethod').value,paid:actualPaid,
     extra:Number($('#extra').value||0),extraConcept:$('#extraConcept').value.trim(),notes:$('#notes').value.trim(),total:c.total,cookies:c.count,
     packs:packs.map(p=>({id:p.id,label:p.label,qty:Number(document.getElementById(p.id).value||0)})).filter(p=>p.qty>0),
     flavors:flavors.map(f=>({id:f.id,name:f.name,qty:Number(document.getElementById('fl-'+f.id).value||0)})).filter(f=>f.qty>0)
@@ -4503,7 +4547,7 @@ $('#orderForm').addEventListener('submit',e=>{
 });
 
 function rowHTML(o){
-  return `<div class="order-row"><div><b>${esc(o.customer)}</b><small>${pretty(o.deliveryDate)} · ${esc(o.deliveryTime||'Sin hora')} · ${o.cookies} galletas</small></div><div class="order-side"><div class="money">${money(o.total)}</div><span class="badge ${o.status}">${o.status}</span></div></div>`;
+  return `<div class="order-row"><div><b>${esc(o.customer)}</b><small>${pretty(o.deliveryDate)} · ${esc(o.deliveryTime||'Sin hora')} · ${o.cookies} galletas</small></div><div class="order-side"><div class="money">${money(o.paid||0)}</div><span class="badge ${o.status}">${o.status}</span></div></div>`;
 }
 function renderHome(){
   const active=orders.filter(o=>o.status!=='Cancelado');
@@ -4516,7 +4560,7 @@ function renderHome(){
   $('#bizNext').textContent=next?`${next.customer||'Pedido'} · ${pretty(next.deliveryDate)}`:'Sin entregas';
 
   const now=new Date(), months=[];
-  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;const income=orders.filter(o=>o.paymentStatus==='Pagado'&&o.status!=='Cancelado'&&o.deliveryDate?.startsWith(key)).reduce((s,o)=>s+Number(o.total||0),0);const expense=finance.filter(x=>x.type==='Gasto'&&x.date?.startsWith(key)).reduce((s,x)=>s+Number(x.amount||0),0);months.push({income,expense});}
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;const orderIncome=orders.filter(o=>o.status!=='Cancelado'&&o.deliveryDate?.startsWith(key)).reduce((s,o)=>s+Number(o.paid||0),0);const extraIncome=finance.filter(x=>x.type==='Ingreso'&&x.date?.startsWith(key)).reduce((s,x)=>s+Number(x.amount||0),0);const income=orderIncome+extraIncome;const expense=finance.filter(x=>x.type==='Gasto'&&x.date?.startsWith(key)).reduce((s,x)=>s+Number(x.amount||0),0);months.push({income,expense});}
   const cur=months[5], mx=Math.max(1,...months.map(x=>x.income));
   $('#bizIncome').textContent=money(cur.income);$('#bizExpense').textContent=money(cur.expense);$('#bizNet').textContent=money(cur.income-cur.expense);
 
@@ -4570,8 +4614,11 @@ function renderMonthlyChart(){
     const d=new Date(now.getFullYear(),now.getMonth()-i,1);
     const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
     const label=d.toLocaleDateString('es-MX',{month:'short'}).replace('.','');
-    const ingreso=orders.filter(o=>o.paymentStatus==='Pagado'&&o.deliveryDate&&o.deliveryDate.startsWith(key)&&o.status!=='Cancelado')
-                         .reduce((a,o)=>a+Number(o.total||0),0);
+    const ingresoPedidos=orders.filter(o=>o.deliveryDate&&o.deliveryDate.startsWith(key)&&o.status!=='Cancelado')
+                         .reduce((a,o)=>a+Number(o.paid||0),0);
+    const ingresoExtra=finance.filter(x=>x.type==='Ingreso'&&x.date&&x.date.startsWith(key))
+                         .reduce((a,x)=>a+Number(x.amount||0),0);
+    const ingreso=ingresoPedidos+ingresoExtra;
     const gasto=finance.filter(x=>x.type==='Gasto'&&x.date&&x.date.startsWith(key))
                        .reduce((a,x)=>a+Number(x.amount||0),0);
     months.push({key,label,ingreso,gasto});
@@ -4630,7 +4677,7 @@ function renderOrders(){
           <span class="badge ${o.status}">${esc(o.status||'')}</span>
         </div>
       </div>
-      <div class="order-total">${money(o.total)}</div>
+      <div class="order-total">${money(o.paid||0)}</div>
       <div class="order-date-chip">Entrega · ${pretty(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''}</div>
       <div class="order-card-open"><span>${o.cookies||0} galletas · ${esc(o.paymentStatus||'Pendiente')}</span><span>›</span></div>
     </article>`;
@@ -4676,11 +4723,12 @@ function openOrderDetail(id){
   const packRows=(o.packs||[]).filter(p=>Number(p.qty)>0).map(p=>`<div class="detail-list-row"><span>${esc(p.label)}</span><span>${p.qty}</span></div>`).join('');
   const flavorRows=(o.flavors||[]).filter(f=>Number(f.qty)>0).map(f=>`<div class="detail-list-row"><span>${esc(f.name)}</span><span>${f.qty}</span></div>`).join('');
   $('#orderDetailContent').innerHTML=`
-    <div class="detail-hero"><small>Pedido</small><h4>${esc(o.customer||'Sin nombre')}</h4><strong>${money(o.total)}</strong></div>
+    <div class="detail-hero"><small>Total pagado</small><h4>${esc(o.customer||'Sin nombre')}</h4><strong>${money(o.paid||0)}</strong></div>
     <div class="detail-grid">
       <div class="detail-box"><span>Entrega</span><b>${pretty(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''}</b></div>
       <div class="detail-box"><span>Estado</span><b>${esc(o.status||'')}</b></div>
       <div class="detail-box"><span>Pago</span><b>${esc(o.paymentStatus||'')} · ${esc(o.paymentMethod||'')}</b></div>
+      <div class="detail-box"><span>Precio calculado</span><b>${money(o.total||0)}</b></div>
       <div class="detail-box"><span>Teléfono</span><b>${esc(o.phone||'—')}</b></div>
     </div>
     <div class="detail-list"><h5>Presentaciones</h5>${packRows||'<div class="detail-list-row"><span>Sin presentación</span><span>—</span></div>'}</div>
@@ -4731,12 +4779,22 @@ function addExpenseBreakdownRow(category='',amount='',quantity='',unit=''){
     <div class="mini-field cost-field"><label>Costo total</label><input data-expense-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="$0" value="${amount||''}"></div>
     <button type="button" class="breakdown-remove" aria-label="Eliminar concepto">×</button>`;
   const concept=row.querySelector('[data-expense-concept]');
+  const qtyInput=row.querySelector('[data-expense-qty]');
   const unitSelect=row.querySelector('[data-expense-unit]');
+  const updateRowType=()=>{
+    const usesStock=!concept.value||isMaterialExpense(concept.value);
+    qtyInput.disabled=!usesStock;
+    unitSelect.disabled=!usesStock;
+    if(!usesStock){qtyInput.value='';unitSelect.value=''}
+    row.querySelector('.qty-field').style.opacity=usesStock?'1':'.45';
+    row.querySelector('.unit-field').style.opacity=usesStock?'1':'.45';
+  };
   concept.addEventListener('change',()=>{
-    unitSelect.value=defaultPurchaseUnit(concept.value||'');
+    if(isMaterialExpense(concept.value))unitSelect.value=defaultPurchaseUnit(concept.value||'');
+    updateRowType();
     calcExpense();
   });
-  row.querySelector('[data-expense-qty]').addEventListener('input',calcExpense);
+  qtyInput.addEventListener('input',calcExpense);
   unitSelect.addEventListener('change',calcExpense);
   row.querySelector('[data-expense-amount]').addEventListener('input',calcExpense);
   row.querySelector('.breakdown-remove').addEventListener('click',()=>{
@@ -4750,6 +4808,7 @@ function addExpenseBreakdownRow(category='',amount='',quantity='',unit=''){
     calcExpense();
   });
   list.appendChild(row);
+  updateRowType();
 }
 function resetExpenseBreakdown(rows=[]){
   $('#expenseBreakdownList').innerHTML='';
@@ -4768,7 +4827,43 @@ function calcExpense(){
 }
 $('#expenseTotal').addEventListener('input',calcExpense);
 $('#addExpenseLine').addEventListener('click',()=>addExpenseBreakdownRow());
+$('#openCustomExpense').addEventListener('click',()=>{
+  $('#customExpenseName').value='';
+  $('#customExpenseDialog').showModal();
+  setTimeout(()=>$('#customExpenseName').focus(),50);
+});
+$('#closeCustomExpense').addEventListener('click',()=>$('#customExpenseDialog').close());
+$('#cancelCustomExpense').addEventListener('click',()=>$('#customExpenseDialog').close());
+$('#saveCustomExpense').addEventListener('click',()=>{
+  const name=$('#customExpenseName').value.trim();
+  if(!name){alert('Escribe el nombre del gasto.');return}
+  if(expenseCatalog().some(x=>x.toLowerCase()===name.toLowerCase())){alert('Ese concepto ya está en la lista.');return}
+  customGeneralExpenseItems.push(name);
+  addExpenseBreakdownRow(name,'','','');
+  $('#customExpenseDialog').close();
+  saveSharedState();
+});
 $('#openExpenseBtn').addEventListener('click',()=>window.openExpense());
+$('#openIncomeBtn').addEventListener('click',()=>{
+  $('#incomeForm').reset();
+  $('#incomeDate').value=today();
+  $('#incomeDialog').showModal();
+});
+$('#closeIncomeDialog').addEventListener('click',()=>$('#incomeDialog').close());
+$('#cancelIncome').addEventListener('click',()=>$('#incomeDialog').close());
+$('#incomeForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const amount=Math.max(0,Number($('#incomeAmount').value||0));
+  const concept=$('#incomeConcept').value.trim();
+  if(amount<=0||!concept)return;
+  finance.push({
+    id:'ingreso_'+Date.now(),type:'Ingreso',date:$('#incomeDate').value||today(),amount,
+    method:$('#incomeMethod').value,category:concept,description:concept
+  });
+  saveSharedState();
+  $('#incomeDialog').close();
+  renderFinance();renderHome();
+});
 
 window.openExpense=()=>{
   const form=$('#financeForm');
@@ -4798,6 +4893,7 @@ $('#financeForm').addEventListener('submit',e=>{
   if(breakdown.length===0){alert('Selecciona al menos un concepto del gasto.');return}
 
   for(const b of breakdown){
+    if(!isMaterialExpense(b.category))continue;
     if(Number(b.quantity||0)<=0){alert(`Escribe la cantidad comprada de ${b.category}.`);return}
     if(!b.unit){alert(`Selecciona la unidad de ${b.category}.`);return}
     const n=normalizePurchaseQty(b.category,b.quantity,b.unit);
@@ -4831,19 +4927,28 @@ $('#financeForm').addEventListener('submit',e=>{
 });
 
 function paidOrderIncome(){
-  return orders.filter(o=>o.paymentStatus==='Pagado'&&o.status!=='Cancelado')
-               .reduce((s,o)=>s+Number(o.total||0),0);
+  return orders.filter(o=>o.status!=='Cancelado')
+               .reduce((s,o)=>s+Number(o.paid||0),0);
 }
 function renderFinance(){
   const month=$('#financeMonth')?.value||'';
   const expenses=finance.filter(x=>x.type==='Gasto'&&(!month||x.date.startsWith(month)))
                         .sort((a,b)=>b.date.localeCompare(a.date));
 
-  const totalIncome=paidOrderIncome();
+  const additionalIncome=finance.filter(x=>x.type==='Ingreso').reduce((s,x)=>s+Number(x.amount||0),0);
+  const totalIncome=paidOrderIncome()+additionalIncome;
   const totalExpense=finance.filter(x=>x.type==='Gasto').reduce((s,x)=>s+Number(x.amount||0),0);
   $('#fIncome').textContent=money(totalIncome);
   $('#fExpense').textContent=money(totalExpense);
   $('#fNet').textContent=money(totalIncome-totalExpense);
+
+  const incomes=finance.filter(x=>x.type==='Ingreso'&&(!month||x.date.startsWith(month)))
+                       .sort((a,b)=>b.date.localeCompare(a.date));
+  $('#incomeList').innerHTML=incomes.length?incomes.map(x=>`<div class="material-card">
+    <div class="material-top"><div><div class="material-name">${esc(x.category||'Ingreso')}</div><div class="material-unit">${pretty(x.date)} · ${esc(x.method||'')}</div></div><div class="material-stock">${money(x.amount)}</div></div>
+    <div class="material-actions"><button type="button" class="secondary" data-income-delete="${x.id}">Eliminar</button></div>
+  </div>`).join(''):'<div class="empty">Todavía no hay ingresos adicionales.</div>';
+  document.querySelectorAll('[data-income-delete]').forEach(btn=>btn.onclick=()=>window.deleteFinance(btn.dataset.incomeDelete));
 
   $('#financeList').innerHTML=expenses.length?expenses.map(x=>{
     const lines=Array.isArray(x.breakdown)&&x.breakdown.length
