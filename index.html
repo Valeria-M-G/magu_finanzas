@@ -255,6 +255,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .finance-row .method-pill{margin-top:7px}
 .finance-row .order-actions{margin-top:9px}
 .finance-row .small-btn{width:100%;padding:7px;font-size:8px}
+.receipt-card.receipt-collapsed{padding:0;border-radius:12px;overflow:hidden}
+.receipt-collapsed .receipt-closed-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;background:#fff}
+.receipt-closed-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:7px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.receipt-closed-label:before{content:'🧾';font-size:12px}
+.receipt-closed-total{display:flex;align-items:center;gap:8px;color:var(--navy);font-size:14px;font-weight:950}
+.receipt-closed-total:after{content:'›';color:#8A97A8;font-size:18px;line-height:1}
 
 .finance-row b{font-size:12px;color:var(--navy)}
 .finance-row small{display:block;font-size:9px;color:var(--muted);margin-top:3px}
@@ -3630,10 +3636,12 @@ let packPrices={};
 const RECIPE_REVISION='magu-recetas-base-exacta-tsp-2026-09-14';
 const NUTTY_RECIPE_REVISION='magu-nutty-vainilla-tsp-2026-09-14';
 const PRICE_REVISION='magu-precios-35-130-190-300-2026-09-14';
+const FINANCE_COST_SEPARATION_REVISION='magu-costos-solo-stock-2026-09-15';
 const INITIAL_MATERIAL_EXPENSE_ID='gasto_materiales_iniciales_magu_2026_09_13';
 let recipeRevision=RECIPE_REVISION;
 let nuttyRecipeRevision=NUTTY_RECIPE_REVISION;
 let priceRevision=PRICE_REVISION;
+let financeCostSeparationRevision=FINANCE_COST_SEPARATION_REVISION;
 
 // Recetas MAGU por unidad. La receta base original rinde 2 galletas,
 // por eso sus cantidades están divididas entre dos.
@@ -3722,7 +3730,7 @@ function setSyncStatus(text,kind=''){
   el.className=kind;
 }
 function snapshotState(){
-  return {orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,priceRevision,updatedAt:new Date().toISOString()};
+  return {orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,priceRevision,financeCostSeparationRevision,updatedAt:new Date().toISOString()};
 }
 function applyState(state){
   if(!state||typeof state!=='object')return;
@@ -3745,6 +3753,9 @@ function applyState(state){
   packs.forEach(p=>{if(Number(packPrices[p.id])>0)p.price=Number(packPrices[p.id])});
   ensurePackagingDefaults();
   ensureInventoryCatalog();
+  const financeCostsMigrated=state.financeCostSeparationRevision!==FINANCE_COST_SEPARATION_REVISION
+    ? migrateReferenceCostTickets()
+    : false;
   if(needsRecipeUpdate)Object.assign(cookieRecipes,defaultRecipesPerCookie());
   else addMissingDefaultRecipes();
   if(needsNuttyRecipeUpdate)cookieRecipes.nutty=defaultRecipesPerCookie().nutty;
@@ -3752,7 +3763,8 @@ function applyState(state){
   recipeRevision=RECIPE_REVISION;
   nuttyRecipeRevision=NUTTY_RECIPE_REVISION;
   priceRevision=PRICE_REVISION;
-  return needsRecipeUpdate||needsNuttyRecipeUpdate||needsPriceUpdate||initialExpenseAdded;
+  financeCostSeparationRevision=FINANCE_COST_SEPARATION_REVISION;
+  return needsRecipeUpdate||needsNuttyRecipeUpdate||needsPriceUpdate||initialExpenseAdded||financeCostsMigrated;
 }
 function authHeaders(extra={}){
   return {...extra,'x-magu-password':sharedPassword};
@@ -4042,6 +4054,27 @@ function materialPurchaseSuggestion(name){
     if(found)return {amount:Number(found.amount),quantity:Number(found.quantity),unit:found.unit};
   }
   return null;
+}
+function migrateReferenceCostTickets(){
+  const amountsToRemove=new Set(['810.00','507.00','1.00']);
+  const matches=finance.filter(x=>x.type==='Gasto'&&amountsToRemove.has(Number(x.amount||0).toFixed(2)));
+  if(!matches.length)return false;
+  matches.forEach(ticket=>{
+    (ticket.breakdown||[]).forEach(b=>{
+      if(!isMaterialExpense(b.category)||Number(b.amount||0)<=0||Number(b.quantity||0)<=0||!b.unit)return;
+      const normalized=normalizePurchaseQty(b.category,b.quantity,b.unit);
+      const material=materialForCategory(b.category);
+      if(!material||!normalized.ok)return;
+      material.referenceCost=Number(b.amount);
+      material.referenceQty=Number(b.quantity);
+      material.referenceUnit=b.unit;
+      const packEntry=Object.entries(packagingMeta).find(([,meta])=>meta.material===b.category);
+      if(packEntry&&normalized.qty>0)packagingCosts[packEntry[0]]=Number(b.amount)/normalized.qty;
+    });
+  });
+  const ids=new Set(matches.map(x=>x.id));
+  finance=finance.filter(x=>!ids.has(x.id));
+  return true;
 }
 function ensureInitialMaterialExpense(){
   if(finance.some(x=>x.id===INITIAL_MATERIAL_EXPENSE_ID))return false;
@@ -4916,7 +4949,7 @@ function addExpenseBreakdownRow(category='',amount='',quantity='',unit=''){
     <div class="mini-field concept-field"><label>Material</label><select data-expense-concept aria-label="Material">${expenseConceptOptionsHTML(category)}</select></div>
     <div class="mini-field qty-field"><label>Cantidad</label><input data-expense-qty type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${quantity||''}"></div>
     <div class="mini-field unit-field"><label>Unidad</label><select data-expense-unit aria-label="Unidad">${expenseUnitOptionsHTML(chosenUnit)}</select></div>
-    <div class="mini-field cost-field"><label>Costo total</label><input data-expense-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="$0" value="${amount||''}"></div>
+    <div class="mini-field cost-field"><label>Parte del gasto (opcional)</label><input data-expense-amount type="number" min="0" step="0.01" inputmode="decimal" placeholder="$0" value="${amount||''}"></div>
     <button type="button" class="breakdown-remove" aria-label="Eliminar concepto">×</button>`;
   const concept=row.querySelector('[data-expense-concept]');
   const qtyInput=row.querySelector('[data-expense-qty]');
@@ -4931,12 +4964,10 @@ function addExpenseBreakdownRow(category='',amount='',quantity='',unit=''){
   };
   concept.addEventListener('change',()=>{
     if(isMaterialExpense(concept.value)){
-      const suggestion=materialPurchaseSuggestion(concept.value);
-      unitSelect.value=suggestion?.unit||defaultPurchaseUnit(concept.value||'');
-      if(suggestion){qtyInput.value=suggestion.quantity;row.querySelector('[data-expense-amount]').value=suggestion.amount}
+      unitSelect.value=defaultPurchaseUnit(concept.value||'');
     }
     updateRowType();
-    syncExpenseTotalFromRows();
+    calcExpense();
   });
   qtyInput.addEventListener('input',calcExpense);
   unitSelect.addEventListener('change',calcExpense);
@@ -5024,7 +5055,7 @@ window.openExpense=()=>{
   $('#financeType').value='Gasto';
   $('#financeModalTitle').textContent='Registrar gasto';
   $('#expenseTotal').value='';
-  $('#expenseTotal').dataset.autoTotal='1';
+  $('#expenseTotal').dataset.autoTotal='0';
   $('#financeDate').value=today();
   $('#financeMethod').value='Efectivo';
   resetExpenseBreakdown();
@@ -5040,7 +5071,7 @@ $('#financeForm').addEventListener('submit',e=>{
   const c=calcExpense();
   if(c.total<=0){alert('Escribe el total del gasto.');return}
   if(c.assigned>c.total+0.009){alert('El desglose no puede ser mayor que el total del gasto.');return}
-  let breakdown=expenseRowsData().filter(x=>x.category&&x.amount>0);
+  let breakdown=expenseRowsData().filter(x=>x.category);
   const duplicateConcepts=breakdown.map(x=>x.category).filter((x,i,a)=>a.indexOf(x)!==i);
   if(duplicateConcepts.length){alert('Cada concepto debe seleccionarse una sola vez.');return}
   if(breakdown.length===0){alert('Selecciona al menos un concepto del gasto.');return}
@@ -5058,18 +5089,10 @@ $('#financeForm').addEventListener('submit',e=>{
     }
   }
 
-  breakdown.forEach(b=>{
-    if(!isMaterialExpense(b.category)||Number(b.amount||0)<=0||Number(b.quantity||0)<=0)return;
-    const material=materialForCategory(b.category);if(!material)return;
-    material.referenceCost=Number(b.amount);
-    material.referenceQty=Number(b.quantity);
-    material.referenceUnit=b.unit;
-  });
-
   if(c.remaining>0.009){
     breakdown.push({category:'Otros / sin asignar',quantity:0,unit:'',amount:c.remaining});
   }
-  const description=breakdown.map(x=>`${x.category}: ${money(x.amount)}`).join(' · ');
+  const description=breakdown.map(x=>Number(x.amount||0)>0?`${x.category}: ${money(x.amount)}`:x.category).join(' · ');
   const previous=finance.find(x=>x.id===id&&x.type==='Gasto')||null;
   if(previous?.stockApplied)revertExpenseStock(previous);
 
@@ -5112,20 +5135,10 @@ function renderFinance(){
   document.querySelectorAll('[data-income-delete]').forEach(btn=>btn.onclick=()=>window.deleteFinance(btn.dataset.incomeDelete));
 
   $('#financeList').innerHTML=expenses.length?expenses.map(x=>{
-    const lines=Array.isArray(x.breakdown)&&x.breakdown.length
-      ? x.breakdown.slice(0,2).map(b=>`<div class="receipt-line"><b>${esc(b.category)}${b.quantity?`<span class="receipt-qty">${fmtQty(b.quantity,b.unit||'')}</span>`:''}</b><span>${money(b.amount)}</span></div>`).join('')
-      : `<div class="receipt-line"><b>${esc(x.category||'Gasto')}</b><span>${money(x.amount)}</span></div>`;
-    const more=(x.breakdown||[]).length>2?`<div class="receipt-line"><b>+ ${(x.breakdown||[]).length-2} más</b><span></span></div>`:'';
-    return `<button type="button" class="receipt-card" data-expense-id="${x.id}">
-      <div class="receipt-paper">
-        <div class="receipt-brand">MAGU</div>
-        <div class="receipt-sub">Comprobante de gasto</div>
-        <div class="receipt-rule"></div>
-        <div class="receipt-meta"><span>${pretty(x.date)}</span><span>${esc(x.method||'')}</span></div>
-        <div class="receipt-lines">${lines}${more}</div>
-        <div class="receipt-rule"></div>
-        <div class="receipt-total"><span>TOTAL</span><strong>${money(x.amount)}</strong></div>
-        <div class="receipt-tap">Toca para ver ticket completo</div>
+    return `<button type="button" class="receipt-card receipt-collapsed" data-expense-id="${x.id}" aria-label="Abrir ticket de ${money(x.amount)}">
+      <div class="receipt-closed-row">
+        <span class="receipt-closed-label">Ticket</span>
+        <strong class="receipt-closed-total">${money(x.amount)}</strong>
       </div>
     </button>`;
   }).join(''):'<div class="empty">Todavía no hay tickets de gastos.</div>';
