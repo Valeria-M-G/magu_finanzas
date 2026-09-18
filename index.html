@@ -3269,6 +3269,15 @@ button:hover{transform:translateY(-1px)}
 .dash-chart-card .dash-month-labels{margin:2px 26px 0;}
 @media(max-width:620px){.dash-chart-wrap{height:135px}.dash-chart-wrap svg{height:135px !important}}
 @media(max-width:420px){.dash-chart-wrap{height:130px}.dash-chart-wrap svg{height:130px !important}}
+
+/* Dashboard KPIs: 3 filas x 2 columnas */
+.dash-kpis-rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:10px}
+.dash-kpis-rows .dash-kpi{min-height:88px;display:flex;flex-direction:column;justify-content:center;padding:13px 15px}
+.dash-kpi-orders{background:linear-gradient(145deg,#fff,#F5F8FC);border-color:#DFE6EF}
+.dash-kpi-pending{background:linear-gradient(145deg,#fff,#FFF8DF);border-color:#EEDB9B}
+.dash-kpi-net-acum{background:linear-gradient(145deg,#fff,#F1F7F2);border-color:#D5E6D7}
+.dash-kpis-rows .dash-kpi strong{font-size:22px}
+@media(max-width:420px){.dash-kpis-rows{grid-template-columns:1fr 1fr;gap:7px}.dash-kpis-rows .dash-kpi{padding:11px;min-height:76px}.dash-kpis-rows .dash-kpi strong{font-size:18px}}
 </style>
 <!-- MAGU build 1788893499 -->
 <!-- MAGU inventory login fix -->
@@ -3309,18 +3318,24 @@ button:hover{transform:translateY(-1px)}
     <span class="dash-live">● Actualizado</span>
   </div>
 
-  <div class="dash-kpis">
-    <div class="dash-kpi">
-      <span>Pedidos activos</span><strong id="bizOpenOrders">0</strong><small id="dashPendingSub">0 pendientes · 0 listos</small>
+  <div class="dash-kpis dash-kpis-rows">
+    <div class="dash-kpi dash-kpi-orders">
+      <span>Total de pedidos</span><strong id="bizOpenOrders">0</strong><small>Pedidos registrados</small>
+    </div>
+    <div class="dash-kpi dash-kpi-pending">
+      <span>Pedidos pendientes</span><strong id="bizPendingOrders">0</strong><small>Por entregar</small>
+    </div>
+    <div class="dash-kpi dash-kpi-net-acum">
+      <span>Ingreso neto acumulado</span><strong id="bizNetAccum">$0</strong><small>Ingresos − egresos acumulados</small>
     </div>
     <div class="dash-kpi dash-kpi-income">
-      <span>Ingresos</span><strong id="bizIncome">$0</strong><small id="dashIncomeTrend">— vs mes anterior</small>
+      <span>Ingresos del mes</span><strong id="bizIncome">$0</strong><small id="dashIncomeTrend">— vs mes anterior</small>
     </div>
     <div class="dash-kpi dash-kpi-expense">
       <span>Egresos</span><strong id="bizExpense">$0</strong><small id="dashExpenseTrend">— vs mes anterior</small>
     </div>
     <div class="dash-kpi dash-kpi-net">
-      <span>Diferencia</span><strong id="bizNet">$0</strong><small id="dashNetTrend">Ingresos − egresos</small>
+      <span>Diferencia</span><strong id="bizNet">$0</strong><small id="dashNetTrend">Ingresos − egresos del mes</small>
     </div>
   </div>
 
@@ -4901,15 +4916,21 @@ function renderFinanceTrendChart(months){
 function renderHome(){
   const months=monthSeries(),cur=months[5],prev=months[4]||{income:0,expense:0};
   const pending=orders.filter(o=>o.status==='Pendiente').length;
-  const ready=orders.filter(o=>o.status==='Listo').length;
-  $('#bizOpenOrders').textContent=pending+ready;
-  $('#dashPendingSub').textContent=`${pending} pendientes · ${ready} listos`;
+  const totalOrders=orders.length;
+  const accumulatedIncome=orders.reduce((sum,o)=>sum+Number(o.paid||0),0)+finance.filter(x=>x.type==='Ingreso').reduce((sum,x)=>sum+Number(x.amount||0),0);
+  const accumulatedExpense=finance.filter(x=>x.type==='Gasto').reduce((sum,x)=>sum+Number(x.amount||0),0);
+  const accumulatedNet=accumulatedIncome-accumulatedExpense;
+  const currentNet=cur.income-cur.expense;
+
+  $('#bizOpenOrders').textContent=totalOrders;
+  $('#bizPendingOrders').textContent=pending;
+  $('#bizNetAccum').textContent=money(accumulatedNet);
   $('#bizIncome').textContent=money(cur.income);
   $('#bizExpense').textContent=money(cur.expense);
-  $('#bizNet').textContent=money(cur.income-cur.expense);
+  $('#bizNet').textContent=money(currentNet);
   $('#dashIncomeTrend').textContent=trendText(cur.income,prev.income);
   $('#dashExpenseTrend').textContent=trendText(cur.expense,prev.expense);
-  $('#dashNetTrend').textContent=`${cur.income-cur.expense>=0?'↑':'↓'} ${cur.income-cur.expense>=0?'Balance positivo':'Balance negativo'}`;
+  $('#dashNetTrend').textContent=`${currentNet>=0?'↑':'↓'} ${currentNet>=0?'Balance positivo':'Balance negativo'}`;
 
   renderFinanceTrendChart(months);
   $('#bizSalesLabels').innerHTML=months.map(m=>`<span>${esc(m.label)}</span>`).join('');
