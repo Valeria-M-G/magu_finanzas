@@ -3539,6 +3539,184 @@ nav:has(.nav-item) > :last-child > *{
 .quick-edit-save{grid-column:1/-1;border:0;border-radius:10px;padding:9px;background:var(--navy);color:#fff;font-size:9px;font-weight:900}
 </style>
 
+
+<style>
+/* Pedidos: formato vertical tipo celular en cualquier ancho */
+#ordersList .orders-gallery{
+  grid-template-columns:1fr !important;
+  gap:8px !important;
+}
+#ordersList .order-card{
+  width:100% !important;
+  max-width:none !important;
+  display:block !important;
+  grid-template-columns:1fr !important;
+  padding:11px 12px !important;
+}
+#ordersList .order-meta-row{
+  width:100%;
+  display:block !important;
+}
+#ordersList .order-client{
+  width:100%;
+  text-align:left;
+}
+#ordersList .order-total{display:none !important}
+#ordersList .order-date-chip{
+  display:inline-flex;
+  margin-top:7px;
+}
+#ordersList .order-card-open{
+  width:100%;
+  margin-top:8px;
+}
+#ordersList .order-status-section{
+  width:100%;
+}
+#ordersList .order-status-title{
+  width:100%;
+  box-sizing:border-box;
+}
+
+/* Filtros de pedidos más compactos */
+#ordersMonth,
+#statusFilter,
+#search{
+  min-height:32px !important;
+  height:32px !important;
+  padding-top:5px !important;
+  padding-bottom:5px !important;
+  font-size:9px !important;
+}
+.orders-filters,
+.orders-toolbar,
+.filter-row{
+  gap:6px !important;
+}
+#ordersMonth,
+#statusFilter{
+  max-width:145px;
+}
+
+/* Filtro de día de producción compacto */
+.production-date-filter{
+  padding:6px 7px !important;
+  gap:6px !important;
+  margin:7px 0 9px !important;
+}
+#productionDaySelect{
+  height:30px !important;
+  min-height:30px !important;
+  font-size:9px !important;
+  padding:0 7px !important;
+}
+.production-today-btn{
+  height:30px !important;
+  padding:0 9px !important;
+  font-size:8px !important;
+}
+.production-filter-field label{
+  margin-bottom:2px !important;
+  font-size:6.5px !important;
+}
+
+/* Resumen Hornear compacto y alineado */
+#ordersTodayTotal{
+  white-space:nowrap;
+}
+</style>
+
+
+<style>
+/* Hornear: compacto y contenido dentro de la tarjeta */
+.orders-today-card,
+.production-today-card,
+#ordersTodayCard{
+  box-sizing:border-box !important;
+  overflow:hidden !important;
+}
+
+/* Fuerza el encabezado de Hornear a una cuadrícula contenida */
+.orders-today-head,
+.production-today-head,
+#ordersTodayCard .card-head{
+  display:grid !important;
+  grid-template-columns:minmax(115px,.8fr) minmax(210px,1.25fr) auto !important;
+  align-items:center !important;
+  gap:10px !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+}
+
+/* Selector mucho más pequeño */
+.production-date-filter{
+  width:100% !important;
+  max-width:360px !important;
+  min-width:0 !important;
+  grid-template-columns:minmax(130px,1fr) auto !important;
+  padding:4px 5px !important;
+  margin:0 !important;
+  border-radius:11px !important;
+}
+.production-filter-field{min-width:0 !important}
+#productionDaySelect{
+  width:100% !important;
+  height:27px !important;
+  min-height:27px !important;
+  padding:0 6px !important;
+  font-size:8px !important;
+  border-radius:8px !important;
+}
+.production-today-btn{
+  width:auto !important;
+  height:27px !important;
+  padding:0 9px !important;
+  font-size:7.5px !important;
+  white-space:nowrap !important;
+  border-radius:8px !important;
+}
+.production-filter-field label{
+  font-size:5.8px !important;
+  margin:0 0 1px 1px !important;
+}
+
+/* El contador nunca se sale de la tarjeta */
+#ordersTodayTotal{
+  position:static !important;
+  width:auto !important;
+  max-width:100% !important;
+  margin:0 !important;
+  justify-self:end !important;
+  text-align:right !important;
+  white-space:nowrap !important;
+  font-size:12px !important;
+}
+
+/* Contenido inferior también dentro de los límites */
+#ordersTodayFlavors,
+#ordersTodayImportant{
+  max-width:100% !important;
+  box-sizing:border-box !important;
+}
+
+/* En tamaño celular, todo se apila limpiamente */
+@media(max-width:650px){
+  .orders-today-head,
+  .production-today-head,
+  #ordersTodayCard .card-head{
+    grid-template-columns:1fr !important;
+    gap:7px !important;
+  }
+  .production-date-filter{
+    max-width:100% !important;
+  }
+  #ordersTodayTotal{
+    justify-self:start !important;
+    text-align:left !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div id="authScreen" class="auth-screen">
@@ -3648,7 +3826,7 @@ nav:has(.nav-item) > :last-child > *{
 <section id="orders" class="page">
   <div class="section-head"><h2>Pedidos</h2><p>Vista rápida de tus pedidos registrados.</p></div>
   <div class="card orders-day-summary">
-    <div class="card-head"><div><h3>Producción de hoy</h3><small class="dash-card-sub" id="ordersTodayDate">Lo que necesitas preparar hoy</small></div>
+    <div class="card-head"><div><h3>Hornear</h3><small class="dash-card-sub" id="ordersTodayDate">Lo que necesitas preparar hoy</small></div>
       <div class="production-date-filter">
         <div class="production-filter-field production-filter-full">
           <label for="productionDaySelect">Día de producción</label>
@@ -5310,7 +5488,6 @@ function renderOrders(){
     const paymentIcon=payment==='paid'?'✓':payment==='partial'?'◐':'$';
     return `<article class="order-card order-${status.toLowerCase()} order-payment-${payment}" data-order-id="${o.id}" tabindex="0" role="button" aria-label="Abrir pedido de ${esc(o.customer||'cliente')}">
       <div class="order-meta-row"><div style="min-width:0"><div class="order-client">${esc(o.customer||'Sin nombre')}</div><div class="order-badge-row"><span class="badge ${status}">${displayStatus}</span><span class="payment-badge ${payment}">${paymentIcon} ${esc(o.paymentStatus||'Pendiente')}</span></div></div></div>
-      <div class="order-total">${money(o.total||0)}</div>
       <div class="order-date-chip">Entrega · ${pretty(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''}</div>
       <div class="order-card-open"><span>${o.cookies||0} galletas · ${payment==='partial'?`Pagado ${money(o.paid||0)}`:payment==='paid'?'Pagado':'Sin pago'}</span><span>›</span></div>
     </article>`;
@@ -5586,19 +5763,20 @@ $('#incomeForm').addEventListener('submit',e=>{
 
 function populateExpenseQuickConcept(){
   const sel=$('#expenseQuickConcept'); if(!sel)return;
-  const names=[...new Set([
-    ...materials.map(m=>m.name),
-    'Empaque','Envío','Publicidad','Utensilios','Otro'
-  ].filter(Boolean))];
-  sel.innerHTML='<option value="">Selecciona...</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');
+  const firstConcept=document.querySelector('#expenseBreakdownList select');
+  const existing=firstConcept ? [...firstConcept.options].map(o=>o.value||o.textContent).filter(Boolean) : [];
+  const names=[...new Set([...existing,'Empaque','Envío','Publicidad','Utensilios','Otro'])];
+  sel.innerHTML='<option value="">Selecciona...</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
 }
 function syncQuickExpenseConcept(){
   const value=$('#expenseQuickConcept')?.value||'';
-  const first=document.querySelector('#expenseBreakdownList .breakdown-row [data-expense-concept]');
+  const row=document.querySelector('#expenseBreakdownList .breakdown-row');
+  const first=row?.querySelector('select');
   if(first && value){
     const has=[...first.options].some(o=>o.value===value);
     if(!has){const op=document.createElement('option');op.value=value;op.textContent=value;first.appendChild(op);}
     first.value=value;
+    first.dispatchEvent(new Event('change',{bubbles:true}));
   }
 }
 window.openExpense=()=>{
@@ -5612,14 +5790,14 @@ window.openExpense=()=>{
   $('#financeDate').value=today();
   $('#financeMethod').value='Efectivo';
   resetExpenseBreakdown();
-  populateExpenseQuickConcept();
+  try{populateExpenseQuickConcept();}catch(err){console.warn('Conceptos rápidos',err);}
   if($('#expenseQuickConcept')) $('#expenseQuickConcept').value='';
   $('#expenseAdvanced')?.classList.remove('open');
   if($('#toggleExpenseDetails')) $('#toggleExpenseDetails').textContent='+ Agregar cantidad, stock o más conceptos';
   const dlg=$('#financeDialog');
   if(dlg && typeof dlg.showModal==='function') dlg.showModal();
 };
-$('#closeFinanceDialog').addEventListener('click',()=>$('#financeDialog').close());
+$('#closeFinanceDialog')?.addEventListener('click',()=>$('#financeDialog')?.close());
 $('#toggleExpenseDetails')?.addEventListener('click',()=>{
   const box=$('#expenseAdvanced');
   const open=box.classList.toggle('open');
@@ -5633,7 +5811,8 @@ $('#financeForm').addEventListener('submit',e=>{
   e.preventDefault();
   syncQuickExpenseConcept();
   const quickRow=document.querySelector('#expenseBreakdownList .breakdown-row');
-  const quickCost=quickRow?.querySelector('[data-expense-cost]');
+  const quickNumbers=quickRow?[...quickRow.querySelectorAll('input[type="number"]')]:[];
+  const quickCost=quickNumbers.length?quickNumbers[quickNumbers.length-1]:null;
   const quickConcept=$('#expenseQuickConcept')?.value||'';
   if(quickConcept && quickCost && Number(quickCost.value||0)<=0 && Number($('#expenseTotal').value||0)>0){
     quickCost.value=Number($('#expenseTotal').value||0);
