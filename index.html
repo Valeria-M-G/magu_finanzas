@@ -3717,6 +3717,46 @@ nav:has(.nav-item) > :last-child > *{
 }
 </style>
 
+
+<style>
+/* Hornear más pequeño y alineado */
+.orders-today-head,.production-today-head,#ordersTodayCard .card-head{
+ display:grid!important;grid-template-columns:minmax(90px,.55fr) minmax(150px,.85fr) auto!important;
+ gap:7px!important;align-items:start!important;width:100%!important
+}
+.production-date-filter{max-width:260px!important;min-width:0!important;padding:3px 4px!important;
+ grid-template-columns:minmax(105px,1fr) auto!important;gap:4px!important;margin:0!important}
+.production-filter-field label{font-size:5.5px!important;margin:0 0 1px!important}
+.production-multiselect{position:relative;min-width:0}
+.production-multi-btn{width:100%;height:25px;border:1px solid #dce4ed;border-radius:8px;background:#fff;
+ padding:0 7px;display:flex;align-items:center;justify-content:space-between;font-size:7.5px;font-weight:850;color:var(--navy)}
+.production-multi-menu{display:none;position:absolute;z-index:100;top:28px;left:0;min-width:155px;padding:5px;
+ background:#fff;border:1px solid #dde5ee;border-radius:9px;box-shadow:0 8px 22px rgba(18,49,88,.14)}
+.production-multiselect.open .production-multi-menu{display:block}
+.production-day-option{display:flex;align-items:center;gap:6px;padding:6px;border-radius:7px;font-size:8px;font-weight:800}
+.production-day-option input{width:13px;height:13px;margin:0}
+.production-no-days{padding:6px;font-size:7px}
+.production-today-btn{height:25px!important;padding:0 7px!important;font-size:7px!important}
+#ordersTodayTotal{font-size:10px!important;position:static!important;margin:0!important;white-space:nowrap!important}
+
+/* Pedidos: tarjetas pequeñas como antes */
+#ordersList .orders-gallery{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(185px,1fr))!important;gap:8px!important}
+#ordersList .order-card{width:auto!important;max-width:none!important;padding:9px 10px!important;min-height:0!important}
+#ordersList .order-client{font-size:14px!important}
+#ordersList .order-badge-row{margin-top:4px!important;gap:4px!important}
+#ordersList .order-date-chip{margin-top:5px!important;padding:4px 6px!important}
+#ordersList .order-card-open{margin-top:6px!important;padding-top:6px!important;font-size:8px!important}
+
+/* En celular conserva cuadros compactos */
+@media(max-width:650px){
+ .orders-today-head,.production-today-head,#ordersTodayCard .card-head{grid-template-columns:1fr auto!important;gap:6px!important}
+ .production-date-filter{grid-column:1/-1!important;grid-row:2!important;max-width:225px!important}
+ #ordersTodayTotal{grid-column:2!important;grid-row:1!important}
+ #ordersList .orders-gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:390px){#ordersList .orders-gallery{grid-template-columns:1fr!important}}
+</style>
+
 </head>
 <body>
 <div id="authScreen" class="auth-screen">
@@ -3830,7 +3870,10 @@ nav:has(.nav-item) > :last-child > *{
       <div class="production-date-filter">
         <div class="production-filter-field production-filter-full">
           <label for="productionDaySelect">Día de producción</label>
-          <select id="productionDaySelect" aria-label="Día de producción"></select>
+          <div class="production-multiselect" id="productionMultiSelect">
+<button type="button" id="productionMultiBtn" class="production-multi-btn">Seleccionar días <span>⌄</span></button>
+<div id="productionMultiMenu" class="production-multi-menu"></div>
+</div>
         </div>
         <button id="productionTodayBtn" type="button" class="production-today-btn">Próximo pedido</button>
       </div>
@@ -5489,7 +5532,7 @@ function renderOrders(){
     return `<article class="order-card order-${status.toLowerCase()} order-payment-${payment}" data-order-id="${o.id}" tabindex="0" role="button" aria-label="Abrir pedido de ${esc(o.customer||'cliente')}">
       <div class="order-meta-row"><div style="min-width:0"><div class="order-client">${esc(o.customer||'Sin nombre')}</div><div class="order-badge-row"><span class="badge ${status}">${displayStatus}</span><span class="payment-badge ${payment}">${paymentIcon} ${esc(o.paymentStatus||'Pendiente')}</span></div></div></div>
       <div class="order-date-chip">Entrega · ${pretty(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''}</div>
-      <div class="order-card-open"><span>${o.cookies||0} galletas · ${payment==='partial'?`Pagado ${money(o.paid||0)}`:payment==='paid'?'Pagado':'Sin pago'}</span><span>›</span></div>
+      <div class="order-card-open"><span>${o.cookies||0} galletas · ${payment==='partial'?`Pagado ${money(o.paid||0)}`:payment==='paid'?'Pagado':'Sin pago'} · <b>${money(o.total||0)}</b></span><span>›</span></div>
     </article>`;
   };
 
@@ -5992,74 +6035,64 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>setTimeout((
     return String(order && (order.deliveryDate || order.date || order.fechaEntrega || order.fecha || '') || '').slice(0,10);
   }
   function dateLabel(iso){
-    if(!iso) return '';
-    const d=new Date(iso+'T12:00:00');
-    return d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+    if(!iso)return '';
+    return new Date(iso+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
   }
   function availableProductionDays(){
-    if(!Array.isArray(window.orders) && typeof orders==='undefined') return [];
-    const source=(typeof orders!=='undefined' && Array.isArray(orders)) ? orders : window.orders;
+    const source=(typeof orders!=='undefined'&&Array.isArray(orders))?orders:[];
     return [...new Set(source.map(normalizeOrderDate).filter(Boolean))].sort();
   }
+  window._productionDaysSelected=window._productionDaysSelected||[];
+  function selectedProductionDays(){return window._productionDaysSelected||[];}
   window.productionDateRange=function(){
-    const sel=document.getElementById('productionDaySelect');
-    const day=sel && sel.value ? sel.value : '';
-    return {from:day,to:day};
+    const d=selectedProductionDays().slice().sort();
+    return {from:d[0]||'',to:d[d.length-1]||'',days:d};
   };
   window.orderInProductionRange=function(order){
-    const sel=document.getElementById('productionDaySelect');
-    if(!sel || !sel.value) return false;
-    return normalizeOrderDate(order)===sel.value;
+    return selectedProductionDays().includes(normalizeOrderDate(order));
   };
+  function updateProductionMultiLabel(){
+    const btn=document.getElementById('productionMultiBtn');if(!btn)return;
+    const d=selectedProductionDays();
+    btn.innerHTML=(d.length===0?'Seleccionar días':d.length===1?dateLabel(d[0]):`${d.length} días`)+' <span>⌄</span>';
+  }
   function fillProductionDays(keepSelection=true){
-    const sel=document.getElementById('productionDaySelect');
-    if(!sel) return;
-    const previous=keepSelection ? sel.value : '';
+    const menu=document.getElementById('productionMultiMenu');if(!menu)return;
     const days=availableProductionDays();
-    sel.innerHTML='';
-    if(!days.length){
-      const op=document.createElement('option');
-      op.value=''; op.textContent='No hay días con pedidos';
-      sel.appendChild(op);
-      sel.disabled=true;
-      return;
+    let chosen=keepSelection?selectedProductionDays().filter(d=>days.includes(d)):[];
+    if(!chosen.length&&days.length){
+      const t=today(); chosen=[days.find(d=>d>=t)||days[days.length-1]];
     }
-    sel.disabled=false;
-    days.forEach(day=>{
-      const op=document.createElement('option');
-      op.value=day;
-      op.textContent=dateLabel(day);
-      sel.appendChild(op);
-    });
-    if(previous && days.includes(previous)){
-      sel.value=previous;
-    }else{
-      const today=new Date();
-      const iso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-      sel.value=days.find(d=>d>=iso) || days[days.length-1];
-    }
+    window._productionDaysSelected=chosen;
+    menu.innerHTML=days.length?days.map(d=>`<label class="production-day-option"><input type="checkbox" value="${d}" ${chosen.includes(d)?'checked':''}><span>${esc(dateLabel(d))}</span></label>`).join(''):'<div class="production-no-days">No hay días con pedidos</div>';
+    menu.querySelectorAll('input').forEach(cb=>cb.addEventListener('change',()=>{
+      window._productionDaysSelected=[...menu.querySelectorAll('input:checked')].map(x=>x.value);
+      updateProductionMultiLabel(); refreshProduction();
+    }));
+    updateProductionMultiLabel();
   }
   function refreshProduction(){
-    if(typeof window.renderOrders==='function') window.renderOrders();
-    if(typeof window.renderProductionSummary==='function') window.renderProductionSummary();
-    if(typeof window.renderDailyProduction==='function') window.renderDailyProduction();
-    if(typeof window.renderProductionToday==='function') window.renderProductionToday();
-    if(typeof window.renderOrdersSummary==='function') window.renderOrdersSummary();
+    if(typeof window.renderOrders==='function')window.renderOrders();
+    if(typeof window.renderProductionSummary==='function')window.renderProductionSummary();
+    if(typeof window.renderDailyProduction==='function')window.renderDailyProduction();
+    if(typeof window.renderProductionToday==='function')window.renderProductionToday();
+    if(typeof window.renderOrdersSummary==='function')window.renderOrdersSummary();
   }
   document.addEventListener('DOMContentLoaded',()=>{
     fillProductionDays(false);
-    const sel=document.getElementById('productionDaySelect');
-    if(sel) sel.addEventListener('change',refreshProduction);
-    const btn=document.getElementById('productionTodayBtn');
-    if(btn) btn.addEventListener('click',()=>{
-      fillProductionDays(false);
-      refreshProduction();
+    document.getElementById('productionMultiBtn')?.addEventListener('click',e=>{
+      e.stopPropagation();document.getElementById('productionMultiSelect')?.classList.toggle('open');
+    });
+    document.getElementById('productionTodayBtn')?.addEventListener('click',()=>{
+      fillProductionDays(false);refreshProduction();
+    });
+    document.addEventListener('click',e=>{
+      const w=document.getElementById('productionMultiSelect');
+      if(w&&!w.contains(e.target))w.classList.remove('open');
     });
     refreshProduction();
   });
-  window.refreshProductionDayOptions=function(){
-    fillProductionDays(true);
-  };
+  window.refreshProductionDayOptions=function(){fillProductionDays(true);};
 })();
 </script>
 
