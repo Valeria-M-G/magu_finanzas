@@ -3459,6 +3459,86 @@ nav:has(.nav-item) > :last-child > *{
 }
 </style>
 
+
+<style>
+/* Pedidos: secciones y sub-secciones desplegables */
+.order-status-title,
+.order-payment-title{
+  cursor:pointer;
+  user-select:none;
+}
+.order-status-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.order-status-title h3{margin-right:auto}
+.order-payment-group{margin-top:10px}
+.order-payment-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 11px;
+  border:1px solid #E7ECF2;
+  border-radius:12px;
+  background:#F8FAFC;
+  font-size:10px;
+  font-weight:900;
+  color:var(--navy);
+}
+.order-payment-title .group-left{
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.order-payment-title .group-count{
+  min-width:22px;
+  height:22px;
+  padding:0 7px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  border:1px solid #E3E9F0;
+  font-size:9px;
+}
+.order-toggle-arrow{
+  display:inline-block;
+  font-size:14px;
+  line-height:1;
+  transition:transform .18s ease;
+}
+.is-collapsed > .order-status-title .order-toggle-arrow,
+.order-payment-group.is-collapsed > .order-payment-title .order-toggle-arrow{
+  transform:rotate(-90deg);
+}
+.order-status-section.is-collapsed > .order-status-body,
+.order-payment-group.is-collapsed > .orders-gallery{
+  display:none !important;
+}
+.order-status-body{padding-top:2px}
+</style>
+
+
+<style>
+/* Registro de gasto simplificado */
+.expense-quick-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.expense-main-concept select{font-weight:850;background:#fff}
+.expense-more-toggle{width:100%;border:0;background:transparent;color:var(--navy);font-size:9px;font-weight:900;padding:10px 4px;text-align:left}
+.expense-advanced{display:none;margin-top:3px}
+.expense-advanced.open{display:block}
+#financeDialog .finance-total-card{margin-bottom:0}
+#financeDialog .modal-body{padding-top:12px}
+@media(min-width:560px){.expense-quick-grid{grid-template-columns:1fr 1fr;align-items:end}}
+
+/* Edición rápida del pedido desde su tarjeta */
+.quick-edit-bar{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.quick-edit-bar select,.quick-edit-bar input{padding:8px!important;font-size:9px!important}
+.quick-edit-save{grid-column:1/-1;border:0;border-radius:10px;padding:9px;background:var(--navy);color:#fff;font-size:9px;font-weight:900}
+</style>
+
 </head>
 <body>
 <div id="authScreen" class="auth-screen">
@@ -3600,7 +3680,7 @@ nav:has(.nav-item) > :last-child > *{
   <div class="finance-entry-card">
     <div class="finance-entry-copy">
       <b>Nuevo gasto</b>
-      <small>Captura material, cantidad, unidad y costo. La compra se suma automáticamente al stock.</small>
+      <small>Regístralo rápido: total, concepto y listo.</small>
     </div>
     <button type="button" class="finance-entry-btn" id="openExpenseBtn">+ Registrar gasto</button>
   </div>
@@ -3712,24 +3792,35 @@ nav:has(.nav-item) > :last-child > *{
       <input type="hidden" id="financeType">
 
       <div id="expenseFormFields">
-        <div class="finance-total-card">
-          <label>Total del gasto</label>
-          <div class="finance-money-input"><span>$</span><input id="expenseTotal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
-        </div>
-        <div class="finance-meta-grid">
-          <div class="field"><label>Fecha</label><input id="financeDate" type="date" required></div>
-          <div class="field"><label>Método de pago</label><select id="financeMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></div>
-        </div>
-        <div class="breakdown-panel">
-          <div class="breakdown-head">
-            <div><b>¿En qué se gastó?</b><small>Selecciona el material, cantidad, unidad y costo total de esa compra.</small></div>
+        <div class="expense-quick-grid">
+          <div class="finance-total-card">
+            <label>¿Cuánto gastaste?</label>
+            <div class="finance-money-input"><span>$</span><input id="expenseTotal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
           </div>
-          <div id="expenseBreakdownList" class="breakdown-list"></div>
-          <button type="button" class="breakdown-add" id="addExpenseLine">+ Agregar otro concepto</button>
-          <button type="button" class="breakdown-add" id="openCustomExpense" style="margin-top:6px">+ Crear concepto que no está en la lista</button>
-          <div class="breakdown-summary">
-            <div class="breakdown-stat"><span>Desglosado</span><strong id="expenseAssigned">$0</strong></div>
-            <div class="breakdown-stat" id="expenseRemainingBox"><span>Por asignar</span><strong id="expenseRemaining">$0</strong></div>
+          <div class="field expense-main-concept">
+            <label>¿En qué?</label>
+            <select id="expenseQuickConcept"></select>
+          </div>
+        </div>
+
+        <button type="button" class="expense-more-toggle" id="toggleExpenseDetails">+ Agregar cantidad, stock o más conceptos</button>
+
+        <div id="expenseAdvanced" class="expense-advanced">
+          <div class="finance-meta-grid">
+            <div class="field"><label>Fecha</label><input id="financeDate" type="date" required></div>
+            <div class="field"><label>Método de pago</label><select id="financeMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></div>
+          </div>
+          <div class="breakdown-panel">
+            <div class="breakdown-head">
+              <div><b>Detalle de la compra</b><small>Úsalo solo si quieres actualizar stock o dividir el gasto.</small></div>
+            </div>
+            <div id="expenseBreakdownList" class="breakdown-list"></div>
+            <button type="button" class="breakdown-add" id="addExpenseLine">+ Otro concepto</button>
+            <button type="button" class="breakdown-add" id="openCustomExpense" style="margin-top:6px">+ Concepto nuevo</button>
+            <div class="breakdown-summary">
+              <div class="breakdown-stat"><span>Desglosado</span><strong id="expenseAssigned">$0</strong></div>
+              <div class="breakdown-stat" id="expenseRemainingBox"><span>Por asignar</span><strong id="expenseRemaining">$0</strong></div>
+            </div>
           </div>
         </div>
       </div>
@@ -5211,6 +5302,7 @@ function renderOrders(){
 
   const data=orders.filter(o=>(!q||[o.customer,o.notes].join(' ').toLowerCase().includes(q))&&(!month||String(o.deliveryDate||'').startsWith(month))&&(!st||o.status===st))
     .sort((a,b)=>(a.deliveryDate+a.deliveryTime).localeCompare(b.deliveryDate+b.deliveryTime));
+
   const cardHTML=o=>{
     const status=o.status==='Listo'?'Listo':'Pendiente';
     const displayStatus=status==='Listo'?'Listo':'En preparación';
@@ -5223,15 +5315,80 @@ function renderOrders(){
       <div class="order-card-open"><span>${o.cookies||0} galletas · ${payment==='partial'?`Pagado ${money(o.paid||0)}`:payment==='paid'?'Pagado':'Sin pago'}</span><span>›</span></div>
     </article>`;
   };
+
+  const paymentGroupHTML=(items,type)=>{
+    if(!items.length)return '';
+    const baseType=type.endsWith('-paid')?'paid':type.endsWith('-partial')?'partial':'pending';
+    const labels={
+      paid:['✓','Pagados'],
+      pending:['$','Pendientes de pago'],
+      partial:['◐','Pago parcial']
+    };
+    const [icon,label]=labels[baseType];
+    const key=type;
+    const collapsed=window._orderPaymentCollapsed?.[key]===true;
+    return `<div class="order-payment-group ${collapsed?'is-collapsed':''}" data-payment-group="${key}">
+      <div class="order-payment-title" role="button" tabindex="0" aria-expanded="${!collapsed}">
+        <div class="group-left"><span>${icon}</span><span>${label}</span><span class="group-count">${items.length}</span></div>
+        <span class="order-toggle-arrow">⌄</span>
+      </div>
+      <div class="orders-gallery">${items.map(cardHTML).join('')}</div>
+    </div>`;
+  };
+
+  const statusSectionHTML=(items,key,title)=>{
+    if(!items.length)return '';
+    const collapsed=window._orderStatusCollapsed?.[key]===true;
+    const paid=items.filter(o=>o.paymentStatus==='Pagado');
+    const partial=items.filter(o=>o.paymentStatus==='Parcial');
+    const unpaid=items.filter(o=>o.paymentStatus!=='Pagado'&&o.paymentStatus!=='Parcial');
+    return `<section class="order-status-section ${key} ${collapsed?'is-collapsed':''}" data-status-group="${key}">
+      <div class="order-status-title" role="button" tabindex="0" aria-expanded="${!collapsed}">
+        <h3>${title}</h3><span>${items.length}</span><span class="order-toggle-arrow">⌄</span>
+      </div>
+      <div class="order-status-body">
+        ${paymentGroupHTML(unpaid,`${key}-pending`)}
+        ${paymentGroupHTML(partial,`${key}-partial`)}
+        ${paymentGroupHTML(paid,`${key}-paid`)}
+      </div>
+    </section>`;
+  };
+
   const prep=data.filter(o=>o.status!=='Listo'),ready=data.filter(o=>o.status==='Listo');
   let html='';
-  if(prep.length)html+=`<section class="order-status-section prep"><div class="order-status-title"><h3>En preparación</h3><span>${prep.length}</span></div><div class="orders-gallery">${prep.map(cardHTML).join('')}</div></section>`;
-  if(ready.length)html+=`<section class="order-status-section ready"><div class="order-status-title"><h3>Listos</h3><span>${ready.length}</span></div><div class="orders-gallery">${ready.map(cardHTML).join('')}</div></section>`;
+  html+=statusSectionHTML(prep,'prep','En preparación');
+  html+=statusSectionHTML(ready,'ready','Listos');
   $('#ordersList').innerHTML=html||'<div class="empty">No hay pedidos.</div>';
+
   document.querySelectorAll('[data-order-id]').forEach(card=>{
-    const open=()=>openOrderDetail(card.dataset.orderId);
+    const open=()=>{const o=orders.find(x=>String(x.id)===String(card.dataset.orderId));if(o)openOrder(o);};
     card.addEventListener('click',open);
     card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  });
+
+  window._orderStatusCollapsed=window._orderStatusCollapsed||{};
+  window._orderPaymentCollapsed=window._orderPaymentCollapsed||{};
+
+  document.querySelectorAll('[data-status-group] > .order-status-title').forEach(head=>{
+    const toggle=()=>{
+      const section=head.parentElement,key=section.dataset.statusGroup;
+      section.classList.toggle('is-collapsed');
+      window._orderStatusCollapsed[key]=section.classList.contains('is-collapsed');
+      head.setAttribute('aria-expanded',String(!section.classList.contains('is-collapsed')));
+    };
+    head.addEventListener('click',toggle);
+    head.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+  });
+
+  document.querySelectorAll('[data-payment-group] > .order-payment-title').forEach(head=>{
+    const toggle=()=>{
+      const group=head.parentElement,key=group.dataset.paymentGroup;
+      group.classList.toggle('is-collapsed');
+      window._orderPaymentCollapsed[key]=group.classList.contains('is-collapsed');
+      head.setAttribute('aria-expanded',String(!group.classList.contains('is-collapsed')));
+    };
+    head.addEventListener('click',toggle);
+    head.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
   });
 }
 $('#search').addEventListener('input',renderOrders);$('#ordersMonth').addEventListener('change',renderOrders);$('#statusFilter').addEventListener('change',renderOrders);
@@ -5291,7 +5448,7 @@ function openOrderDetail(id){
     ${o.notes?`<div class="detail-note">${esc(o.notes)}</div>`:''}
     <div class="detail-actions">
       <button class="secondary" type="button" id="detailDeleteOrder">Eliminar</button>
-      <button class="primary" type="button" id="detailEditOrder">Modificar pedido</button>
+      <button class="primary" type="button" id="detailEditOrder">Editar pedido</button>
     </div>`;
   $('#detailEditOrder').onclick=()=>{$('#orderDetailDialog').close();openOrder(o)};
   $('#detailDeleteOrder').onclick=()=>{$('#orderDetailDialog').close();deleteOrder(o.id)};
@@ -5426,6 +5583,24 @@ $('#incomeForm').addEventListener('submit',e=>{
   renderFinance();renderHome();
 });
 
+
+function populateExpenseQuickConcept(){
+  const sel=$('#expenseQuickConcept'); if(!sel)return;
+  const names=[...new Set([
+    ...materials.map(m=>m.name),
+    'Empaque','Envío','Publicidad','Utensilios','Otro'
+  ].filter(Boolean))];
+  sel.innerHTML='<option value="">Selecciona...</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');
+}
+function syncQuickExpenseConcept(){
+  const value=$('#expenseQuickConcept')?.value||'';
+  const first=document.querySelector('#expenseBreakdownList .breakdown-row [data-expense-concept]');
+  if(first && value){
+    const has=[...first.options].some(o=>o.value===value);
+    if(!has){const op=document.createElement('option');op.value=value;op.textContent=value;first.appendChild(op);}
+    first.value=value;
+  }
+}
 window.openExpense=()=>{
   const form=$('#financeForm');
   if(form) form.reset();
@@ -5437,14 +5612,32 @@ window.openExpense=()=>{
   $('#financeDate').value=today();
   $('#financeMethod').value='Efectivo';
   resetExpenseBreakdown();
+  populateExpenseQuickConcept();
+  if($('#expenseQuickConcept')) $('#expenseQuickConcept').value='';
+  $('#expenseAdvanced')?.classList.remove('open');
+  if($('#toggleExpenseDetails')) $('#toggleExpenseDetails').textContent='+ Agregar cantidad, stock o más conceptos';
   const dlg=$('#financeDialog');
   if(dlg && typeof dlg.showModal==='function') dlg.showModal();
 };
 $('#closeFinanceDialog').addEventListener('click',()=>$('#financeDialog').close());
+$('#toggleExpenseDetails')?.addEventListener('click',()=>{
+  const box=$('#expenseAdvanced');
+  const open=box.classList.toggle('open');
+  $('#toggleExpenseDetails').textContent=open?'− Ocultar detalles':'+ Agregar cantidad, stock o más conceptos';
+});
+$('#expenseQuickConcept')?.addEventListener('change',syncQuickExpenseConcept);
+
 $('#cancelFinance').addEventListener('click',()=>$('#financeDialog').close());
 
 $('#financeForm').addEventListener('submit',e=>{
   e.preventDefault();
+  syncQuickExpenseConcept();
+  const quickRow=document.querySelector('#expenseBreakdownList .breakdown-row');
+  const quickCost=quickRow?.querySelector('[data-expense-cost]');
+  const quickConcept=$('#expenseQuickConcept')?.value||'';
+  if(quickConcept && quickCost && Number(quickCost.value||0)<=0 && Number($('#expenseTotal').value||0)>0){
+    quickCost.value=Number($('#expenseTotal').value||0);
+  }
   const id=$('#financeId').value||String(Date.now());
   const c=calcExpense();
   if(c.total<=0){alert('Escribe el total del gasto.');return}
