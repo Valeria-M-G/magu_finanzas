@@ -3341,6 +3341,23 @@ button:hover{transform:translateY(-1px)}
   .compact-clear-filter{padding:0 3px}
 }
 
+
+/* ===== Pedidos: lectura visual por estado y pago ===== */
+.simple-order-card{position:relative;overflow:hidden;border-width:1px}
+.simple-order-card.order-prep{border-left:5px solid #E9A85C;background:linear-gradient(90deg,#FFF9F1 0,#fff 24%)}
+.simple-order-card.order-ready{border-left:5px solid #78A873;background:linear-gradient(90deg,#F3FAF1 0,#fff 24%)}
+.order-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.order-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:999px;font-size:7.5px;font-weight:950;line-height:1}
+.order-badge.prep{background:#FFF0DE;color:#9A5B21}
+.order-badge.ready{background:#E8F4E5;color:#4F744A}
+.order-badge.unpaid{background:#FDE8E8;color:#A64E4E}
+.order-badge.partial{background:#FFF4D8;color:#946B1F}
+.order-badge.paid{background:#E7F4EC;color:#3F7452}
+.simple-order-actions .status-action{font-weight:950}
+.simple-order-actions .status-action.prep-button{background:#FFF0DE;border-color:#F0D1AA;color:#94591F}
+.simple-order-actions .status-action.ready-button{background:#E8F4E5;border-color:#CBE2C7;color:#4F744A;cursor:default}
+.simple-order-actions .status-action.ready-button:disabled{opacity:1}
+
 </style>
 <!-- MAGU build 1788893499 -->
 <!-- MAGU inventory login fix -->
@@ -4117,7 +4134,7 @@ nav:has(.nav-item) > :last-child > *{
   <div class="modal-body">
     <input type="hidden" id="costMaterialId">
     <div class="stock-add-card"><b id="costMaterialName">Material</b><small>Esto calcula el costo sin registrarlo como gasto ni aumentar el stock.</small></div>
-    <div class="field"><label>Precio de la presentación</label><input id="referenceCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="$0.00"></div>
+    <div class="field"><label>Precio pagado por la presentación</label><input id="referenceCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="$0.00"></div>
     <div class="order-compact-grid">
       <div class="field"><label>Cantidad de la presentación</label><input id="referenceQty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 1000"></div>
       <div class="field"><label>Unidad</label><select id="referenceUnit"><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="tsp">tsp</option><option value="pza">pza</option></select></div>
@@ -5140,15 +5157,38 @@ function openMaterialCostDialog(id){
 $('#closeMaterialCost').onclick=$('#cancelMaterialCost').onclick=()=>$('#materialCostDialog').close();
 ['referenceCost','referenceQty'].forEach(id=>$('#'+id).addEventListener('input',updateReferenceCostPreview));
 $('#referenceUnit').addEventListener('change',updateReferenceCostPreview);
-$('#saveMaterialCost').addEventListener('click',()=>{
+$('#saveMaterialCost').addEventListener('click',async()=>{
   const m=materialById($('#costMaterialId').value);if(!m)return;
   const cost=Math.max(0,Number($('#referenceCost').value||0));
   const qty=Math.max(0,Number($('#referenceQty').value||0));
   const unit=$('#referenceUnit').value;
   const normalized=normalizePurchaseQty(m.name,qty,unit);
-  if(cost<=0||!normalized.ok||normalized.qty<=0){alert('Revisa el precio, la cantidad y la unidad.');return}
-  m.referenceCost=cost;m.referenceQty=qty;m.referenceUnit=unit;
-  saveSharedState();renderInventory();updateRecipePricingPreview?.();renderRecipeBatchCalculator?.();$('#materialCostDialog').close();
+
+  if(cost<=0||!normalized.ok||normalized.qty<=0){
+    alert('Revisa el precio, la cantidad y la unidad.');
+    return;
+  }
+
+  // Guardar el precio directamente en el material.
+  m.referenceCost=cost;
+  m.referenceQty=qty;
+  m.referenceUnit=unit;
+
+  // Persistencia inmediata: no esperar a la nube para conservar el cambio.
+  localStorage.setItem(CACHE_KEY,JSON.stringify(snapshotState()));
+
+  // Actualizar todas las vistas que dependen del costo.
+  renderInventory();
+  if(typeof updateRecipePricingPreview==='function')updateRecipePricingPreview();
+  if(typeof renderRecipeBatchCalculator==='function')renderRecipeBatchCalculator();
+
+  $('#materialCostDialog').close();
+
+  // Sincronizar después. Si falla, el dato permanece guardado localmente.
+  const saved=await saveSharedState();
+  if(!saved && sharedPassword){
+    setSyncStatus('Precio guardado · pendiente de sincronizar','error');
+  }
 });
 
 
@@ -5609,33 +5649,54 @@ function renderOrders(){
   const html=data.map(o=>{
     const dayHead=o.deliveryDate!==lastDate?`<div class="simple-order-day">${pretty(o.deliveryDate)}</div>`:'';
     lastDate=o.deliveryDate;
-    const due=Math.max(0,Number(o.total||0)-Number(o.paid||0));
+
+    const total=Number(o.total||0);
+    const paid=Number(o.paid||0);
+    const due=Math.max(0,total-paid);
     const ready=o.status==='Listo';
-    return `${dayHead}<article class="simple-order-card" data-order-card="${o.id}">
+
+    let payClass='unpaid', payLabel='No pagado';
+    if(paid>0 && due>0){payClass='partial';payLabel='Pago parcial'}
+    if(total>0 && due<=0){payClass='paid';payLabel='Pagado'}
+
+    return `${dayHead}<article class="simple-order-card ${ready?'order-ready':'order-prep'}" data-order-card="${o.id}">
       <div class="simple-order-main">
         <div>
           <div class="simple-order-client">${esc(o.customer||'Sin nombre')}</div>
-          <div class="simple-order-meta">${o.cookies||0} galletas${o.deliveryTime?' · '+esc(o.deliveryTime):''} · ${ready?'Listo':'En preparación'}<br>${esc(o.paymentStatus||'Pendiente')} · Pagado ${money(o.paid||0)}${due>0?' · Falta '+money(due):''}</div>
+          <div class="simple-order-meta">${o.cookies||0} galletas${o.deliveryTime?' · '+esc(o.deliveryTime):''}</div>
+          <div class="order-badges">
+            <span class="order-badge ${ready?'ready':'prep'}">${ready?'✓ Listo':'● En preparación'}</span>
+            <span class="order-badge ${payClass}">${payLabel}</span>
+          </div>
+          <div class="simple-order-meta">Pagado ${money(paid)}${due>0?' · Falta '+money(due):''}</div>
         </div>
-        <div class="simple-order-amount">${money(o.total||0)}</div>
+        <div class="simple-order-amount">${money(total)}</div>
       </div>
       <div class="simple-order-actions">
         <button type="button" data-order-open="${o.id}">Ver / editar</button>
-        <button type="button" class="${ready?'':'ready-action'}" data-order-toggle-ready="${o.id}">${ready?'Volver a preparación':'✓ Marcar listo'}</button>
+        ${ready
+          ? `<button type="button" class="status-action ready-button" disabled>✓ Listo</button>`
+          : `<button type="button" class="status-action prep-button" data-order-mark-ready="${o.id}">Marcar listo</button>`}
         <button type="button" class="delete-action" data-order-delete="${o.id}" aria-label="Eliminar pedido">🗑</button>
       </div>
     </article>`;
   }).join('');
+
   $('#ordersList').innerHTML=html||'<div class="empty">No hay pedidos con estos filtros.</div>';
 
-  document.querySelectorAll('[data-order-open]').forEach(b=>b.onclick=()=>{const o=orders.find(x=>String(x.id)===String(b.dataset.orderOpen));if(o)openOrder(o)});
+  document.querySelectorAll('[data-order-open]').forEach(b=>b.onclick=()=>{
+    const o=orders.find(x=>String(x.id)===String(b.dataset.orderOpen));
+    if(o)openOrder(o);
+  });
   document.querySelectorAll('[data-order-delete]').forEach(b=>b.onclick=()=>deleteOrder(b.dataset.orderDelete));
-  document.querySelectorAll('[data-order-toggle-ready]').forEach(b=>b.onclick=()=>{
-    const o=orders.find(x=>String(x.id)===String(b.dataset.orderToggleReady));if(!o)return;
-    const updated={...o,status:o.status==='Listo'?'Pendiente':'Listo'};
+  document.querySelectorAll('[data-order-mark-ready]').forEach(b=>b.onclick=()=>{
+    const o=orders.find(x=>String(x.id)===String(b.dataset.orderMarkReady));
+    if(!o||o.status==='Listo')return;
+    const updated={...o,status:'Listo'};
     adjustStockForOrderTransition(o,updated);
     Object.assign(o,updated);
-    saveSharedState();renderAll();
+    saveSharedState();
+    renderAll();
   });
 }
 $('#ordersMonth')?.addEventListener('change',renderOrders);
