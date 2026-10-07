@@ -3358,6 +3358,33 @@ button:hover{transform:translateY(-1px)}
 .simple-order-actions .status-action.ready-button{background:#E8F4E5;border-color:#CBE2C7;color:#4F744A;cursor:default}
 .simple-order-actions .status-action.ready-button:disabled{opacity:1}
 
+
+/* ===== Pedidos compactos agrupados por preparación y pago ===== */
+.order-status-section{margin:10px 0 14px}
+.order-status-section-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px}
+.order-status-section-head h4{margin:0;font-size:10px;font-weight:950}
+.order-status-count{font-size:8px;font-weight:900;color:var(--muted);background:#f5f3ef;padding:3px 7px;border-radius:999px}
+.compact-orders-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.simple-order-card.compact-order{padding:8px 9px!important;border-radius:11px!important;margin:0!important;min-height:0}
+.compact-order .simple-order-main{gap:6px;align-items:start}
+.compact-order .simple-order-client{font-size:9px!important;line-height:1.15}
+.compact-order .simple-order-meta{font-size:7.5px!important;margin-top:2px}
+.compact-order .simple-order-amount{font-size:10px!important}
+.compact-order .order-badges{margin-top:4px;gap:3px}
+.compact-order .order-badge{padding:3px 6px;font-size:7px}
+.compact-order .simple-order-actions{margin-top:6px!important;padding-top:5px!important;gap:4px!important}
+.compact-order .simple-order-actions button{min-height:26px!important;height:26px!important;padding:3px 7px!important;font-size:7px!important;border-radius:7px!important}
+.order-status-section.prep-section .order-status-section-head h4{color:#94591F}
+.order-status-section.ready-section .order-status-section-head h4{color:#4F744A}
+.order-status-section.unpaid-section .order-status-section-head h4{color:#A64E4E}
+.order-status-section.paid-section .order-status-section-head h4{color:#3F7452}
+@media(max-width:520px){
+  .compact-orders-grid{grid-template-columns:1fr 1fr;gap:5px}
+}
+@media(max-width:350px){
+  .compact-orders-grid{grid-template-columns:1fr}
+}
+
 </style>
 <!-- MAGU build 1788893499 -->
 <!-- MAGU inventory login fix -->
@@ -5612,7 +5639,7 @@ function renderOrders(){
   const month=$('#ordersMonth')?.value||'';
   const st=$('#statusFilter')?.value||'';
 
-  // Hornear usa TODOS los días marcados en el multiselector.
+  // Hornear conserva la selección independiente de días.
   let productionDays=(window._productionDaysSelected||[]).slice();
   if(!productionDays.length){
     const next=[...orders].filter(o=>o.status!=='Listo'&&o.deliveryDate>=today()).sort((a,b)=>a.deliveryDate.localeCompare(b.deliveryDate))[0];
@@ -5626,17 +5653,12 @@ function renderOrders(){
   const productionCookies=productionOrders.reduce((sum,o)=>sum+Number(o.cookies||0),0);
   const unpaidProduction=productionOrders.filter(o=>Number(o.total||0)>Number(o.paid||0)).length;
 
-  $('#ordersTodayDate').textContent=productionDays.length
-    ? productionDays.map(d=>pretty(d)).join(' · ')
-    : 'Selecciona uno o más días';
+  $('#ordersTodayDate').textContent=productionDays.length?productionDays.map(d=>pretty(d)).join(' · '):'Selecciona uno o más días';
   $('#ordersTodayTotal').textContent=`${productionCookies} galleta${productionCookies===1?'':'s'}`;
   $('#ordersTodayFlavors').innerHTML=flavorSummary.length
-    ? flavorSummary.map(x=>`<div class="flavor-pill"><b>${x.qty}</b><span>${esc(x.name)}</span></div>`).join('')
-    : '<div class="empty">No hay galletas pendientes para los días seleccionados.</div>';
-  const important=[
-    `${productionOrders.length} pedido${productionOrders.length===1?'':'s'} incluidos`,
-    `${productionDays.length} día${productionDays.length===1?'':'s'} seleccionado${productionDays.length===1?'':'s'}`
-  ];
+    ?flavorSummary.map(x=>`<div class="flavor-pill"><b>${x.qty}</b><span>${esc(x.name)}</span></div>`).join('')
+    :'<div class="empty">No hay galletas pendientes para los días seleccionados.</div>';
+  const important=[`${productionOrders.length} pedido${productionOrders.length===1?'':'s'} incluidos`,`${productionDays.length} día${productionDays.length===1?'':'s'} seleccionado${productionDays.length===1?'':'s'}`];
   if(unpaidProduction)important.push(`${unpaidProduction} con pago pendiente`);
   $('#ordersTodayImportant').innerHTML=important.map(x=>`<span>${x}</span>`).join('');
 
@@ -5645,48 +5667,56 @@ function renderOrders(){
     return (!month||date.startsWith(month))&&(!st||o.status===st);
   }).sort((a,b)=>(a.deliveryDate+(a.deliveryTime||'')).localeCompare(b.deliveryDate+(b.deliveryTime||'')));
 
-  let lastDate='';
-  const html=data.map(o=>{
-    const dayHead=o.deliveryDate!==lastDate?`<div class="simple-order-day">${pretty(o.deliveryDate)}</div>`:'';
-    lastDate=o.deliveryDate;
+  const paymentState=o=>{
+    const total=Number(o.total||0), paid=Number(o.paid||0), due=Math.max(0,total-paid);
+    if(total>0&&due<=0)return 'paid';
+    if(paid>0)return 'partial';
+    return 'unpaid';
+  };
 
-    const total=Number(o.total||0);
-    const paid=Number(o.paid||0);
-    const due=Math.max(0,total-paid);
+  const card=o=>{
+    const total=Number(o.total||0),paid=Number(o.paid||0),due=Math.max(0,total-paid);
     const ready=o.status==='Listo';
-
-    let payClass='unpaid', payLabel='No pagado';
-    if(paid>0 && due>0){payClass='partial';payLabel='Pago parcial'}
-    if(total>0 && due<=0){payClass='paid';payLabel='Pagado'}
-
-    return `${dayHead}<article class="simple-order-card ${ready?'order-ready':'order-prep'}" data-order-card="${o.id}">
+    const ps=paymentState(o);
+    const payLabel=ps==='paid'?'Pagado':ps==='partial'?'Parcial':'No pagado';
+    return `<article class="simple-order-card compact-order ${ready?'order-ready':'order-prep'}" data-order-card="${o.id}">
       <div class="simple-order-main">
         <div>
           <div class="simple-order-client">${esc(o.customer||'Sin nombre')}</div>
-          <div class="simple-order-meta">${o.cookies||0} galletas${o.deliveryTime?' · '+esc(o.deliveryTime):''}</div>
+          <div class="simple-order-meta">${pretty(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''} · ${o.cookies||0} galletas</div>
           <div class="order-badges">
-            <span class="order-badge ${ready?'ready':'prep'}">${ready?'✓ Listo':'● En preparación'}</span>
-            <span class="order-badge ${payClass}">${payLabel}</span>
+            <span class="order-badge ${ready?'ready':'prep'}">${ready?'✓ Listo':'En preparación'}</span>
+            <span class="order-badge ${ps}">${payLabel}</span>
           </div>
-          <div class="simple-order-meta">Pagado ${money(paid)}${due>0?' · Falta '+money(due):''}</div>
+          <div class="simple-order-meta">${paid>0?'Pagado '+money(paid):'Sin pago'}${due>0?' · Falta '+money(due):''}</div>
         </div>
         <div class="simple-order-amount">${money(total)}</div>
       </div>
       <div class="simple-order-actions">
-        <button type="button" data-order-open="${o.id}">Ver / editar</button>
-        ${ready
-          ? `<button type="button" class="status-action ready-button" disabled>✓ Listo</button>`
-          : `<button type="button" class="status-action prep-button" data-order-mark-ready="${o.id}">Marcar listo</button>`}
-        <button type="button" class="delete-action" data-order-delete="${o.id}" aria-label="Eliminar pedido">🗑</button>
+        <button type="button" data-order-open="${o.id}">Editar</button>
+        ${ready?`<button type="button" class="status-action ready-button" disabled>✓ Listo</button>`:`<button type="button" class="status-action prep-button" data-order-mark-ready="${o.id}">Marcar listo</button>`}
+        <button type="button" class="delete-action" data-order-delete="${o.id}">🗑</button>
       </div>
     </article>`;
-  }).join('');
+  };
 
-  $('#ordersList').innerHTML=html||'<div class="empty">No hay pedidos con estos filtros.</div>';
+  // Un pedido puede aparecer en su estado de preparación y también en su estado de pago:
+  // así se puede revisar rápidamente cualquiera de las dos dimensiones.
+  const sections=[
+    {title:'En preparación',cls:'prep-section',items:data.filter(o=>o.status!=='Listo')},
+    {title:'Listos',cls:'ready-section',items:data.filter(o=>o.status==='Listo')},
+    {title:'No pagados / parciales',cls:'unpaid-section',items:data.filter(o=>paymentState(o)!=='paid')},
+    {title:'Pagados',cls:'paid-section',items:data.filter(o=>paymentState(o)==='paid')}
+  ].filter(s=>s.items.length);
+
+  $('#ordersList').innerHTML=sections.length?sections.map(s=>`
+    <section class="order-status-section ${s.cls}">
+      <div class="order-status-section-head"><h4>${s.title}</h4><span class="order-status-count">${s.items.length}</span></div>
+      <div class="compact-orders-grid">${s.items.map(card).join('')}</div>
+    </section>`).join(''):'<div class="empty">No hay pedidos con estos filtros.</div>';
 
   document.querySelectorAll('[data-order-open]').forEach(b=>b.onclick=()=>{
-    const o=orders.find(x=>String(x.id)===String(b.dataset.orderOpen));
-    if(o)openOrder(o);
+    const o=orders.find(x=>String(x.id)===String(b.dataset.orderOpen));if(o)openOrder(o);
   });
   document.querySelectorAll('[data-order-delete]').forEach(b=>b.onclick=()=>deleteOrder(b.dataset.orderDelete));
   document.querySelectorAll('[data-order-mark-ready]').forEach(b=>b.onclick=()=>{
@@ -5695,8 +5725,7 @@ function renderOrders(){
     const updated={...o,status:'Listo'};
     adjustStockForOrderTransition(o,updated);
     Object.assign(o,updated);
-    saveSharedState();
-    renderAll();
+    saveSharedState();renderAll();
   });
 }
 $('#ordersMonth')?.addEventListener('change',renderOrders);
