@@ -3278,12 +3278,524 @@ button:hover{transform:translateY(-1px)}
 .dash-kpi-net-acum{background:linear-gradient(145deg,#fff,#F1F7F2);border-color:#D5E6D7}
 .dash-kpis-rows .dash-kpi strong{font-size:22px}
 @media(max-width:420px){.dash-kpis-rows{grid-template-columns:1fr 1fr;gap:7px}.dash-kpis-rows .dash-kpi{padding:11px;min-height:76px}.dash-kpis-rows .dash-kpi strong{font-size:18px}}
+
+/* Pedidos: resumen diario y grupos de trabajo */
+.orders-day-summary{margin:10px 0 12px;padding:13px 14px;background:linear-gradient(145deg,#fff,#F8FAFD)}
+.orders-day-summary .card-head>strong{font-size:14px;color:var(--navy);white-space:nowrap}
+.orders-flavor-summary{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.flavor-pill{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #E5EAF1;background:#fff;border-radius:12px;font-size:8px;color:var(--muted)}
+.flavor-pill b{font-size:11px;color:var(--navy)}
+.orders-important{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.orders-important span{padding:6px 8px;border-radius:10px;background:#F2F5F9;font-size:7.5px;font-weight:800;color:#667487}
+.order-status-section{margin-top:14px}
+.order-status-title{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.order-status-title h3{margin:0;font-size:13px;color:var(--navy)}
+.order-status-title span{font-size:8px;font-weight:900;color:var(--muted);background:#F2F5F9;padding:5px 8px;border-radius:999px}
+.order-status-section.ready .order-status-title span{background:var(--green-soft);color:#4F7D53}
+.order-status-section.prep .order-status-title span{background:#FFF4E8;color:#A86832}
+.dash-unpaid-card{margin-top:12px;padding:11px 14px}
+.dash-unpaid-card .card-head{margin-bottom:6px}
+.dash-unpaid-card .card-head>strong{font-size:14px;color:#A84E49}
+.dash-unpaid-list{display:grid;gap:5px}
+.dash-unpaid-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 9px;border-radius:10px;background:#FBFCFE;border:1px solid #EDF1F5}
+.dash-unpaid-row b{display:block;font-size:9px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-unpaid-row small{display:block;font-size:7px;color:var(--muted);margin-top:1px}
+.dash-unpaid-row strong{font-size:10px;color:#A84E49}
+@media(max-width:520px){.orders-day-summary .card-head{align-items:flex-start}.orders-day-summary .card-head>strong{font-size:12px}}
+
+/* ===== Ajustes solicitados: Pedidos / Hornear / gastos / UDEM ===== */
+.orders-filter-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:11px}
+.orders-filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.orders-filter-grid .full{grid-column:1/-1}
+.orders-filter-grid label{display:block;font-size:7.5px;font-weight:900;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.orders-filter-actions{display:flex;justify-content:flex-end;margin-top:7px}
+.orders-filter-actions button{border:0;background:transparent;color:var(--navy);font-size:8px;font-weight:900;padding:5px}
+.simple-order-list{display:grid;gap:8px}
+.simple-order-day{margin:12px 0 5px;font-size:10px;color:var(--navy);font-weight:950}
+.simple-order-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px;box-shadow:0 5px 14px rgba(10,40,87,.04)}
+.simple-order-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.simple-order-client{font-size:13px;font-weight:950;color:var(--navy)}
+.simple-order-meta{font-size:8px;color:var(--muted);line-height:1.45;margin-top:3px}
+.simple-order-amount{text-align:right;font-size:13px;font-weight:950;color:var(--navy)}
+.simple-order-actions{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:9px}
+.simple-order-actions button{min-height:34px;border-radius:10px;border:1px solid #DDE5EF;background:#fff;color:var(--navy);font-size:8px;font-weight:900}
+.simple-order-actions .ready-action{background:#ECF5E9;border-color:#D7E8D2;color:#52704D}
+.simple-order-actions .delete-action{width:38px;background:#FFF1F1;border-color:#F1D8D8;color:var(--danger)}
+.production-selection-note{font-size:8px;color:var(--muted);margin-top:7px;line-height:1.4}
+.udem-unpaid-card{background:linear-gradient(135deg,#FFF9E8,#FFFDF6)}
+.udem-unpaid-number{font-size:28px!important;color:#9A6A23!important}
+.expense-advanced{display:none}.expense-advanced.open{display:block}
+@media(max-width:420px){.orders-filter-grid{grid-template-columns:1fr}.orders-filter-grid .full{grid-column:auto}.simple-order-actions{grid-template-columns:1fr 1fr auto}}
+
+
+.compact-order-filters{padding:8px 10px!important;border-radius:13px!important}
+.compact-filter-row{display:flex;align-items:end;gap:7px;flex-wrap:wrap}
+.compact-filter-item{width:auto;min-width:125px}
+.compact-filter-item label{display:block;font-size:7px;font-weight:900;color:var(--muted);text-transform:uppercase;margin:0 0 3px 2px}
+.compact-filter-item input,.compact-filter-item select{height:32px!important;min-height:32px!important;padding:5px 8px!important;border-radius:9px!important;font-size:8px!important;width:140px!important}
+.compact-clear-filter{height:32px;border:0;background:transparent;color:var(--muted);font-size:8px;font-weight:900;padding:0 7px;cursor:pointer}
+@media(max-width:420px){
+  .compact-filter-row{display:grid;grid-template-columns:1fr 1fr auto;gap:5px}
+  .compact-filter-item{min-width:0}
+  .compact-filter-item input,.compact-filter-item select{width:100%!important}
+  .compact-clear-filter{padding:0 3px}
+}
+
 </style>
 <!-- MAGU build 1788893499 -->
 <!-- MAGU inventory login fix -->
 <!-- MAGU inventory synced with expense concepts -->
 <!-- MAGU finance-stock-cost standardization -->
 <!-- MAGU packaging + profitability integration -->
+
+<style>
+.production-date-filter{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  gap:8px;
+  align-items:end;
+  margin:10px 0 12px;
+  padding:9px;
+  background:#F7F9FC;
+  border:1px solid #E9EEF4;
+  border-radius:13px;
+}
+.production-filter-field{min-width:0}
+.production-filter-full{min-width:180px}
+.production-filter-field label{
+  display:block;
+  margin:0 0 4px 2px;
+  font-size:7px;
+  font-weight:900;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.production-filter-field input,
+.production-filter-field select{
+  width:100%;
+  min-width:0;
+  height:34px;
+  box-sizing:border-box;
+  border:1px solid #DDE5EE;
+  border-radius:9px;
+  background:#fff;
+  padding:0 8px;
+  color:var(--navy);
+  font-size:10px;
+  font-weight:800;
+}
+.production-today-btn{
+  height:34px;
+  padding:0 12px;
+  border-radius:9px;
+  font-size:9px;
+  font-weight:900;
+}
+@media(max-width:520px){
+  .production-date-filter{grid-template-columns:1fr auto}
+  .production-today-btn{width:auto}
+}
+</style>
+
+
+<style>
+/* Alineación uniforme de la barra de navegación */
+.bottom-nav,
+nav.bottom-nav,
+.app-nav{
+  align-items:stretch !important;
+}
+.bottom-nav > *,
+nav.bottom-nav > *,
+.app-nav > *{
+  min-width:0;
+}
+.bottom-nav .nav-item,
+.bottom-nav button,
+.bottom-nav a,
+nav.bottom-nav .nav-item,
+.app-nav .nav-item{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  text-align:center !important;
+}
+.bottom-nav .nav-item svg,
+.bottom-nav .nav-item i,
+.bottom-nav button svg,
+.bottom-nav button i,
+.app-nav .nav-item svg,
+.app-nav .nav-item i{
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+</style>
+
+
+<style>
+/* Corrección definitiva: 7 espacios iguales y Menú centrado */
+.bottom-nav,
+.navbar,
+.app-nav,
+.mobile-nav,
+nav:has(.nav-item){
+  grid-template-columns:repeat(7,minmax(0,1fr)) !important;
+  justify-content:stretch !important;
+}
+
+.bottom-nav > :last-child,
+.navbar > :last-child,
+.app-nav > :last-child,
+.mobile-nav > :last-child,
+nav:has(.nav-item) > :last-child{
+  width:100% !important;
+  min-width:0 !important;
+  margin-left:0 !important;
+  margin-right:0 !important;
+  padding-left:0 !important;
+  padding-right:0 !important;
+  left:auto !important;
+  right:auto !important;
+  transform:none !important;
+  justify-self:stretch !important;
+  align-self:stretch !important;
+}
+
+.bottom-nav > :last-child,
+.bottom-nav > :last-child > *,
+.navbar > :last-child,
+.navbar > :last-child > *,
+.app-nav > :last-child,
+.app-nav > :last-child > *,
+.mobile-nav > :last-child,
+.mobile-nav > :last-child > *,
+nav:has(.nav-item) > :last-child,
+nav:has(.nav-item) > :last-child > *{
+  text-align:center !important;
+}
+
+.bottom-nav > :last-child button,
+.bottom-nav > :last-child a,
+.bottom-nav > :last-child .nav-item,
+.navbar > :last-child button,
+.navbar > :last-child a,
+.navbar > :last-child .nav-item,
+.app-nav > :last-child button,
+.app-nav > :last-child a,
+.app-nav > :last-child .nav-item,
+.mobile-nav > :last-child button,
+.mobile-nav > :last-child a,
+.mobile-nav > :last-child .nav-item{
+  width:100% !important;
+  height:100% !important;
+  margin:0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+</style>
+
+
+<style>
+/* Pedidos: secciones y sub-secciones desplegables */
+.order-status-title,
+.order-payment-title{
+  cursor:pointer;
+  user-select:none;
+}
+.order-status-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.order-status-title h3{margin-right:auto}
+.order-payment-group{margin-top:10px}
+.order-payment-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 11px;
+  border:1px solid #E7ECF2;
+  border-radius:12px;
+  background:#F8FAFC;
+  font-size:10px;
+  font-weight:900;
+  color:var(--navy);
+}
+.order-payment-title .group-left{
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.order-payment-title .group-count{
+  min-width:22px;
+  height:22px;
+  padding:0 7px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  border:1px solid #E3E9F0;
+  font-size:9px;
+}
+.order-toggle-arrow{
+  display:inline-block;
+  font-size:14px;
+  line-height:1;
+  transition:transform .18s ease;
+}
+.is-collapsed > .order-status-title .order-toggle-arrow,
+.order-payment-group.is-collapsed > .order-payment-title .order-toggle-arrow{
+  transform:rotate(-90deg);
+}
+.order-status-section.is-collapsed > .order-status-body,
+.order-payment-group.is-collapsed > .orders-gallery{
+  display:none !important;
+}
+.order-status-body{padding-top:2px}
+</style>
+
+
+<style>
+/* Registro de gasto simplificado */
+.expense-quick-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.expense-main-concept select{font-weight:850;background:#fff}
+.expense-more-toggle{width:100%;border:0;background:transparent;color:var(--navy);font-size:9px;font-weight:900;padding:10px 4px;text-align:left}
+.expense-advanced{display:none;margin-top:3px}
+.expense-advanced.open{display:block}
+#financeDialog .finance-total-card{margin-bottom:0}
+#financeDialog .modal-body{padding-top:12px}
+@media(min-width:560px){.expense-quick-grid{grid-template-columns:1fr 1fr;align-items:end}}
+
+/* Edición rápida del pedido desde su tarjeta */
+.quick-edit-bar{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.quick-edit-bar select,.quick-edit-bar input{padding:8px!important;font-size:9px!important}
+.quick-edit-save{grid-column:1/-1;border:0;border-radius:10px;padding:9px;background:var(--navy);color:#fff;font-size:9px;font-weight:900}
+</style>
+
+
+<style>
+/* Pedidos: formato vertical tipo celular en cualquier ancho */
+#ordersList .orders-gallery{
+  grid-template-columns:1fr !important;
+  gap:8px !important;
+}
+#ordersList .order-card{
+  width:100% !important;
+  max-width:none !important;
+  display:block !important;
+  grid-template-columns:1fr !important;
+  padding:11px 12px !important;
+}
+#ordersList .order-meta-row{
+  width:100%;
+  display:block !important;
+}
+#ordersList .order-client{
+  width:100%;
+  text-align:left;
+}
+#ordersList .order-total{display:none !important}
+#ordersList .order-date-chip{
+  display:inline-flex;
+  margin-top:7px;
+}
+#ordersList .order-card-open{
+  width:100%;
+  margin-top:8px;
+}
+#ordersList .order-status-section{
+  width:100%;
+}
+#ordersList .order-status-title{
+  width:100%;
+  box-sizing:border-box;
+}
+
+/* Filtros de pedidos más compactos */
+#ordersMonth,
+#statusFilter,
+#search{
+  min-height:32px !important;
+  height:32px !important;
+  padding-top:5px !important;
+  padding-bottom:5px !important;
+  font-size:9px !important;
+}
+.orders-filters,
+.orders-toolbar,
+.filter-row{
+  gap:6px !important;
+}
+#ordersMonth,
+#statusFilter{
+  max-width:145px;
+}
+
+/* Filtro de día de producción compacto */
+.production-date-filter{
+  padding:6px 7px !important;
+  gap:6px !important;
+  margin:7px 0 9px !important;
+}
+#productionDaySelect{
+  height:30px !important;
+  min-height:30px !important;
+  font-size:9px !important;
+  padding:0 7px !important;
+}
+.production-today-btn{
+  height:30px !important;
+  padding:0 9px !important;
+  font-size:8px !important;
+}
+.production-filter-field label{
+  margin-bottom:2px !important;
+  font-size:6.5px !important;
+}
+
+/* Resumen Hornear compacto y alineado */
+#ordersTodayTotal{
+  white-space:nowrap;
+}
+</style>
+
+
+<style>
+/* Hornear: compacto y contenido dentro de la tarjeta */
+.orders-today-card,
+.production-today-card,
+#ordersTodayCard{
+  box-sizing:border-box !important;
+  overflow:hidden !important;
+}
+
+/* Fuerza el encabezado de Hornear a una cuadrícula contenida */
+.orders-today-head,
+.production-today-head,
+#ordersTodayCard .card-head{
+  display:grid !important;
+  grid-template-columns:minmax(115px,.8fr) minmax(210px,1.25fr) auto !important;
+  align-items:center !important;
+  gap:10px !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+}
+
+/* Selector mucho más pequeño */
+.production-date-filter{
+  width:100% !important;
+  max-width:360px !important;
+  min-width:0 !important;
+  grid-template-columns:minmax(130px,1fr) auto !important;
+  padding:4px 5px !important;
+  margin:0 !important;
+  border-radius:11px !important;
+}
+.production-filter-field{min-width:0 !important}
+#productionDaySelect{
+  width:100% !important;
+  height:27px !important;
+  min-height:27px !important;
+  padding:0 6px !important;
+  font-size:8px !important;
+  border-radius:8px !important;
+}
+.production-today-btn{
+  width:auto !important;
+  height:27px !important;
+  padding:0 9px !important;
+  font-size:7.5px !important;
+  white-space:nowrap !important;
+  border-radius:8px !important;
+}
+.production-filter-field label{
+  font-size:5.8px !important;
+  margin:0 0 1px 1px !important;
+}
+
+/* El contador nunca se sale de la tarjeta */
+#ordersTodayTotal{
+  position:static !important;
+  width:auto !important;
+  max-width:100% !important;
+  margin:0 !important;
+  justify-self:end !important;
+  text-align:right !important;
+  white-space:nowrap !important;
+  font-size:12px !important;
+}
+
+/* Contenido inferior también dentro de los límites */
+#ordersTodayFlavors,
+#ordersTodayImportant{
+  max-width:100% !important;
+  box-sizing:border-box !important;
+}
+
+/* En tamaño celular, todo se apila limpiamente */
+@media(max-width:650px){
+  .orders-today-head,
+  .production-today-head,
+  #ordersTodayCard .card-head{
+    grid-template-columns:1fr !important;
+    gap:7px !important;
+  }
+  .production-date-filter{
+    max-width:100% !important;
+  }
+  #ordersTodayTotal{
+    justify-self:start !important;
+    text-align:left !important;
+  }
+}
+</style>
+
+
+<style>
+/* Hornear más pequeño y alineado */
+.orders-today-head,.production-today-head,#ordersTodayCard .card-head{
+ display:grid!important;grid-template-columns:minmax(90px,.55fr) minmax(150px,.85fr) auto!important;
+ gap:7px!important;align-items:start!important;width:100%!important
+}
+.production-date-filter{max-width:260px!important;min-width:0!important;padding:3px 4px!important;
+ grid-template-columns:minmax(105px,1fr) auto!important;gap:4px!important;margin:0!important}
+.production-filter-field label{font-size:5.5px!important;margin:0 0 1px!important}
+.production-multiselect{position:relative;min-width:0}
+.production-multi-btn{width:100%;height:25px;border:1px solid #dce4ed;border-radius:8px;background:#fff;
+ padding:0 7px;display:flex;align-items:center;justify-content:space-between;font-size:7.5px;font-weight:850;color:var(--navy)}
+.production-multi-menu{display:none;position:absolute;z-index:100;top:28px;left:0;min-width:155px;padding:5px;
+ background:#fff;border:1px solid #dde5ee;border-radius:9px;box-shadow:0 8px 22px rgba(18,49,88,.14)}
+.production-multiselect.open .production-multi-menu{display:block}
+.production-day-option{display:flex;align-items:center;gap:6px;padding:6px;border-radius:7px;font-size:8px;font-weight:800}
+.production-day-option input{width:13px;height:13px;margin:0}
+.production-no-days{padding:6px;font-size:7px}
+.production-today-btn{height:25px!important;padding:0 7px!important;font-size:7px!important}
+#ordersTodayTotal{font-size:10px!important;position:static!important;margin:0!important;white-space:nowrap!important}
+
+/* Pedidos: tarjetas pequeñas como antes */
+#ordersList .orders-gallery{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(185px,1fr))!important;gap:8px!important}
+#ordersList .order-card{width:auto!important;max-width:none!important;padding:9px 10px!important;min-height:0!important}
+#ordersList .order-client{font-size:14px!important}
+#ordersList .order-badge-row{margin-top:4px!important;gap:4px!important}
+#ordersList .order-date-chip{margin-top:5px!important;padding:4px 6px!important}
+#ordersList .order-card-open{margin-top:6px!important;padding-top:6px!important;font-size:8px!important}
+
+/* En celular conserva cuadros compactos */
+@media(max-width:650px){
+ .orders-today-head,.production-today-head,#ordersTodayCard .card-head{grid-template-columns:1fr auto!important;gap:6px!important}
+ .production-date-filter{grid-column:1/-1!important;grid-row:2!important;max-width:225px!important}
+ #ordersTodayTotal{grid-column:2!important;grid-row:1!important}
+ #ordersList .orders-gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:390px){#ordersList .orders-gallery{grid-template-columns:1fr!important}}
+</style>
+
 </head>
 <body>
 <div id="authScreen" class="auth-screen">
@@ -3379,6 +3891,18 @@ button:hover{transform:translateY(-1px)}
     </div>
   </div>
 
+  <div class="card dash-unpaid-card">
+    <div class="card-head"><div><h3>Pagos pendientes</h3><small class="dash-card-sub">Pedidos con saldo por cobrar</small></div><strong id="dashUnpaidTotal">$0</strong></div>
+    <div id="dashUnpaidOrders" class="dash-unpaid-list"></div>
+  </div>
+  <div class="card dash-unpaid-card udem-unpaid-card">
+    <div class="card-head">
+      <div><h3>UDEM · galletas entregadas sin pagar</h3><small class="dash-card-sub">Solo pedidos marcados como Listo/recibidos que aún tienen saldo</small></div>
+      <strong id="dashUdemUnpaidCookies" class="udem-unpaid-number">0</strong>
+    </div>
+    <div id="dashUdemUnpaidDetail" class="dash-unpaid-list"></div>
+  </div>
+
   <div class="card dash-stock-card">
     <div class="card-head"><div><h3>Resumen de stock</h3><small class="dash-card-sub">Materiales con alerta</small></div><button class="text-btn" data-go="inventory" type="button">Ver stock</button></div>
     <div id="bizLowStock" class="dash-stock-list"></div>
@@ -3387,12 +3911,40 @@ button:hover{transform:translateY(-1px)}
 
 <section id="orders" class="page">
   <div class="section-head"><h2>Pedidos</h2><p>Vista rápida de tus pedidos registrados.</p></div>
-  <div class="toolbar">
-    <input id="search" placeholder="Buscar cliente...">
-    <input id="ordersMonth" type="month" aria-label="Filtrar pedidos por mes">
-    <select id="statusFilter"><option value="">Todos</option><option>Pendiente</option><option>Listo</option></select>
+  <div class="card orders-day-summary">
+    <div class="card-head"><div><h3>Hornear</h3><small class="dash-card-sub" id="ordersTodayDate">Lo que necesitas preparar hoy</small></div>
+      <div class="production-date-filter">
+        <div class="production-filter-field production-filter-full">
+          <label for="productionDaySelect">Día de producción</label>
+          <div class="production-multiselect" id="productionMultiSelect">
+<button type="button" id="productionMultiBtn" class="production-multi-btn">Seleccionar días <span>⌄</span></button>
+<div id="productionMultiMenu" class="production-multi-menu"></div>
+</div>
+        </div>
+        <button id="productionTodayBtn" type="button" class="production-today-btn">Próximo pedido</button>
+      </div>
+<strong id="ordersTodayTotal">0 galletas</strong></div>
+    <div id="ordersTodayFlavors" class="orders-flavor-summary"></div>
+    <div id="ordersTodayImportant" class="orders-important"></div>
   </div>
-  <div id="ordersList"></div>
+  <div class="orders-filter-panel compact-order-filters">
+    <div class="compact-filter-row">
+      <div class="compact-filter-item">
+        <label>Mes</label>
+        <input id="ordersMonth" type="month" aria-label="Filtrar pedidos por mes">
+      </div>
+      <div class="compact-filter-item">
+        <label>Estado</label>
+        <select id="statusFilter">
+          <option value="">Todos</option>
+          <option value="Pendiente">En preparación</option>
+          <option value="Listo">Listos</option>
+        </select>
+      </div>
+      <button id="clearOrderFilters" class="compact-clear-filter" type="button">Limpiar</button>
+    </div>
+  </div>
+  <div id="ordersList" class="simple-order-list"></div>
 </section>
 
 <section id="finance" class="page">
@@ -3407,7 +3959,7 @@ button:hover{transform:translateY(-1px)}
   <div class="finance-entry-card">
     <div class="finance-entry-copy">
       <b>Nuevo gasto</b>
-      <small>Captura material, cantidad, unidad y costo. La compra se suma automáticamente al stock.</small>
+      <small>Regístralo rápido: total, concepto y listo.</small>
     </div>
     <button type="button" class="finance-entry-btn" id="openExpenseBtn">+ Registrar gasto</button>
   </div>
@@ -3519,24 +4071,35 @@ button:hover{transform:translateY(-1px)}
       <input type="hidden" id="financeType">
 
       <div id="expenseFormFields">
-        <div class="finance-total-card">
-          <label>Total del gasto</label>
-          <div class="finance-money-input"><span>$</span><input id="expenseTotal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
-        </div>
-        <div class="finance-meta-grid">
-          <div class="field"><label>Fecha</label><input id="financeDate" type="date" required></div>
-          <div class="field"><label>Método de pago</label><select id="financeMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></div>
-        </div>
-        <div class="breakdown-panel">
-          <div class="breakdown-head">
-            <div><b>¿En qué se gastó?</b><small>Selecciona el material, cantidad, unidad y costo total de esa compra.</small></div>
+        <div class="expense-quick-grid">
+          <div class="finance-total-card">
+            <label>¿Cuánto gastaste?</label>
+            <div class="finance-money-input"><span>$</span><input id="expenseTotal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
           </div>
-          <div id="expenseBreakdownList" class="breakdown-list"></div>
-          <button type="button" class="breakdown-add" id="addExpenseLine">+ Agregar otro concepto</button>
-          <button type="button" class="breakdown-add" id="openCustomExpense" style="margin-top:6px">+ Crear concepto que no está en la lista</button>
-          <div class="breakdown-summary">
-            <div class="breakdown-stat"><span>Desglosado</span><strong id="expenseAssigned">$0</strong></div>
-            <div class="breakdown-stat" id="expenseRemainingBox"><span>Por asignar</span><strong id="expenseRemaining">$0</strong></div>
+          <div class="field expense-main-concept">
+            <label>¿En qué?</label>
+            <select id="expenseQuickConcept"></select>
+          </div>
+        </div>
+
+        <button type="button" class="expense-more-toggle" id="toggleExpenseDetails">+ Agregar cantidad, stock o más conceptos</button>
+
+        <div id="expenseAdvanced" class="expense-advanced">
+          <div class="finance-meta-grid">
+            <div class="field"><label>Fecha</label><input id="financeDate" type="date" required></div>
+            <div class="field"><label>Método de pago</label><select id="financeMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></div>
+          </div>
+          <div class="breakdown-panel">
+            <div class="breakdown-head">
+              <div><b>Detalle de la compra</b><small>Úsalo solo si quieres actualizar stock o dividir el gasto.</small></div>
+            </div>
+            <div id="expenseBreakdownList" class="breakdown-list"></div>
+            <button type="button" class="breakdown-add" id="addExpenseLine">+ Otro concepto</button>
+            <button type="button" class="breakdown-add" id="openCustomExpense" style="margin-top:6px">+ Concepto nuevo</button>
+            <div class="breakdown-summary">
+              <div class="breakdown-stat"><span>Desglosado</span><strong id="expenseAssigned">$0</strong></div>
+              <div class="breakdown-stat" id="expenseRemainingBox"><span>Por asignar</span><strong id="expenseRemaining">$0</strong></div>
+            </div>
           </div>
         </div>
       </div>
@@ -3648,46 +4211,24 @@ button:hover{transform:translateY(-1px)}
         <div class="order-stage-head"><b>4 · Pago y estado</b><small>Selecciona opciones</small></div>
         <div class="order-compact-grid">
           <div class="field"><label>Estado</label><select id="status"><option>Pendiente</option><option>Listo</option></select></div>
-          <div class="field"><label>Pago</label><select id="paymentStatus"><option>Pendiente</option><option>Parcial</option><option>Pagado</option></select></div>
+          <div class="field"><label>Pago</label><select id="paymentStatus" disabled><option>Pendiente</option><option>Parcial</option><option>Pagado</option></select><small style="display:block;margin-top:4px;color:var(--muted);font-size:8px">Se calcula con el total pagado realmente.</small></div>
           <div class="field"><label>Método</label><select id="paymentMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></div>
           <div class="field" id="paidField"><label>Total pagado realmente</label><input id="paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Escribe lo recibido"></div>
         </div>
       </div>
 
-      <button type="button" class="order-more-btn" id="toggleOrderMore">+ Hora, envío y notas</button>
-      <div id="orderMoreFields">
-        <div class="order-stage additional-details-stage" id="additionalDetailsStage">
-          <div class="order-stage-head additional-details-head">
-            <b>Detalles adicionales</b>
-            <small>Opcional</small>
-          </div>
-
-          <div class="order-compact-grid">
-            <div class="field full">
-              <label>Hora de entrega</label>
-              <input id="deliveryTime" type="time">
-            </div>
-
-            <div class="field full">
-              <label>¿Lleva envío?</label>
-              <select id="hasShipping">
-                <option value="No">No</option>
-                <option value="Si">Sí</option>
-              </select>
-            </div>
-
-            <div class="field full shipping-fields" id="shippingFields">
-              <label>Costo de envío</label>
-              <input id="extra" type="number" min="0" step="0.01" inputmode="decimal" value="0" placeholder="$0">
-              <input id="extraConcept" type="hidden" value="">
-            </div>
-
-            <div class="field full">
-              <label>Notas</label>
-              <textarea id="notes" rows="3" placeholder="Ej. entregar en recepción, tocar timbre, mensaje especial..."></textarea>
-            </div>
+      <div class="order-stage">
+        <div class="order-stage-head"><b>5 · Entrega</b><small>Opcional</small></div>
+        <div class="order-compact-grid">
+          <div class="field"><label>Hora</label><input id="deliveryTime" type="time"></div>
+          <div class="field"><label>¿Lleva envío?</label><select id="hasShipping"><option value="No">No</option><option value="Si">Sí</option></select></div>
+          <div class="field full shipping-fields" id="shippingFields">
+            <label>Costo de envío</label>
+            <input id="extra" type="number" min="0" step="0.01" inputmode="decimal" value="0" placeholder="$0">
+            <input id="extraConcept" type="hidden" value="">
           </div>
         </div>
+        <input id="notes" type="hidden" value="">
       </div>
 
       <div class="summary">
@@ -3765,7 +4306,7 @@ const packs=[
 {id:'pack10',label:'Box de 10',size:10,price:300}
 ];
 const baseExpenseItems=[
-'Azúcar morena','Splenda granular','Mantequilla','Oreo','Lotus','Nutella',
+'Azúcar morena','Azúcar blanca','Splenda granular','Mantequilla','Oreo','Lotus','Nutella',
 'Nuez','Avena','Harina de avena','Harina de trigo','Bicarbonato','Rexal','Sal','Huevos','Extracto de vainilla',
 'Chispas sin azúcar','Cocoa','Colorante rojo','Stickers','Bolsas celofán','Cajas','Papel grado alimenticio',
 'Empaque individual','Empaque box de 4','Empaque box de 6','Empaque box de 10'
@@ -3781,12 +4322,14 @@ let packagingCosts={};
 let manualCookieCosts={};
 let packPrices={};
 const RECIPE_REVISION='magu-recetas-base-exacta-tsp-2026-09-14';
-const NUTTY_RECIPE_REVISION='magu-nutty-vainilla-tsp-2026-09-14';
+const NUTTY_RECIPE_REVISION='magu-nutty-90g-oat-vanilla-grams-2026-09-21';
+const VANILLA_UNIT_REVISION='magu-vanilla-grams-2026-09-21';
 const PRICE_REVISION='magu-precios-35-130-190-300-2026-09-14';
 const FINANCE_COST_SEPARATION_REVISION='magu-costos-solo-stock-2026-09-15';
 const INITIAL_MATERIAL_EXPENSE_ID='gasto_materiales_iniciales_magu_2026_09_13';
 let recipeRevision=RECIPE_REVISION;
 let nuttyRecipeRevision=NUTTY_RECIPE_REVISION;
+let vanillaUnitRevision=VANILLA_UNIT_REVISION;
 let priceRevision=PRICE_REVISION;
 let financeCostSeparationRevision=FINANCE_COST_SEPARATION_REVISION;
 
@@ -3798,24 +4341,27 @@ function defaultRecipesPerCookie(){
     {materialId:inventoryIdForName('Mantequilla'),amount:15},
     {materialId:inventoryIdForName('Splenda granular'),amount:0.5},
     {materialId:inventoryIdForName('Huevos'),amount:11},
-    {materialId:inventoryIdForName('Extracto de vainilla'),amount:0.125},
+    {materialId:inventoryIdForName('Extracto de vainilla'),amount:0.525},
     {materialId:inventoryIdForName('Bicarbonato'),amount:0.5},
     {materialId:inventoryIdForName('Harina de trigo'),amount:42}
   ];
   return {
     og:[{materialId:inventoryIdForName('Chispas sin azúcar'),amount:15},...base()],
+    // Nutty Oat Cookie: receta ajustada para rendir 7 galletas de 90 g.
+    // Vainilla en gramos: 0.92 tsp ≈ 3.86 g por receta completa = 0.552 g por galleta.
+    // No se incluyen clementinas ni escamas de sal.
     nutty:[
-      {materialId:inventoryIdForName('Mantequilla'),amount:14.125},
-      {materialId:inventoryIdForName('Azúcar morena'),amount:10},
-      {materialId:inventoryIdForName('Splenda granular'),amount:0.375},
-      {materialId:inventoryIdForName('Huevos'),amount:6.25},
-      {materialId:inventoryIdForName('Extracto de vainilla'),amount:0.375},
-      {materialId:inventoryIdForName('Rexal'),amount:0.375},
-      {materialId:inventoryIdForName('Sal'),amount:0.0625},
-      {materialId:inventoryIdForName('Harina de avena'),amount:12.5},
-      {materialId:inventoryIdForName('Avena'),amount:22.5},
-      {materialId:inventoryIdForName('Chispas sin azúcar'),amount:12.5},
-      {materialId:inventoryIdForName('Nuez'),amount:9.375}
+      {materialId:inventoryIdForName('Mantequilla'),amount:14.85},
+      {materialId:inventoryIdForName('Azúcar blanca'),amount:0.66},
+      {materialId:inventoryIdForName('Azúcar morena'),amount:5.26},
+      {materialId:inventoryIdForName('Huevos'),amount:6.57},
+      {materialId:inventoryIdForName('Extracto de vainilla'),amount:0.552},
+      {materialId:inventoryIdForName('Bicarbonato'),amount:0.15},
+      {materialId:inventoryIdForName('Sal'),amount:0.20},
+      {materialId:inventoryIdForName('Harina de avena'),amount:13.14},
+      {materialId:inventoryIdForName('Avena'),amount:23.66},
+      {materialId:inventoryIdForName('Chispas sin azúcar'),amount:13.14},
+      {materialId:inventoryIdForName('Nuez'),amount:11.82}
     ],
     cream:[{materialId:inventoryIdForName('Oreo'),amount:15},...base()],
     hazel:[{materialId:inventoryIdForName('Nutella'),amount:20},...base()],
@@ -3833,7 +4379,7 @@ function addMissingDefaultRecipes(){
   const defaults=defaultRecipesPerCookie();
   Object.entries(defaults).forEach(([flavorId,rows])=>{
     if(!Array.isArray(cookieRecipes[flavorId])||cookieRecipes[flavorId].length===0){
-      cookieRecipes[flavorId]=rows;
+      cookieRecipes[flavorId]=sortRecipeRows(rows);
     }
   });
 }
@@ -3877,7 +4423,7 @@ function setSyncStatus(text,kind=''){
   el.className=kind;
 }
 function snapshotState(){
-  return {orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,priceRevision,financeCostSeparationRevision,updatedAt:new Date().toISOString()};
+  return {orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,updatedAt:new Date().toISOString()};
 }
 function applyState(state){
   if(!state||typeof state!=='object')return;
@@ -3899,6 +4445,23 @@ function applyState(state){
     packPrices={pack1:35,pack4:130,pack6:190,pack10:300};
   }
   packs.forEach(p=>{if(Number(packPrices[p.id])>0)p.price=Number(packPrices[p.id])});
+  const needsVanillaUnitUpdate=state.vanillaUnitRevision!==VANILLA_UNIT_REVISION;
+  if(needsVanillaUnitUpdate){
+    const vanillaId=inventoryIdForName('Extracto de vainilla');
+    // Migra recetas guardadas de tsp a gramos (1 tsp ≈ 4.2 g).
+    Object.values(cookieRecipes).forEach(rows=>{
+      if(!Array.isArray(rows))return;
+      rows.forEach(row=>{if(row.materialId===vanillaId)row.amount=Number(row.amount||0)*4.2;});
+    });
+    // Migra también stock y mínimo existentes de vainilla de tsp a gramos.
+    inventoryMaterials.forEach(m=>{
+      if(String(m.name||'').toLowerCase()==='extracto de vainilla'){
+        m.stock=Number(m.stock||0)*4.2;
+        m.min=Number(m.min||0)*4.2;
+        m.unit='g';
+      }
+    });
+  }
   ensureInventoryCatalog();
   const financeCostsMigrated=state.financeCostSeparationRevision!==FINANCE_COST_SEPARATION_REVISION
     ? migrateReferenceCostTickets()
@@ -3909,9 +4472,10 @@ function applyState(state){
   const initialExpenseAdded=ensureInitialMaterialExpense();
   recipeRevision=RECIPE_REVISION;
   nuttyRecipeRevision=NUTTY_RECIPE_REVISION;
+  vanillaUnitRevision=VANILLA_UNIT_REVISION;
   priceRevision=PRICE_REVISION;
   financeCostSeparationRevision=FINANCE_COST_SEPARATION_REVISION;
-  return needsRecipeUpdate||needsNuttyRecipeUpdate||needsPriceUpdate||initialExpenseAdded||financeCostsMigrated;
+  return needsRecipeUpdate||needsNuttyRecipeUpdate||needsVanillaUnitUpdate||needsPriceUpdate||initialExpenseAdded||financeCostsMigrated;
 }
 function authHeaders(extra={}){
   return {...extra,'x-magu-password':sharedPassword};
@@ -4104,7 +4668,7 @@ function updateRecipePricingPreview(){
   $('#recipeSuggestedPrice').innerHTML=estimate.cost>0
     ? `${money(suggested)}<small>Costo de materiales ${money(estimate.cost)} · margen objetivo 50%</small>`
     : `—<small>Registra compras y receta para calcularlo</small>`;
-  const rows=ensureRecipeForFlavor(flavorId);
+  const rows=sortRecipeRows(ensureRecipeForFlavor(flavorId));
   $('#recipeProfitability').innerHTML=`
     <div class="profit-title">Margen y rentabilidad por presentación</div>
     <div class="profit-row profit-head"><span>Venta</span><span>Precio</span><span>Costo est.</span><span>Margen</span></div>
@@ -4130,7 +4694,7 @@ function presentationProfit(flavorId,pack){
 const defaultInventoryUnit=(name)=>{
   const pieces=['Stickers','Bolsas celofán','Cajas','Papel grado alimenticio','Empaque individual','Empaque box de 4','Empaque box de 6','Empaque box de 10'];
   if(pieces.includes(name))return 'pza';
-  if(name==='Extracto de vainilla')return 'tsp';
+  if(name==='Extracto de vainilla')return 'g';
   return 'g';
 };
 const defaultPurchaseUnit=(name)=>{
@@ -4144,8 +4708,8 @@ function normalizePurchaseQty(category,qty,unit){
   qty=Number(qty||0);
   if(qty<=0)return {ok:false,qty:0,base};
   if(base==='g'&&(unit==='g'||unit==='kg')) return {ok:true,qty:unit==='kg'?qty*1000:qty,base:'g'};
+  if(category==='Extracto de vainilla'&&base==='g'&&(unit==='ml'||unit==='tsp')) return {ok:true,qty:unit==='ml'?qty*0.84:qty*4.2,base:'g'};
   if(base==='ml'&&unit==='ml') return {ok:true,qty,base:'ml'};
-  if(base==='tsp'&&(unit==='tsp'||unit==='ml')) return {ok:true,qty:unit==='ml'?qty/5:qty,base:'tsp'};
   if(base==='pza'&&unit==='pza') return {ok:true,qty,base:'pza'};
   return {ok:false,qty:0,base};
 }
@@ -4260,7 +4824,7 @@ function materialUnitCost(materialId){
   return preset&&preset.quantity>0?preset.cost/preset.quantity:null;
 }
 function recipeEstimatedCost(flavorId){
-  const rows=ensureRecipeForFlavor(flavorId);
+  const rows=sortRecipeRows(ensureRecipeForFlavor(flavorId));
   let cost=0,priced=0,missing=[];
   rows.forEach(r=>{
     const m=materialById(r.materialId);
@@ -4291,8 +4855,8 @@ function ensureInventoryCatalog(){
     if(existing){
       // Estos ingredientes se consumen por peso dentro de cada galleta.
       if(['Oreo','Lotus','Huevos'].includes(name))existing.unit='g';
-      // La receta utiliza cucharaditas; las compras en ml se convierten a tsp.
-      if(name==='Extracto de vainilla')existing.unit='tsp';
+      // La vainilla se controla en gramos; las compras en ml/tsp se convierten automáticamente.
+      if(name==='Extracto de vainilla')existing.unit='g';
       return existing;
     }
     return {id:inventoryIdForName(name),name,unit:defaultInventoryUnit(name),stock:0,min:0};
@@ -4315,7 +4879,7 @@ function renderRecipeBatchCalculator(){
   if(!flavorSelect||!qtyInput||!results||!badge)return;
   const qty=Math.min(1000,Math.max(1,Math.floor(Number(qtyInput.value)||1)));
   const flavorId=flavorSelect.value||flavors[0]?.id;
-  const rows=ensureRecipeForFlavor(flavorId);
+  const rows=sortRecipeRows(ensureRecipeForFlavor(flavorId));
   badge.textContent=`${qty.toLocaleString('es-MX')} ${qty===1?'galleta':'galletas'}`;
   if(!rows.length){
     results.innerHTML='<div class="recipe-batch-empty">Primero agrega la receta de este sabor.</div>';
@@ -4390,6 +4954,14 @@ function restoreInventoryFromDeletedOrder(order){
 }
 
 function renderInventory(){
+  const unpaidOrders=orders.filter(o=>Number(o.total||0)>Number(o.paid||0));
+  const unpaidTotal=unpaidOrders.reduce((sum,o)=>sum+Math.max(0,Number(o.total||0)-Number(o.paid||0)),0);
+  $('#dashUnpaidTotal').textContent=money(unpaidTotal);
+  $('#dashUnpaidOrders').innerHTML=unpaidOrders.length?unpaidOrders.slice(0,4).map(o=>{
+    const due=Math.max(0,Number(o.total||0)-Number(o.paid||0));
+    return `<div class="dash-unpaid-row"><div><b>${esc(o.customer||'Sin nombre')}</b><small>${pretty(o.deliveryDate)} · ${o.paymentStatus==='Parcial'?'Pago parcial':'Sin pagar'}</small></div><strong>${money(due)}</strong></div>`;
+  }).join(''):'<div class="empty">Todos los pedidos están pagados.</div>';
+
   ensureInventoryCatalog();
   const committed=openOrderMaterialCommitment();
   const low=inventoryMaterials.filter(m=>{
@@ -4408,7 +4980,7 @@ function renderInventory(){
     const costText=(unitCost==null
       ? 'Sin costo registrado'
       : m.name==='Extracto de vainilla'
-        ? `${money3(unitCost)}/tsp · ${money3(unitCost/5)}/ml`
+        ? `${money3(unitCost)}/g · ${money3(unitCost*0.84)}/ml`
         : `${money3(unitCost)}/${esc(m.unit)}`)+presentationText;
     const isLow=Number(m.min||0)>0&&projected<=Number(m.min||0);
     const pct=stock>0?Math.max(0,Math.min(100,(projected/stock)*100)):0;
@@ -4434,7 +5006,7 @@ function renderInventory(){
   }).join(''):'<div class="inventory-empty">Todavía no has cargado materia prima.</div>';
 
   $('#recipeList').innerHTML=flavors.map(f=>{
-    const rows=ensureRecipeForFlavor(f.id);
+    const rows=sortRecipeRows(ensureRecipeForFlavor(f.id));
     const chips=rows.slice(0,3).map(r=>{
       const m=materialById(r.materialId);
       return m?`<span class="recipe-chip">${esc(recipeIngredientName(m.name))} · ${fmtQty(r.amount,m.unit)}</span>`:'';
@@ -4576,8 +5148,27 @@ $('#saveMaterialCost').addEventListener('click',()=>{
   const normalized=normalizePurchaseQty(m.name,qty,unit);
   if(cost<=0||!normalized.ok||normalized.qty<=0){alert('Revisa el precio, la cantidad y la unidad.');return}
   m.referenceCost=cost;m.referenceQty=qty;m.referenceUnit=unit;
-  saveSharedState();renderInventory();$('#materialCostDialog').close();
+  saveSharedState();renderInventory();updateRecipePricingPreview?.();renderRecipeBatchCalculator?.();$('#materialCostDialog').close();
 });
+
+
+function recipeIngredientRank(name=''){
+  const n=String(name).toLowerCase();
+  if(n.includes('mantequilla')) return 10;
+  if(n.includes('azúcar')||n.includes('azucar')||n.includes('splenda')) return 20;
+  if(n.includes('vainilla')) return 30;
+  if(n.includes('bicarbonato')||n.includes('rexal')||n==='sal') return 40;
+  if(n.includes('huevo')) return 50;
+  if(n.includes('harina')) return 60;
+  return 100;
+}
+function sortRecipeRows(rows=[]){
+  return [...rows].sort((a,b)=>{
+    const ma=materialById(a.materialId), mb=materialById(b.materialId);
+    const ra=recipeIngredientRank(ma?.name||''), rb=recipeIngredientRank(mb?.name||'');
+    return ra-rb || String(ma?.name||'').localeCompare(String(mb?.name||''),'es');
+  });
+}
 
 function recipeMaterialOptions(selected=''){
   return `<option value="">Selecciona material</option>`+inventoryMaterials.map(m=>`<option value="${m.id}" ${m.id===selected?'selected':''}>${esc(recipeIngredientName(m.name))} (${esc(m.unit)})</option>`).join('');
@@ -4599,7 +5190,7 @@ function addRecipeRow(data={materialId:'',amount:''}){
     const unitCost=materialUnitCost(material.id);
     if(unitCost==null){costLabel.textContent='Costo pendiente: registra su compra en Finanzas';costLabel.classList.add('pending');return}
     const unitDetail=material.name==='Extracto de vainilla'
-      ? `${money3(unitCost)}/tsp · ${money3(unitCost/5)}/ml`
+      ? `${money3(unitCost)}/g · ${money3(unitCost*0.84)}/ml`
       : `${money3(unitCost)}/${material.unit}`;
     costLabel.textContent=`Costo en esta galleta: ${money3(amount*unitCost)} · ${unitDetail}`;
   };
@@ -4612,7 +5203,7 @@ function addRecipeRow(data={materialId:'',amount:''}){
 function openRecipeDialog(flavorId){
   const f=flavors.find(x=>x.id===flavorId);if(!f)return;
   $('#recipeFlavorId').value=flavorId;$('#recipeDialogTitle').textContent=f.name;$('#recipeRows').innerHTML='';
-  const rows=ensureRecipeForFlavor(flavorId);
+  const rows=sortRecipeRows(ensureRecipeForFlavor(flavorId));
   if(rows.length)rows.forEach(addRecipeRow);else addRecipeRow();
   $('#recipeManualCost').value=manualCookieCosts[flavorId]??'';
   $('#recipeDialog').showModal();
@@ -4716,8 +5307,6 @@ function resetForm(){
   $('#deliveryDate').value=today();$('#paid').value='';$('#extra').value=0;
   packs.forEach(p=>document.getElementById(p.id).value=0);
   flavors.forEach(f=>{document.getElementById('fl-'+f.id).value=0;refreshFlavorTap(f.id);});
-  $('#orderMoreFields')?.classList.remove('open');
-  $('#toggleOrderMore').textContent='+ Hora, envío y notas';
   $('#hasShipping').value='No';
   $('#shippingFields').classList.remove('open');
   $('#extraConcept').value='';
@@ -4743,7 +5332,6 @@ function openOrder(o=null){
     (o.flavors||[]).forEach(f=>{const el=document.getElementById('fl-'+f.id);if(el){el.value=f.qty;refreshFlavorTap(f.id);}});
   }
   calc();
-  if(o && (o.deliveryTime || Number(o.extra||0)>0 || o.extraConcept || o.notes)){ $('#orderMoreFields')?.classList.add('open'); $('#additionalDetailsStage')?.classList.remove('compact-closed'); $('#toggleOrderMore').textContent='− Ocultar hora, envío y notas'; }
   $('#orderDialog').showModal();
 }
 
@@ -4763,13 +5351,6 @@ setupOrderAccordion();
 $('#openOrder').addEventListener('click',()=>openOrder());
 $('#closeDialog').addEventListener('click',()=>$('#orderDialog').close());
 $('#cancelOrder').addEventListener('click',()=>$('#orderDialog').close());
-$('#toggleOrderMore').addEventListener('click',()=>{
-  const el=$('#orderMoreFields');
-  const stage=$('#additionalDetailsStage');
-  const open=el.classList.toggle('open');
-  if(stage) stage.classList.remove('compact-closed','locked');
-  $('#toggleOrderMore').textContent=open?'− Ocultar hora, envío y notas':'+ Hora, envío y notas';
-});
 $('#paymentStatus').addEventListener('change',calc);
 
 $('#hasShipping').addEventListener('change',()=>{
@@ -4800,7 +5381,9 @@ function calc(){
   $('#flavorStage')?.classList.toggle('locked',count===0);
   $('#paymentStage')?.classList.toggle('locked',count===0);
   if($('#flavorStageCount')) $('#flavorStageCount').textContent=`${count} galletas`;
-  const payStatus=$('#paymentStatus')?.value||'Pendiente';
+  const actualPaidNow=Math.max(0,Number($('#paid').value||0));
+  const payStatus=actualPaidNow<=0?'Pendiente':actualPaidNow<total?'Parcial':'Pagado';
+  if($('#paymentStatus')) $('#paymentStatus').value=payStatus;
   if($('#paidField')) $('#paidField').style.display='';
   $('#balance').textContent='Saldo '+money(Math.max(0,total-Number($('#paid').value||0)));
   return{total,count,flavorCount};
@@ -4814,14 +5397,15 @@ $('#orderForm').addEventListener('submit',e=>{
   if(c.count===0){alert('Selecciona al menos una presentación.');return}
   if(c.count!==c.flavorCount){alert('La cantidad de sabores debe coincidir con el total de galletas.');return}
   const actualPaid=Math.max(0,Number($('#paid').value||0));
-  if($('#paymentStatus').value==='Pagado'&&actualPaid<=0){alert('Escribe el total que realmente te pagaron.');return}
+  const realPaymentStatus=actualPaid<=0?'Pendiente':actualPaid<c.total?'Parcial':'Pagado';
+  $('#paymentStatus').value=realPaymentStatus;
   const id=$('#orderId').value||String(Date.now());
   const shippingYes=$('#hasShipping').value==='Si';
   $('#extraConcept').value=shippingYes?'Envío':'';
   if(!shippingYes) $('#extra').value=0;
   const record={
     id,customer:$('#customer').value.trim(),deliveryDate:$('#deliveryDate').value,deliveryTime:$('#deliveryTime').value,
-    status:$('#status').value,paymentStatus:$('#paymentStatus').value,paymentMethod:$('#paymentMethod').value,paid:actualPaid,
+    status:$('#status').value,paymentStatus:realPaymentStatus,paymentMethod:$('#paymentMethod').value,paid:actualPaid,
     extra:Number($('#extra').value||0),extraConcept:$('#extraConcept').value.trim(),notes:$('#notes').value.trim(),total:c.total,cookies:c.count,
     packs:packs.map(p=>({id:p.id,label:p.label,qty:Number(document.getElementById(p.id).value||0)})).filter(p=>p.qty>0),
     flavors:flavors.map(f=>({id:f.id,name:f.name,qty:Number(document.getElementById('fl-'+f.id).value||0)})).filter(f=>f.qty>0)
@@ -4913,7 +5497,23 @@ function renderFinanceTrendChart(months){
   });
 }
 
+
+function renderUdemUnpaidCookies(){
+  const target=document.getElementById('dashUdemUnpaidCookies');
+  const detail=document.getElementById('dashUdemUnpaidDetail');
+  if(!target||!detail)return;
+  const rows=orders.filter(o=>{
+    const isUdem=/\bUDEM\b/i.test(String(o.customer||'')) || /\bUDEM\b/i.test(String(o.notes||''));
+    const delivered=o.status==='Listo';
+    return isUdem&&delivered&&Number(o.paid||0)<Number(o.total||0);
+  });
+  const cookies=rows.reduce((s,o)=>s+Number(o.cookies||0),0);
+  target.textContent=cookies;
+  detail.innerHTML=rows.length?rows.slice(0,5).map(o=>`<div class="dash-unpaid-row"><div><b>${esc(o.customer||'UDEM')}</b><small>${pretty(o.deliveryDate)} · ${o.cookies||0} galletas · pagado ${money(o.paid||0)}</small></div><strong>${money(Math.max(0,Number(o.total||0)-Number(o.paid||0)))}</strong></div>`).join(''):'<div class="empty">No hay galletas UDEM entregadas con pago pendiente.</div>';
+}
+
 function renderHome(){
+  renderUdemUnpaidCookies();
   const months=monthSeries(),cur=months[5],prev=months[4]||{income:0,expense:0};
   const pending=orders.filter(o=>o.status==='Pendiente').length;
   const totalOrders=orders.length;
@@ -4949,6 +5549,14 @@ function renderHome(){
     ? packTotals.map((x,i)=>`<div class="pack-rank-row"><span class="pack-rank-medal">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'•'}</span><div><b>${esc(x.label)}</b><small>${totalPacks?((x.qty/totalPacks)*100).toFixed(0):0}% de las presentaciones</small></div><div class="pack-rank-track"><i style="width:${x.qty/maxPack*100}%"></i></div><strong>${x.qty}</strong></div>`).join('')
     : '<div class="empty">Aún no hay pedidos.</div>';
 
+  const unpaidOrders=orders.filter(o=>Number(o.total||0)>Number(o.paid||0));
+  const unpaidTotal=unpaidOrders.reduce((sum,o)=>sum+Math.max(0,Number(o.total||0)-Number(o.paid||0)),0);
+  $('#dashUnpaidTotal').textContent=money(unpaidTotal);
+  $('#dashUnpaidOrders').innerHTML=unpaidOrders.length?unpaidOrders.slice(0,4).map(o=>{
+    const due=Math.max(0,Number(o.total||0)-Number(o.paid||0));
+    return `<div class="dash-unpaid-row"><div><b>${esc(o.customer||'Sin nombre')}</b><small>${pretty(o.deliveryDate)} · ${o.paymentStatus==='Parcial'?'Pago parcial':'Sin pagar'}</small></div><strong>${money(due)}</strong></div>`;
+  }).join(''):'<div class="empty">Todos los pedidos están pagados.</div>';
+
   ensureInventoryCatalog();
   const committed=openOrderMaterialCommitment();
   const low=inventoryMaterials.filter(m=>Number(m.min||0)>0&&(Number(m.stock||0)-Number(committed[m.id]||0))<=Number(m.min||0));
@@ -4961,28 +5569,82 @@ function renderHome(){
 
 
 function renderOrders(){
-  const q=$('#search').value.toLowerCase().trim(),month=$('#ordersMonth').value,st=$('#statusFilter').value;
-  const data=orders.filter(o=>(!q||[o.customer,o.notes].join(' ').toLowerCase().includes(q))&&(!month||String(o.deliveryDate||'').startsWith(month))&&(!st||o.status===st))
-    .sort((a,b)=>(a.deliveryDate+a.deliveryTime).localeCompare(b.deliveryDate+b.deliveryTime));
-  $('#ordersList').innerHTML=data.length?`<div class="orders-gallery">${data.map(o=>{
-    const status=o.status==='Listo'?'Listo':'Pendiente';
-    const payment=o.paymentStatus==='Pagado'?'paid':o.paymentStatus==='Parcial'?'partial':'unpaid';
-    const cls=status.toLowerCase()+' '+payment;
-    const paymentIcon=payment==='paid'?'✓':payment==='partial'?'◐':'$';
-    return `<article class="order-card order-${status.toLowerCase()} order-payment-${payment}" data-order-id="${o.id}" tabindex="0" role="button" aria-label="Abrir pedido de ${esc(o.customer||'cliente')}">
-      <div class="order-meta-row"><div style="min-width:0"><div class="order-client">${esc(o.customer||'Sin nombre')}</div><div class="order-badge-row"><span class="badge ${status}">${status}</span><span class="payment-badge ${payment}">${paymentIcon} ${esc(o.paymentStatus||'Pendiente')}</span></div></div></div>
-      <div class="order-total">${money(o.total||0)}</div>
-      <div class="order-date-chip">Entrega · ${pretty(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''}</div>
-      <div class="order-card-open"><span>${o.cookies||0} galletas · ${payment==='partial'?`Pagado ${money(o.paid||0)}`:payment==='paid'?'Pagado':'Sin pago'}</span><span>›</span></div>
+  const month=$('#ordersMonth')?.value||'';
+  const st=$('#statusFilter')?.value||'';
+
+  // Hornear usa TODOS los días marcados en el multiselector.
+  let productionDays=(window._productionDaysSelected||[]).slice();
+  if(!productionDays.length){
+    const next=[...orders].filter(o=>o.status!=='Listo'&&o.deliveryDate>=today()).sort((a,b)=>a.deliveryDate.localeCompare(b.deliveryDate))[0];
+    if(next)productionDays=[next.deliveryDate];
+  }
+  const productionOrders=orders.filter(o=>productionDays.includes(String(o.deliveryDate||'').slice(0,10))&&o.status!=='Listo');
+  const flavorSummary=flavors.map(f=>({
+    name:f.name,
+    qty:productionOrders.reduce((sum,o)=>sum+Number((o.flavors||[]).find(x=>x.id===f.id)?.qty||0),0)
+  })).filter(x=>x.qty>0).sort((a,b)=>b.qty-a.qty);
+  const productionCookies=productionOrders.reduce((sum,o)=>sum+Number(o.cookies||0),0);
+  const unpaidProduction=productionOrders.filter(o=>Number(o.total||0)>Number(o.paid||0)).length;
+
+  $('#ordersTodayDate').textContent=productionDays.length
+    ? productionDays.map(d=>pretty(d)).join(' · ')
+    : 'Selecciona uno o más días';
+  $('#ordersTodayTotal').textContent=`${productionCookies} galleta${productionCookies===1?'':'s'}`;
+  $('#ordersTodayFlavors').innerHTML=flavorSummary.length
+    ? flavorSummary.map(x=>`<div class="flavor-pill"><b>${x.qty}</b><span>${esc(x.name)}</span></div>`).join('')
+    : '<div class="empty">No hay galletas pendientes para los días seleccionados.</div>';
+  const important=[
+    `${productionOrders.length} pedido${productionOrders.length===1?'':'s'} incluidos`,
+    `${productionDays.length} día${productionDays.length===1?'':'s'} seleccionado${productionDays.length===1?'':'s'}`
+  ];
+  if(unpaidProduction)important.push(`${unpaidProduction} con pago pendiente`);
+  $('#ordersTodayImportant').innerHTML=important.map(x=>`<span>${x}</span>`).join('');
+
+  const data=orders.filter(o=>{
+    const date=String(o.deliveryDate||'');
+    return (!month||date.startsWith(month))&&(!st||o.status===st);
+  }).sort((a,b)=>(a.deliveryDate+(a.deliveryTime||'')).localeCompare(b.deliveryDate+(b.deliveryTime||'')));
+
+  let lastDate='';
+  const html=data.map(o=>{
+    const dayHead=o.deliveryDate!==lastDate?`<div class="simple-order-day">${pretty(o.deliveryDate)}</div>`:'';
+    lastDate=o.deliveryDate;
+    const due=Math.max(0,Number(o.total||0)-Number(o.paid||0));
+    const ready=o.status==='Listo';
+    return `${dayHead}<article class="simple-order-card" data-order-card="${o.id}">
+      <div class="simple-order-main">
+        <div>
+          <div class="simple-order-client">${esc(o.customer||'Sin nombre')}</div>
+          <div class="simple-order-meta">${o.cookies||0} galletas${o.deliveryTime?' · '+esc(o.deliveryTime):''} · ${ready?'Listo':'En preparación'}<br>${esc(o.paymentStatus||'Pendiente')} · Pagado ${money(o.paid||0)}${due>0?' · Falta '+money(due):''}</div>
+        </div>
+        <div class="simple-order-amount">${money(o.total||0)}</div>
+      </div>
+      <div class="simple-order-actions">
+        <button type="button" data-order-open="${o.id}">Ver / editar</button>
+        <button type="button" class="${ready?'':'ready-action'}" data-order-toggle-ready="${o.id}">${ready?'Volver a preparación':'✓ Marcar listo'}</button>
+        <button type="button" class="delete-action" data-order-delete="${o.id}" aria-label="Eliminar pedido">🗑</button>
+      </div>
     </article>`;
-  }).join('')}</div>`:'<div class="empty">No hay pedidos.</div>';
-  document.querySelectorAll('[data-order-id]').forEach(card=>{
-    const open=()=>openOrderDetail(card.dataset.orderId);
-    card.addEventListener('click',open);
-    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  }).join('');
+  $('#ordersList').innerHTML=html||'<div class="empty">No hay pedidos con estos filtros.</div>';
+
+  document.querySelectorAll('[data-order-open]').forEach(b=>b.onclick=()=>{const o=orders.find(x=>String(x.id)===String(b.dataset.orderOpen));if(o)openOrder(o)});
+  document.querySelectorAll('[data-order-delete]').forEach(b=>b.onclick=()=>deleteOrder(b.dataset.orderDelete));
+  document.querySelectorAll('[data-order-toggle-ready]').forEach(b=>b.onclick=()=>{
+    const o=orders.find(x=>String(x.id)===String(b.dataset.orderToggleReady));if(!o)return;
+    const updated={...o,status:o.status==='Listo'?'Pendiente':'Listo'};
+    adjustStockForOrderTransition(o,updated);
+    Object.assign(o,updated);
+    saveSharedState();renderAll();
   });
 }
-$('#search').addEventListener('input',renderOrders);$('#ordersMonth').addEventListener('change',renderOrders);$('#statusFilter').addEventListener('change',renderOrders);
+$('#ordersMonth')?.addEventListener('change',renderOrders);
+$('#statusFilter')?.addEventListener('change',renderOrders);
+$('#clearOrderFilters')?.addEventListener('click',()=>{
+  $('#ordersMonth').value='';
+  $('#statusFilter').value='';
+  renderOrders();
+});
 
 function renderCalendar(){
   const y=calDate.getFullYear(),m=calDate.getMonth();
@@ -5039,7 +5701,7 @@ function openOrderDetail(id){
     ${o.notes?`<div class="detail-note">${esc(o.notes)}</div>`:''}
     <div class="detail-actions">
       <button class="secondary" type="button" id="detailDeleteOrder">Eliminar</button>
-      <button class="primary" type="button" id="detailEditOrder">Modificar pedido</button>
+      <button class="primary" type="button" id="detailEditOrder">Editar pedido</button>
     </div>`;
   $('#detailEditOrder').onclick=()=>{$('#orderDetailDialog').close();openOrder(o)};
   $('#detailDeleteOrder').onclick=()=>{$('#orderDetailDialog').close();deleteOrder(o.id)};
@@ -5174,6 +5836,25 @@ $('#incomeForm').addEventListener('submit',e=>{
   renderFinance();renderHome();
 });
 
+
+function populateExpenseQuickConcept(){
+  const sel=$('#expenseQuickConcept'); if(!sel)return;
+  const firstConcept=document.querySelector('#expenseBreakdownList select');
+  const existing=firstConcept ? [...firstConcept.options].map(o=>o.value||o.textContent).filter(Boolean) : [];
+  const names=[...new Set([...existing,'Empaque','Envío','Publicidad','Utensilios','Otro'])];
+  sel.innerHTML='<option value="">Selecciona...</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+}
+function syncQuickExpenseConcept(){
+  const value=$('#expenseQuickConcept')?.value||'';
+  const row=document.querySelector('#expenseBreakdownList .breakdown-row');
+  const first=row?.querySelector('select');
+  if(first && value){
+    const has=[...first.options].some(o=>o.value===value);
+    if(!has){const op=document.createElement('option');op.value=value;op.textContent=value;first.appendChild(op);}
+    first.value=value;
+    first.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+}
 window.openExpense=()=>{
   const form=$('#financeForm');
   if(form) form.reset();
@@ -5185,14 +5866,33 @@ window.openExpense=()=>{
   $('#financeDate').value=today();
   $('#financeMethod').value='Efectivo';
   resetExpenseBreakdown();
+  try{populateExpenseQuickConcept();}catch(err){console.warn('Conceptos rápidos',err);}
+  if($('#expenseQuickConcept')) $('#expenseQuickConcept').value='';
+  $('#expenseAdvanced')?.classList.remove('open');
+  if($('#toggleExpenseDetails')) $('#toggleExpenseDetails').textContent='+ Agregar cantidad, stock o más conceptos';
   const dlg=$('#financeDialog');
   if(dlg && typeof dlg.showModal==='function') dlg.showModal();
 };
-$('#closeFinanceDialog').addEventListener('click',()=>$('#financeDialog').close());
+$('#closeFinanceDialog')?.addEventListener('click',()=>$('#financeDialog')?.close());
+$('#toggleExpenseDetails')?.addEventListener('click',()=>{
+  const box=$('#expenseAdvanced');
+  const open=box.classList.toggle('open');
+  $('#toggleExpenseDetails').textContent=open?'− Ocultar detalles':'+ Agregar cantidad, stock o más conceptos';
+});
+$('#expenseQuickConcept')?.addEventListener('change',syncQuickExpenseConcept);
+
 $('#cancelFinance').addEventListener('click',()=>$('#financeDialog').close());
 
 $('#financeForm').addEventListener('submit',e=>{
   e.preventDefault();
+  syncQuickExpenseConcept();
+  const quickRow=document.querySelector('#expenseBreakdownList .breakdown-row');
+  const quickNumbers=quickRow?[...quickRow.querySelectorAll('input[type="number"]')]:[];
+  const quickCost=quickNumbers.length?quickNumbers[quickNumbers.length-1]:null;
+  const quickConcept=$('#expenseQuickConcept')?.value||'';
+  if(quickConcept && quickCost && Number(quickCost.value||0)<=0 && Number($('#expenseTotal').value||0)>0){
+    quickCost.value=Number($('#expenseTotal').value||0);
+  }
   const id=$('#financeId').value||String(Date.now());
   const c=calcExpense();
   if(c.total<=0){alert('Escribe el total del gasto.');return}
@@ -5202,8 +5902,12 @@ $('#financeForm').addEventListener('submit',e=>{
   if(duplicateConcepts.length){alert('Cada concepto debe seleccionarse una sola vez.');return}
   if(breakdown.length===0){alert('Selecciona al menos un concepto del gasto.');return}
 
+  const advancedExpense=$('#expenseAdvanced')?.classList.contains('open');
+  if(!advancedExpense){
+    breakdown=[{category:quickConcept||'Gasto general',quantity:0,unit:'',amount:c.total}];
+  }
   for(const b of breakdown){
-    if(!isMaterialExpense(b.category))continue;
+    if(!advancedExpense||!isMaterialExpense(b.category))continue;
     if(Number(b.quantity||0)<=0){alert(`Escribe la cantidad comprada de ${b.category}.`);return}
     if(!b.unit){alert(`Selecciona la unidad de ${b.category}.`);return}
     const n=normalizePurchaseQty(b.category,b.quantity,b.unit);
@@ -5361,5 +6065,73 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>setTimeout((
 
 
 </script>
+
+<script>
+(function(){
+  function normalizeOrderDate(order){
+    return String(order && (order.deliveryDate || order.date || order.fechaEntrega || order.fecha || '') || '').slice(0,10);
+  }
+  function dateLabel(iso){
+    if(!iso)return '';
+    return new Date(iso+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+  }
+  function availableProductionDays(){
+    const source=(typeof orders!=='undefined'&&Array.isArray(orders))?orders:[];
+    return [...new Set(source.map(normalizeOrderDate).filter(Boolean))].sort();
+  }
+  window._productionDaysSelected=window._productionDaysSelected||[];
+  function selectedProductionDays(){return window._productionDaysSelected||[];}
+  window.productionDateRange=function(){
+    const d=selectedProductionDays().slice().sort();
+    return {from:d[0]||'',to:d[d.length-1]||'',days:d};
+  };
+  window.orderInProductionRange=function(order){
+    return selectedProductionDays().includes(normalizeOrderDate(order));
+  };
+  function updateProductionMultiLabel(){
+    const btn=document.getElementById('productionMultiBtn');if(!btn)return;
+    const d=selectedProductionDays();
+    btn.innerHTML=(d.length===0?'Seleccionar días':d.length===1?dateLabel(d[0]):`${d.length} días`)+' <span>⌄</span>';
+  }
+  function fillProductionDays(keepSelection=true){
+    const menu=document.getElementById('productionMultiMenu');if(!menu)return;
+    const days=availableProductionDays();
+    let chosen=keepSelection?selectedProductionDays().filter(d=>days.includes(d)):[];
+    if(!chosen.length&&days.length){
+      const t=today(); chosen=[days.find(d=>d>=t)||days[days.length-1]];
+    }
+    window._productionDaysSelected=chosen;
+    menu.innerHTML=days.length?days.map(d=>`<label class="production-day-option"><input type="checkbox" value="${d}" ${chosen.includes(d)?'checked':''}><span>${esc(dateLabel(d))}</span></label>`).join(''):'<div class="production-no-days">No hay días con pedidos</div>';
+    menu.querySelectorAll('input').forEach(cb=>cb.addEventListener('change',()=>{
+      window._productionDaysSelected=[...menu.querySelectorAll('input:checked')].map(x=>x.value);
+      updateProductionMultiLabel(); refreshProduction();
+    }));
+    updateProductionMultiLabel();
+  }
+  function refreshProduction(){
+    try{renderOrders();}catch(e){console.warn('Actualizar Hornear',e);}
+    if(typeof window.renderProductionSummary==='function')window.renderProductionSummary();
+    if(typeof window.renderDailyProduction==='function')window.renderDailyProduction();
+    if(typeof window.renderProductionToday==='function')window.renderProductionToday();
+    if(typeof window.renderOrdersSummary==='function')window.renderOrdersSummary();
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    fillProductionDays(false);
+    document.getElementById('productionMultiBtn')?.addEventListener('click',e=>{
+      e.stopPropagation();document.getElementById('productionMultiSelect')?.classList.toggle('open');
+    });
+    document.getElementById('productionTodayBtn')?.addEventListener('click',()=>{
+      fillProductionDays(false);refreshProduction();
+    });
+    document.addEventListener('click',e=>{
+      const w=document.getElementById('productionMultiSelect');
+      if(w&&!w.contains(e.target))w.classList.remove('open');
+    });
+    refreshProduction();
+  });
+  window.refreshProductionDayOptions=function(){fillProductionDays(true);};
+})();
+</script>
+
 </body>
 </html>
