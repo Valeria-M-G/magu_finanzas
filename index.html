@@ -3385,6 +3385,8 @@ button:hover{transform:translateY(-1px)}
   .compact-orders-grid{grid-template-columns:1fr}
 }
 
+details.order-status-section>summary{cursor:pointer;list-style:none;padding:7px 4px}
+details.order-status-section>summary::-webkit-details-marker{display:none}
 </style>
 <!-- MAGU build 1788893499 -->
 <!-- MAGU inventory login fix -->
@@ -5700,20 +5702,18 @@ function renderOrders(){
     </article>`;
   };
 
-  // Un pedido puede aparecer en su estado de preparación y también en su estado de pago:
-  // así se puede revisar rápidamente cualquiera de las dos dimensiones.
+  // Cada pedido aparece una sola vez, según la acción pendiente.
   const sections=[
-    {title:'En preparación',cls:'prep-section',items:data.filter(o=>o.status!=='Listo')},
-    {title:'Listos',cls:'ready-section',items:data.filter(o=>o.status==='Listo')},
-    {title:'No pagados / parciales',cls:'unpaid-section',items:data.filter(o=>paymentState(o)!=='paid')},
-    {title:'Pagados',cls:'paid-section',items:data.filter(o=>paymentState(o)==='paid')}
+    {title:'Por preparar',cls:'prep-section',items:data.filter(o=>o.status!=='Listo')},
+    {title:'Listos · Falta cobrar',cls:'unpaid-section',items:data.filter(o=>o.status==='Listo'&&paymentState(o)!=='paid')},
+    {title:'Listos y pagados',cls:'paid-section',items:data.filter(o=>o.status==='Listo'&&paymentState(o)==='paid')}
   ].filter(s=>s.items.length);
 
   $('#ordersList').innerHTML=sections.length?sections.map(s=>`
-    <section class="order-status-section ${s.cls}">
-      <div class="order-status-section-head"><h4>${s.title}</h4><span class="order-status-count">${s.items.length}</span></div>
+    <details class="order-status-section ${s.cls}" ${s.cls==='paid-section'?'':'open'}>
+      <summary class="order-status-section-head"><h4>${s.title}</h4><span class="order-status-count">${s.items.length}</span></summary>
       <div class="compact-orders-grid">${s.items.map(card).join('')}</div>
-    </section>`).join(''):'<div class="empty">No hay pedidos con estos filtros.</div>';
+    </details>`).join(''):'<div class="empty">No hay pedidos con estos filtros.</div>';
 
   document.querySelectorAll('[data-order-open]').forEach(b=>b.onclick=()=>{
     const o=orders.find(x=>String(x.id)===String(b.dataset.orderOpen));if(o)openOrder(o);
