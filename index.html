@@ -4257,7 +4257,7 @@ nav:has(.nav-item) > :last-child > *{
         <div class="order-stage-head"><b>4 · Pago y estado</b><small>Selecciona opciones</small></div>
         <div class="order-compact-grid">
           <div class="field"><label>Estado</label><select id="status"><option>Pendiente</option><option>Listo</option></select></div>
-          <div class="field"><label>Pago</label><select id="paymentStatus" disabled><option>Pendiente</option><option>Parcial</option><option>Pagado</option></select><small style="display:block;margin-top:4px;color:var(--muted);font-size:8px">Se calcula con el total pagado realmente.</small></div>
+          <div class="field"><label>Pago</label><select id="paymentStatus" disabled><option>Pendiente</option><option>Pagado</option></select><small style="display:block;margin-top:4px;color:var(--muted);font-size:8px">Se calcula con el total pagado realmente.</small></div>
           <div class="field"><label>Método</label><select id="paymentMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Otro</option></select></div>
           <div class="field" id="paidField"><label>Total pagado realmente</label><input id="paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Escribe lo recibido"></div>
         </div>
@@ -5451,7 +5451,7 @@ function calc(){
   $('#paymentStage')?.classList.toggle('locked',count===0);
   if($('#flavorStageCount')) $('#flavorStageCount').textContent=`${count} galletas`;
   const actualPaidNow=Math.max(0,Number($('#paid').value||0));
-  const payStatus=actualPaidNow<=0?'Pendiente':actualPaidNow<total?'Parcial':'Pagado';
+  const payStatus=actualPaidNow<=0?'Pendiente':'Pagado';
   if($('#paymentStatus')) $('#paymentStatus').value=payStatus;
   if($('#paidField')) $('#paidField').style.display='';
   $('#balance').textContent='Saldo '+money(Math.max(0,total-Number($('#paid').value||0)));
@@ -5466,7 +5466,7 @@ $('#orderForm').addEventListener('submit',e=>{
   if(c.count===0){alert('Selecciona al menos una presentación.');return}
   if(c.count!==c.flavorCount){alert('La cantidad de sabores debe coincidir con el total de galletas.');return}
   const actualPaid=Math.max(0,Number($('#paid').value||0));
-  const realPaymentStatus=actualPaid<=0?'Pendiente':actualPaid<c.total?'Parcial':'Pagado';
+  const realPaymentStatus=actualPaid<=0?'Pendiente':'Pagado';
   $('#paymentStatus').value=realPaymentStatus;
   const id=$('#orderId').value||String(Date.now());
   const shippingYes=$('#hasShipping').value==='Si';
@@ -5671,8 +5671,7 @@ function renderOrders(){
 
   const paymentState=o=>{
     const total=Number(o.total||0), paid=Number(o.paid||0), due=Math.max(0,total-paid);
-    if(total>0&&due<=0)return 'paid';
-    if(paid>0)return 'partial';
+    if(paid>0)return 'paid';
     return 'unpaid';
   };
 
@@ -5680,7 +5679,7 @@ function renderOrders(){
     const total=Number(o.total||0),paid=Number(o.paid||0),due=Math.max(0,total-paid);
     const ready=o.status==='Listo';
     const ps=paymentState(o);
-    const payLabel=ps==='paid'?'Pagado':ps==='partial'?'Parcial':'No pagado';
+    const payLabel=ps==='paid'?'Pagado':'No pagado';
     return `<article class="simple-order-card compact-order ${ready?'order-ready':'order-prep'}" data-order-card="${o.id}">
       <div class="simple-order-main">
         <div>
@@ -5705,8 +5704,8 @@ function renderOrders(){
   // Cada pedido aparece una sola vez, según la acción pendiente.
   const sections=[
     {title:'Por preparar',cls:'prep-section',items:data.filter(o=>o.status!=='Listo')},
-    {title:'Listos · Falta cobrar',cls:'unpaid-section',items:data.filter(o=>o.status==='Listo'&&paymentState(o)!=='paid')},
-    {title:'Listos y pagados',cls:'paid-section',items:data.filter(o=>o.status==='Listo'&&paymentState(o)==='paid')}
+    {title:'Listos · Sin pago',cls:'unpaid-section',items:data.filter(o=>o.status==='Listo'&&paymentState(o)!=='paid')},
+    {title:'Listos · Con pago',cls:'paid-section',items:data.filter(o=>o.status==='Listo'&&paymentState(o)==='paid')}
   ].filter(s=>s.items.length);
 
   $('#ordersList').innerHTML=sections.length?sections.map(s=>`
