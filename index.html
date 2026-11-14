@@ -1249,7 +1249,7 @@ function snapshotState(){
   packs.forEach(p=>{if(p.price>0)packPrices[p.id]=p.price});
   const v2={flavorCatalog:flavors,packCatalog:packs,settings,quotes,clientSegments,costsRevision};
   // Respaldo: por si el servidor solo guarda las claves originales, los datos nuevos viajan también aquí.
-  const mcc={...manualCookieCosts,__magu_v2:v2};
+  const mcc=window._noFallback?{...manualCookieCosts}:{...manualCookieCosts,__magu_v2:v2};
   return {orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts:mcc,packPrices,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,
     flavorCatalog:flavors,packCatalog:packs,settings,quotes,clientSegments,costsRevision,
     updatedAt:new Date().toISOString()};
@@ -1292,11 +1292,10 @@ function applyState(state){
   }
   ensureInventoryCatalog();
   let costsMigrated=false;
-  if(pick('costsRevision')!==COSTS_REVISION){
-    EXCEL_COSTS.forEach(([name,cost,qty,unit])=>{const m=materialForCategory(name);if(m){m.referenceCost=cost;m.referenceQty=qty;m.referenceUnit=unit}});
-    Object.assign(packagingCosts,EXCEL_PACKAGING);
-    costsMigrated=true;
-  }
+  // Cada material guarda su propia marca, así el costo del Excel se aplica solo una vez
+  // aunque el servidor no conserve otras claves.
+  EXCEL_COSTS.forEach(([name,cost,qty,unit])=>{const m=materialForCategory(name);if(m&&m.costSrc!==COSTS_REVISION){m.referenceCost=cost;m.referenceQty=qty;m.referenceUnit=unit;m.costSrc=COSTS_REVISION;costsMigrated=true}});
+  if(pick('costsRevision')!==COSTS_REVISION){Object.assign(packagingCosts,EXCEL_PACKAGING);costsMigrated=true}
   costsRevision=COSTS_REVISION;
   const financeCostsMigrated=state.financeCostSeparationRevision!==FINANCE_COST_SEPARATION_REVISION?migrateReferenceCostTickets():false;
   if(needsRecipeUpdate)Object.assign(cookieRecipes,defaultRecipesPerCookie());else addMissingDefaultRecipes();
@@ -1357,13 +1356,18 @@ async function saveSharedState(){
         setSyncStatus('Guardando…','busy');
         const res=await fetch(SHARED_API,{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(state)});
         if(res.status===401){localStorage.removeItem(AUTH_KEY);sharedPassword='';cloudReady=false;showAuth('La sesión ya no es válida.');throw new Error('No autorizado')}
-        if(!res.ok)throw new Error('No se pudo guardar');
+        if(!res.ok){
+          // Si el servidor rechaza el respaldo, reintenta sin él
+          if(!window._noFallback&&res.status>=400&&res.status<500){window._noFallback=true;continue}
+          window._lastSaveError=res.status;
+          throw new Error('No se pudo guardar');
+        }
         hasUnsyncedChanges=saveRequested!==generation;
       }
       if(!hasUnsyncedChanges)setSyncStatus('Actualizado','ok');
       return !hasUnsyncedChanges;
     }catch(err){
-      if(sharedPassword)setSyncStatus('Pendiente de sincronizar','error');
+      if(sharedPassword)setSyncStatus('⚠ No se guardó'+(window._lastSaveError?' ('+window._lastSaveError+')':'')+' · toca para reintentar','error');
       return false;
     }finally{saving=false;saveLoopPromise=null}
   })();
@@ -2269,7 +2273,8 @@ function renderMenu(){
     <label class="secondary btn-sm photo-btn">Foto<input type="file" accept="image/*" data-flavor-photo="${f.id}"></label>
     <label class="switch" aria-label="Disponible"><input type="checkbox" data-flavor-toggle="${f.id}" ${f.active?'checked':''}><i></i></label>
   </div>`).join('');
-  $('#cardMode').value=settings.cardMode;$('#cardValue').value=settings.cardValue;
+  if(document.activeElement!==$('#cardMode'))$('#cardMode').value=settings.cardMode;
+  if(document.activeElement!==$('#cardValue'))$('#cardValue').value=settings.cardValue;
   updateCardExample();
 }
 function updateCardExample(){
@@ -2942,8 +2947,9 @@ renderAll();
 initAuth();
 
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!saving)loadSharedState({silent:true})});
-window.addEventListener('focus',()=>{if(!saving)loadSharedState({silent:true})});
-setInterval(()=>{if(document.visibilityState==='visible'&&!saving&&!document.querySelector('dialog[open]'))loadSharedState({silent:true})},30000);
+window.addEventListener('focus',()=>{const a=document.activeElement;if(!saving&&!(a&&a.matches('input,textarea,select')))loadSharedState({silent:true})});
+setInterval(()=>{const a=document.activeElement;if(document.visibilityState==='visible'&&!saving&&!document.querySelector('dialog[open]')&&!(a&&a.matches('input,textarea,select')))loadSharedState({silent:true})},30000);
+$('#syncStatus').addEventListener('click',()=>{if(hasUnsyncedChanges)saveSharedState()});
 $('#authLogin').addEventListener('click',submitLogin);
 $('#authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')submitLogin()});
 $('#logoutBtn').addEventListener('click',()=>{localStorage.removeItem(AUTH_KEY);sharedPassword='';cloudReady=false;showAuth();setSyncStatus('Bloqueado','error')});
