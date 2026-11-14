@@ -613,6 +613,20 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .bar-detail div{background:#F6F8FB;border-radius:12px;padding:8px 10px}
 .bar-detail span{font-size:11px;font-weight:800;color:var(--muted)}
 .bar-detail b{display:block;font-size:15px;color:var(--navy);margin-top:1px}
+
+body.sync-error .topbar{background:#8E2F2A}
+#syncStatus{cursor:pointer}
+
+/* Cerrar siempre visible (debajo de la barra del iPhone) */
+#orderDialog .modal-head{position:sticky;top:0;z-index:6;padding-top:calc(14px + env(safe-area-inset-top))}
+#orderDialog .close{width:44px;height:44px;font-size:26px;background:rgba(255,255,255,.2)}
+#orderDialog .modal-body{max-height:calc(100dvh - 72px - env(safe-area-inset-top))}
+
+.dough{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 12px;margin-top:10px}
+.dough:first-child{margin-top:0}
+.dough-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:2px}
+.dough-head b{font-size:16px;color:#fff}
+.dough-head span{font-size:12px;color:#B9CCEB;font-weight:700}
 </style>
 </head>
 <body>
@@ -653,11 +667,6 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
     </div>
   </div>
 
-  <button type="button" class="today-card" data-go="orders">
-    <div class="today-top"><div><span id="todayLabel">Hoy</span><strong id="todayCookies">0 galletas</strong></div><div class="today-count"><b id="todayOrders">0</b><span>pedidos</span></div></div>
-    <div class="pill-row" id="todayFlavors"></div>
-  </button>
-
   <div class="card">
     <div class="card-head">
       <h3>Últimos 6 meses</h3>
@@ -665,16 +674,6 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
     </div>
     <div class="bars" id="bizBars"></div>
     <div class="bar-detail" id="barDetail"></div>
-  </div>
-
-  <div class="card">
-    <div class="card-head"><h3>Próximas entregas</h3><button class="ghost btn-sm" data-go="orders" type="button">Ver todos ›</button></div>
-    <div id="nextDeliveries"></div>
-  </div>
-
-  <div class="card">
-    <div class="card-head"><h3>Por comprar</h3><button class="ghost btn-sm" data-go="inventory" type="button">Ver stock ›</button></div>
-    <div id="bizLowStock"></div>
   </div>
 
   <div class="card">
@@ -693,8 +692,18 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
   </div>
 
   <div class="card">
+    <div class="card-head"><h3>Próximas entregas</h3><button class="ghost btn-sm" data-go="orders" type="button">Ver todos ›</button></div>
+    <div id="nextDeliveries"></div>
+  </div>
+
+  <div class="card">
     <div class="card-head"><h3>Lo más vendido</h3></div>
     <div id="bizFlavorRanking" class="rank"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Por comprar</h3><button class="ghost btn-sm" data-go="inventory" type="button">Ver stock ›</button></div>
+    <div id="bizLowStock"></div>
   </div>
 </section>
 
@@ -1244,15 +1253,31 @@ function setSyncStatus(text,kind=''){
   const el=document.getElementById('syncStatus');if(!el)return;
   const labels={'Actualizado':'✓ Todo guardado','Sincronizando…':'Sincronizando…','Guardando…':'Guardando…'};
   el.textContent=labels[text]||text;el.className=kind;
+  document.body.classList.toggle('sync-error',kind==='error'&&/No se guardó/.test(text));
 }
-function snapshotState(){
+// Nivel de guardado: si el servidor rechaza algo, la app prueba versiones más simples.
+// 0 = todo · 1 = sin claves nuevas arriba · 2 = además sin fotos · 3 = solo el formato original
+let saveLevel=0;
+function snapshotState(level=0){
   packs.forEach(p=>{if(p.price>0)packPrices[p.id]=p.price});
   const v2={flavorCatalog:flavors,packCatalog:packs,settings,quotes,clientSegments,costsRevision};
-  // Respaldo: por si el servidor solo guarda las claves originales, los datos nuevos viajan también aquí.
-  const mcc=window._noFallback?{...manualCookieCosts}:{...manualCookieCosts,__magu_v2:v2};
-  return {orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts:mcc,packPrices,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,
-    flavorCatalog:flavors,packCatalog:packs,settings,quotes,clientSegments,costsRevision,
-    updatedAt:new Date().toISOString()};
+  const v2lite={...v2,flavorCatalog:flavors.map(({photo,...f})=>f)};
+  // Respaldo dentro del primer material de Stock (los materiales siempre se guardan completos).
+  const blob=level>=3?null:level>=2?v2lite:v2;
+  const mats=inventoryMaterials.map((m,i)=>i===0&&blob?{...m,_magu:blob}:m);
+  const base={orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials:mats,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,updatedAt:new Date().toISOString()};
+  if(level>=4){
+    // Formato idéntico al de la versión anterior de la app
+    base.orders=orders.map(o=>({id:o.id,customer:o.customer,deliveryDate:o.deliveryDate,deliveryTime:o.deliveryTime||'',status:o.status,
+      paymentStatus:num(o.paid)>0?'Pagado':'Pendiente',paymentMethod:o.paymentMethod||'Efectivo',paid:num(o.paid),extra:num(o.extra),extraConcept:o.extraConcept||'',
+      notes:o.notes||'',total:num(o.total),cookies:num(o.cookies),packs:(o.packs||[]).map(p=>({id:p.id,label:p.label,qty:num(p.qty)})),
+      flavors:(o.flavors||[]).map(f=>({id:f.id,name:f.name,qty:num(f.qty)})),...(o.inventoryApplied?{inventoryApplied:true,inventoryUsage:o.inventoryUsage||{}}:{})}));
+    base.inventoryMaterials=inventoryMaterials.map(m=>{const x={id:m.id,name:m.name,unit:m.unit,stock:num(m.stock),min:num(m.min)};if(m.referenceCost!=null){x.referenceCost=m.referenceCost;x.referenceQty=m.referenceQty;x.referenceUnit=m.referenceUnit}return x});
+    base.manualCookieCosts=Object.fromEntries(Object.entries(manualCookieCosts).filter(([,v])=>typeof v==='number'));
+    base.packagingCosts=Object.fromEntries(Object.entries(packagingCosts).filter(([,v])=>typeof v==='number'));
+    delete base.updatedAt;base.updatedAt=new Date().toISOString();
+  }
+  return level===0?{...base,...v2}:base;
 }
 function applyState(state){
   if(!state||typeof state!=='object')return;
@@ -1268,7 +1293,9 @@ function applyState(state){
   cookieRecipes=(state.cookieRecipes&&typeof state.cookieRecipes==='object')?state.cookieRecipes:{};
   packagingCosts=(state.packagingCosts&&typeof state.packagingCosts==='object')?state.packagingCosts:{};
   manualCookieCosts=(state.manualCookieCosts&&typeof state.manualCookieCosts==='object')?{...state.manualCookieCosts}:{};
-  const fb=(manualCookieCosts.__magu_v2&&typeof manualCookieCosts.__magu_v2==='object')?manualCookieCosts.__magu_v2:{};
+  const holder=inventoryMaterials.find(m=>m&&m._magu&&typeof m._magu==='object');
+  const fb=holder?holder._magu:((manualCookieCosts.__magu_v2&&typeof manualCookieCosts.__magu_v2==='object')?manualCookieCosts.__magu_v2:{});
+  inventoryMaterials=inventoryMaterials.map(m=>{if(m&&m._magu){const x={...m};delete x._magu;return x}return m});
   delete manualCookieCosts.__magu_v2;
   const pick=k=>(state[k]!==undefined&&state[k]!==null)?state[k]:fb[k];
   packPrices=(state.packPrices&&typeof state.packPrices==='object')?state.packPrices:{};
@@ -1351,23 +1378,26 @@ async function saveSharedState(){
     try{
       while(hasUnsyncedChanges&&cloudReady&&sharedPassword){
         const generation=saveRequested;
-        const state=snapshotState();
-        localStorage.setItem(CACHE_KEY,JSON.stringify(state));
+        localStorage.setItem(CACHE_KEY,JSON.stringify(snapshotState(0)));
         setSyncStatus('Guardando…','busy');
-        const res=await fetch(SHARED_API,{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(state)});
-        if(res.status===401){localStorage.removeItem(AUTH_KEY);sharedPassword='';cloudReady=false;showAuth('La sesión ya no es válida.');throw new Error('No autorizado')}
-        if(!res.ok){
-          // Si el servidor rechaza el respaldo, reintenta sin él
-          if(!window._noFallback&&res.status>=400&&res.status<500){window._noFallback=true;continue}
-          window._lastSaveError=res.status;
+        let res=null,detail='';
+        try{
+          res=await fetch(SHARED_API,{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(snapshotState(saveLevel))});
+        }catch(e){detail='sin respuesta'}
+        if(res&&res.status===401){localStorage.removeItem(AUTH_KEY);sharedPassword='';cloudReady=false;showAuth('La sesión ya no es válida.');throw new Error('No autorizado')}
+        if(!res||!res.ok){
+          if(res){try{detail=res.status+' '+(await res.text()).slice(0,300)}catch(e){detail=String(res.status)}}
+          if(saveLevel<4&&(res||navigator.onLine)){saveLevel++;continue}
+          window._lastSaveError=detail;
           throw new Error('No se pudo guardar');
         }
+        window._lastSaveError='';
         hasUnsyncedChanges=saveRequested!==generation;
       }
       if(!hasUnsyncedChanges)setSyncStatus('Actualizado','ok');
       return !hasUnsyncedChanges;
     }catch(err){
-      if(sharedPassword)setSyncStatus('⚠ No se guardó'+(window._lastSaveError?' ('+window._lastSaveError+')':'')+' · toca para reintentar','error');
+      if(sharedPassword)setSyncStatus('⚠ No se guardó ('+String(window._lastSaveError||'').slice(0,40)+') · toca aquí','error');
       return false;
     }finally{saving=false;saveLoopPromise=null}
   })();
@@ -1938,17 +1968,7 @@ function renderHome(){
   $('#bizNet').textContent=money(net);$('#bizNet').style.color=net<0?'#F7B3AD':'#fff';
   $('#bizIncome').textContent=money(cur.income);$('#bizExpense').textContent=money(cur.expense);
   renderFinanceTrendChart(months);
-  // Hoy (o el siguiente día con pedidos por preparar)
   const t=today(),pending=orders.filter(o=>o.status!=='Listo');
-  const days=[...new Set(pending.map(o=>String(o.deliveryDate||'').slice(0,10)).filter(Boolean))].sort();
-  const day=days.includes(t)?t:(days.find(d=>d>t)||'');
-  const list=pending.filter(o=>String(o.deliveryDate||'').slice(0,10)===day);
-  const cookies=list.reduce((s,o)=>s+num(o.cookies),0);
-  $('#todayLabel').textContent=!day?'Hoy':day===t?'Para hoy':day===addDays(t,1)?'Para mañana':'Próximo: '+dayLabel(day);
-  $('#todayCookies').textContent=day?plural(cookies,'galleta','galletas'):'Sin pendientes';
-  $('#todayOrders').textContent=list.length;
-  const fl=flavors.map(f=>({f,qty:list.reduce((s,o)=>s+num((o.flavors||[]).find(x=>x.id===f.id)?.qty),0)})).filter(x=>x.qty>0).sort((a,b)=>b.qty-a.qty);
-  $('#todayFlavors').innerHTML=fl.map(x=>`<div class="pill">${cookieImg(x.f,24)}<b>${x.qty}</b>${esc(x.f.name)}</div>`).join('');
   // Próximas entregas
   const next=[...pending].sort((a,b)=>(a.deliveryDate+(a.deliveryTime||'')).localeCompare(b.deliveryDate+(b.deliveryTime||''))).slice(0,3);
   $('#nextDeliveries').innerHTML=next.length?next.map(o=>orderRowHTML(o).replace('<small>',`<small>${esc(dayLabel(String(o.deliveryDate).slice(0,10)))} · `)).join(''):'<div class="empty">Nada pendiente</div>';
@@ -2360,19 +2380,36 @@ $('#saveFlavor').addEventListener('click',()=>{
 });
 </script>
 <script>
-// Reduce la foto a 320×320 (≈20–30 KB) para que el registro compartido siga ligero.
+// Reduce la foto a 160×160 (≈5 KB) para que el registro compartido siga ligero.
 function shrinkPhoto(file){
   return new Promise((resolve,reject)=>{
     const img=new Image(),url=URL.createObjectURL(file);
     img.onload=()=>{
-      const S=320,c=document.createElement('canvas');c.width=S;c.height=S;
+      const S=160,c=document.createElement('canvas');c.width=S;c.height=S;
       const s=Math.min(img.width,img.height),sx=(img.width-s)/2,sy=(img.height-s)/2;
       c.getContext('2d').drawImage(img,sx,sy,s,s,0,0,S,S);
-      URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',0.78));
+      URL.revokeObjectURL(url);let q=0.62,out=c.toDataURL('image/jpeg',q);while(out.length>9000&&q>0.25){q-=0.08;out=c.toDataURL('image/jpeg',q)}resolve(out);
     };
     img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('img'))};
     img.src=url;
   });
+}
+</script>
+<script>
+// Fotos que ya estaban guardadas muy pesadas: se achican una vez.
+async function shrinkStoredPhotos(){
+  let changed=false;
+  for(const f of flavors){
+    if(!f.photo||f.photo.length<30000)continue;
+    try{
+      const img=new Image();img.src=f.photo;await img.decode();
+      const S=160,c=document.createElement('canvas');c.width=S;c.height=S;
+      const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,S,S);
+      let q=0.62,out=c.toDataURL('image/jpeg',q);while(out.length>9000&&q>0.25){q-=0.08;out=c.toDataURL('image/jpeg',q)}
+      if(out.length<f.photo.length){f.photo=out;changed=true}
+    }catch(e){}
+  }
+  if(changed){saveSharedState();renderAll()}
 }
 </script>
 <script>
@@ -2880,21 +2917,31 @@ function addCalcRow(flavorId='',qty=12,grams=BASE_GRAMS){
     <button type="button" class="rm" aria-label="Quitar">×</button>`;
   $('#calcRows').appendChild(row);
 }
+// Las recetas se agrupan por tipo de masa (normal y avena), porque no se preparan juntas.
+const OAT_IDS=()=>new Set([inventoryIdForName('Avena'),inventoryIdForName('Harina de avena')]);
+function doughOf(fid){const oat=OAT_IDS();return ensureRecipeForFlavor(fid).some(r=>oat.has(r.materialId))?'Masa de avena':'Masa normal'}
 function calcNeeds(){
-  const need={};let cookies=0;
+  const groups={};let cookies=0;
   $$('#calcRows .calc-row2').forEach(row=>{
     const fid=row.querySelector('[data-calc-flavor]').value,qty=int(row.querySelector('[data-calc-qty]').value),factor=Number(row.querySelector('[data-calc-grams]').value||BASE_GRAMS)/BASE_GRAMS;
     if(!fid||qty<=0)return;cookies+=qty;
-    ensureRecipeForFlavor(fid).forEach(r=>{if(r.materialId&&num(r.amount)>0)need[r.materialId]=(need[r.materialId]||0)+num(r.amount)*qty*factor});
+    const g=doughOf(fid);groups[g]=groups[g]||{need:{},cookies:0};groups[g].cookies+=qty;
+    ensureRecipeForFlavor(fid).forEach(r=>{if(r.materialId&&num(r.amount)>0)groups[g].need[r.materialId]=(groups[g].need[r.materialId]||0)+num(r.amount)*qty*factor});
   });
-  return {need,cookies};
+  return {groups,cookies};
 }
 function renderCalc(){
-  const {need,cookies}=calcNeeds();
-  const rows=Object.entries(need).map(([id,amt])=>({m:materialById(id),amt})).filter(x=>x.m).sort((a,b)=>recipeIngredientRank(a.m.name)-recipeIngredientRank(b.m.name));
-  const short=rows.filter(x=>num(x.m.stock)<x.amt).length;
+  const {groups,cookies}=calcNeeds();
+  // Faltantes se revisan con el total de ambas masas
+  const total={};Object.values(groups).forEach(g=>Object.entries(g.need).forEach(([id,a])=>total[id]=(total[id]||0)+a));
+  const short=Object.entries(total).filter(([id,a])=>{const m=materialById(id);return m&&num(m.stock)<a}).length;
   $('#calcSummary').textContent=cookies?`${plural(cookies,'galleta','galletas')}${short?` · faltan ${short}`:''}`:'';
-  $('#calcResults').innerHTML=rows.length?rows.map(({m,amt})=>{const st=num(m.stock),miss=amt-st;return `<div class="need"><b>${esc(recipeIngredientName(m.name))}</b><span class="amt">${batchQtyLabel(amt,m.unit)}</span><small class="${miss>0?'short':''}">${miss>0?`Te faltan ${batchQtyLabel(miss,m.unit)} (tienes ${fmtQty(st,m.unit)})`:`Tienes ${fmtQty(st,m.unit)} ✓`}</small></div>`}).join(''):'';
+  const names=Object.keys(groups).sort();
+  $('#calcResults').innerHTML=names.map(gname=>{
+    const g=groups[gname];
+    const rows=Object.entries(g.need).map(([id,amt])=>({m:materialById(id),amt})).filter(x=>x.m).sort((a,b)=>recipeIngredientRank(a.m.name)-recipeIngredientRank(b.m.name));
+    return `<div class="dough"><div class="dough-head"><b>${gname}</b><span>${plural(g.cookies,'galleta','galletas')}</span></div>${rows.map(({m,amt})=>{const st=num(m.stock),miss=total[m.id]-st;return `<div class="need"><b>${esc(recipeIngredientName(m.name))}</b><span class="amt">${batchQtyLabel(amt,m.unit)}</span>${miss>0?`<small class="short">Te faltan ${batchQtyLabel(miss,m.unit)}</small>`:''}</div>`}).join('')}</div>`;
+  }).join('');
 }
 function openCalc(fromOrders=false){
   $('#calcRows').innerHTML='';$('#calcSource').textContent='';
@@ -2927,13 +2974,14 @@ $('#calcRows').addEventListener('click',e=>{
 $('#calcRows').addEventListener('input',renderCalc);
 $('#calcRows').addEventListener('change',renderCalc);
 $('#calcCopy').addEventListener('click',async()=>{
-  const {need,cookies}=calcNeeds();
-  const lines=Object.entries(need).map(([id,a])=>{const m=materialById(id);return m?`• ${recipeIngredientName(m.name)}: ${batchQtyLabel(a,m.unit)}`:''}).filter(Boolean);
-  const ok=await copyText(`Producción MAGU · ${plural(cookies,'galleta','galletas')}\n`+lines.join('\n'));
+  const {groups,cookies}=calcNeeds();
+  const parts=Object.keys(groups).sort().map(g=>`${g} (${plural(groups[g].cookies,'galleta','galletas')})\n`+Object.entries(groups[g].need).map(([id,a])=>{const m=materialById(id);return m?`• ${recipeIngredientName(m.name)}: ${batchQtyLabel(a,m.unit)}`:''}).filter(Boolean).join('\n'));
+  const ok=await copyText(`Producción MAGU · ${plural(cookies,'galleta','galletas')}\n\n`+parts.join('\n\n'));
   alert(ok?'Lista copiada.':'No se pudo copiar.');
 });
 
 function renderAll(){
+  if(!window._shrinkDone&&flavors.some(f=>f.photo&&f.photo.length>=30000)){window._shrinkDone=true;setTimeout(shrinkStoredPhotos,0)}
   renderHome();renderOrders();renderFinance();renderInventory();
   if($('#clients').classList.contains('active'))renderClients();
   if($('#quotes').classList.contains('active'))renderQuotes();
@@ -2949,7 +2997,7 @@ initAuth();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!saving)loadSharedState({silent:true})});
 window.addEventListener('focus',()=>{const a=document.activeElement;if(!saving&&!(a&&a.matches('input,textarea,select')))loadSharedState({silent:true})});
 setInterval(()=>{const a=document.activeElement;if(document.visibilityState==='visible'&&!saving&&!document.querySelector('dialog[open]')&&!(a&&a.matches('input,textarea,select')))loadSharedState({silent:true})},30000);
-$('#syncStatus').addEventListener('click',()=>{if(hasUnsyncedChanges)saveSharedState()});
+$('#syncStatus').addEventListener('click',()=>{if(window._lastSaveError)alert('Error al guardar:\n'+window._lastSaveError+'\n\nNivel probado: '+saveLevel);if(hasUnsyncedChanges){saveLevel=0;saveSharedState()}});
 $('#authLogin').addEventListener('click',submitLogin);
 $('#authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')submitLogin()});
 $('#logoutBtn').addEventListener('click',()=>{localStorage.removeItem(AUTH_KEY);sharedPassword='';cloudReady=false;showAuth();setSyncStatus('Bloqueado','error')});
