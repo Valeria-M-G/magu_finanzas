@@ -1158,6 +1158,15 @@ const NUTTY_RECIPE_REVISION='magu-nutty-90g-oat-vanilla-grams-2026-09-21';
 const VANILLA_UNIT_REVISION='magu-vanilla-grams-2026-09-21';
 const PRICE_REVISION='magu-precios-35-130-190-300-2026-09-14';
 const FINANCE_COST_SEPARATION_REVISION='magu-costos-solo-stock-2026-09-15';
+const COSTS_REVISION='magu-costos-excel-2026-11-14';
+// Costos de la hoja Costos_Galletas.xlsx (precio pagado por paquete)
+const EXCEL_COSTS=[
+  ['Harina de trigo',128,8000,'g'],['Bicarbonato',79,1800,'g'],['Mantequilla',175,1000,'g'],['Huevos',70,1500,'g'],
+  ['Chispas sin azúcar',350,1000,'g'],['Extracto de vainilla',33,220,'ml'],['Splenda granular',200,550,'g'],
+  ['Azúcar morena',100,454,'g'],['Colorante rojo',162,250,'g'],['Nutella',172,1000,'g'],['Lotus',205,750,'g'],['Oreo',175,1596,'g']
+];
+const EXCEL_PACKAGING={pack1:1.36,pack4:8,pack6:10,pack10:14};
+let costsRevision='';
 const INITIAL_MATERIAL_EXPENSE_ID='gasto_materiales_iniciales_magu_2026_09_13';
 let recipeRevision=RECIPE_REVISION;
 let nuttyRecipeRevision=NUTTY_RECIPE_REVISION;
@@ -1238,8 +1247,11 @@ function setSyncStatus(text,kind=''){
 }
 function snapshotState(){
   packs.forEach(p=>{if(p.price>0)packPrices[p.id]=p.price});
-  return {orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,
-    flavorCatalog:flavors,packCatalog:packs,settings,quotes,clientSegments,
+  const v2={flavorCatalog:flavors,packCatalog:packs,settings,quotes,clientSegments,costsRevision};
+  // Respaldo: por si el servidor solo guarda las claves originales, los datos nuevos viajan también aquí.
+  const mcc={...manualCookieCosts,__magu_v2:v2};
+  return {orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts:mcc,packPrices,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,
+    flavorCatalog:flavors,packCatalog:packs,settings,quotes,clientSegments,costsRevision,
     updatedAt:new Date().toISOString()};
 }
 function applyState(state){
@@ -1255,15 +1267,18 @@ function applyState(state){
   deletedMaterialNames=Array.isArray(state.deletedMaterialNames)?state.deletedMaterialNames:[];
   cookieRecipes=(state.cookieRecipes&&typeof state.cookieRecipes==='object')?state.cookieRecipes:{};
   packagingCosts=(state.packagingCosts&&typeof state.packagingCosts==='object')?state.packagingCosts:{};
-  manualCookieCosts=(state.manualCookieCosts&&typeof state.manualCookieCosts==='object')?state.manualCookieCosts:{};
+  manualCookieCosts=(state.manualCookieCosts&&typeof state.manualCookieCosts==='object')?{...state.manualCookieCosts}:{};
+  const fb=(manualCookieCosts.__magu_v2&&typeof manualCookieCosts.__magu_v2==='object')?manualCookieCosts.__magu_v2:{};
+  delete manualCookieCosts.__magu_v2;
+  const pick=k=>(state[k]!==undefined&&state[k]!==null)?state[k]:fb[k];
   packPrices=(state.packPrices&&typeof state.packPrices==='object')?state.packPrices:{};
   // Catálogo nuevo (si todavía no existe en la nube, se arma con lo anterior)
-  setFlavors(Array.isArray(state.flavorCatalog)&&state.flavorCatalog.length?state.flavorCatalog:DEFAULT_FLAVORS);
-  if(Array.isArray(state.packCatalog)&&state.packCatalog.length){setPacks(state.packCatalog)}
+  setFlavors(Array.isArray(pick('flavorCatalog'))&&pick('flavorCatalog').length?pick('flavorCatalog'):DEFAULT_FLAVORS);
+  if(Array.isArray(pick('packCatalog'))&&pick('packCatalog').length){setPacks(pick('packCatalog'))}
   else{setPacks(DEFAULT_PACKS);packs.forEach(p=>{if(Number(packPrices[p.id])>0)p.price=Number(packPrices[p.id])})}
-  settings={...DEFAULT_SETTINGS,...((state.settings&&typeof state.settings==='object')?state.settings:{})};
-  quotes=Array.isArray(state.quotes)?state.quotes:[];
-  clientSegments=(state.clientSegments&&typeof state.clientSegments==='object')?state.clientSegments:{};
+  settings={...DEFAULT_SETTINGS,...((pick('settings')&&typeof pick('settings')==='object')?pick('settings'):{})};
+  quotes=Array.isArray(pick('quotes'))?pick('quotes'):[];
+  clientSegments=(pick('clientSegments')&&typeof pick('clientSegments')==='object')?pick('clientSegments'):{};
   if(needsPriceUpdate){
     flavors.forEach(f=>manualCookieCosts[f.id]=35);
     packPrices={pack1:35,pack4:130,pack6:190,pack10:300};
@@ -1276,12 +1291,19 @@ function applyState(state){
     inventoryMaterials.forEach(m=>{if(String(m.name||'').toLowerCase()==='extracto de vainilla'){m.stock=Number(m.stock||0)*4.2;m.min=Number(m.min||0)*4.2;m.unit='g'}});
   }
   ensureInventoryCatalog();
+  let costsMigrated=false;
+  if(pick('costsRevision')!==COSTS_REVISION){
+    EXCEL_COSTS.forEach(([name,cost,qty,unit])=>{const m=materialForCategory(name);if(m){m.referenceCost=cost;m.referenceQty=qty;m.referenceUnit=unit}});
+    Object.assign(packagingCosts,EXCEL_PACKAGING);
+    costsMigrated=true;
+  }
+  costsRevision=COSTS_REVISION;
   const financeCostsMigrated=state.financeCostSeparationRevision!==FINANCE_COST_SEPARATION_REVISION?migrateReferenceCostTickets():false;
   if(needsRecipeUpdate)Object.assign(cookieRecipes,defaultRecipesPerCookie());else addMissingDefaultRecipes();
   if(needsNuttyRecipeUpdate)cookieRecipes.nutty=defaultRecipesPerCookie().nutty;
   const initialExpenseAdded=ensureInitialMaterialExpense();
   recipeRevision=RECIPE_REVISION;nuttyRecipeRevision=NUTTY_RECIPE_REVISION;vanillaUnitRevision=VANILLA_UNIT_REVISION;priceRevision=PRICE_REVISION;financeCostSeparationRevision=FINANCE_COST_SEPARATION_REVISION;
-  return needsRecipeUpdate||needsNuttyRecipeUpdate||needsVanillaUnitUpdate||needsPriceUpdate||initialExpenseAdded||financeCostsMigrated;
+  return costsMigrated||needsRecipeUpdate||needsNuttyRecipeUpdate||needsVanillaUnitUpdate||needsPriceUpdate||initialExpenseAdded||financeCostsMigrated;
 }
 function authHeaders(extra={}){return {...extra,'x-magu-password':sharedPassword}}
 function showAuth(message=''){
@@ -1297,11 +1319,14 @@ async function loadSharedState({silent=false,allowCache=true}={}){
   try{
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),4500);
+    const gen=saveRequested;
     const res=await fetch(SHARED_API,{cache:'no-store',headers:authHeaders(),signal:controller.signal});
     clearTimeout(timer);
     if(res.status===401){localStorage.removeItem(AUTH_KEY);sharedPassword='';cloudReady=false;showAuth('Contraseña incorrecta.');setSyncStatus('Bloqueado','error');return false}
     if(!res.ok)throw new Error('No se pudo leer el registro compartido');
     const state=await res.json();
+    // Si hiciste un cambio mientras llegaba la respuesta, no lo pises con datos viejos.
+    if(gen!==saveRequested||hasUnsyncedChanges||saving){if(hasUnsyncedChanges&&!saving)saveSharedState();return true}
     const migrated=applyState(state);
     localStorage.setItem(CACHE_KEY,JSON.stringify(snapshotState()));
     cloudReady=true;hideAuth();setSyncStatus('Actualizado','ok');
@@ -1597,9 +1622,13 @@ function sortRecipeRows(rows=[]){
 function payState(o){
   const total=num(o.total),paid=num(o.paid);
   if(paid<=0)return 'unpaid';
+  // Pedido entregado con algún pago: lo que dieron se toma como el total (no queda pendiente)
+  if(o.status==='Listo')return 'paid';
   if(paid+0.009<total)return 'partial';
   return 'paid';
 }
+const dueOf=o=>payState(o)==='paid'?0:Math.max(0,num(o.total)-num(o.paid));
+const realTotal=o=>(o.status==='Listo'&&num(o.paid)>0)?num(o.paid):num(o.total);
 const PAY_LABEL={unpaid:'Sin pagar',partial:'Pago parcial',paid:'Pagado'};
 const PAY_STATUS={unpaid:'Pendiente',partial:'Parcial',paid:'Pagado'};
 function cardSurchargeFor(method,paidCookies,subtotal){
@@ -1622,7 +1651,7 @@ function buildClients(){
     const key=clientKey(o.customer);if(!key)return;
     if(!map.has(key))map.set(key,{key,name:String(o.customer).trim(),orders:[],sales:0,paid:0,due:0,cookies:0,last:''});
     const c=map.get(key);
-    c.orders.push(o);c.sales+=num(o.total);c.paid+=num(o.paid);c.due+=Math.max(0,num(o.total)-num(o.paid));c.cookies+=num(o.cookies);
+    c.orders.push(o);c.sales+=realTotal(o);c.paid+=num(o.paid);c.due+=dueOf(o);c.cookies+=num(o.cookies);
     if(String(o.deliveryDate||'')>=c.last){c.last=String(o.deliveryDate||'');c.name=String(o.customer).trim()}
   });
   return [...map.values()].map(c=>({...c,segment:segmentFor(c.key,c.name)}));
@@ -1742,10 +1771,10 @@ function calc(){
   $('#cookieCount').textContent=plural(count,'galleta','galletas');
   if(mode==='order'){
     const paid=num($('#paid').value);
-    const due=Math.max(0,total-paid);
+    const due=$('#status').value==='Listo'&&paid>0?0:Math.max(0,total-paid);
     $('#balanceLine').innerHTML=paid<=0?`<div><span>Sin pago registrado</span><span>Debe ${money(total)}</span></div>`
       :due>0.009?`<div style="color:var(--yellow);font-weight:700"><span>Pago parcial</span><span>Falta ${money(due)}</span></div>`
-      :`<div style="color:var(--green);font-weight:700"><span>✓ Pagado completo</span><span></span></div>`;
+      :`<div style="color:var(--green);font-weight:700"><span>✓ Pagado</span><span></span></div>`;
 
   }else $('#balanceLine').innerHTML='';
   const info=[extra?'envío '+money(extra):'',discount?'desc. '+money(discount):'',$('#notes').value.trim()?'nota':''].filter(Boolean).join(' · ');
@@ -2015,7 +2044,7 @@ function inDateFilter(date){
 }
 const TAB_FILTER={prep:o=>o.status!=='Listo',due:o=>o.status==='Listo'&&payState(o)!=='paid',paid:o=>o.status==='Listo'&&payState(o)==='paid',all:()=>true};
 function statusPill(o){
-  const ps=payState(o),due=Math.max(0,num(o.total)-num(o.paid));
+  const ps=payState(o),due=dueOf(o);
   if(o.status!=='Listo')return `<span class="tag prep">En preparación</span>`+(ps!=='paid'?`<span class="tag ${ps}">${ps==='partial'?'Falta '+money(due):'Sin pagar'}</span>`:'<span class="tag paid">Pagado</span>');
   return ps==='paid'?'<span class="tag paid">✓ Pagado</span>':`<span class="tag ${ps}">Cobrar ${money(due)}</span>`;
 }
@@ -2025,7 +2054,7 @@ function orderRowHTML(o){
   return `<button type="button" class="orow" data-order-sheet="${o.id}">
     <div class="avatar">${esc(initials(o.customer))}</div>
     <div style="min-width:0"><div class="name">${esc(o.customer||'Sin nombre')}</div><small>${o.deliveryTime?esc(o.deliveryTime)+' · ':''}${o.cookies||0} galletas${f?' · '+esc(f):''}</small></div>
-    <div class="right"><span class="amt">${money(o.total)}</span>${statusPill(o).replace(/<span class="tag prep">En preparación<\/span>/,'')}</div>
+    <div class="right"><span class="amt">${money(realTotal(o))}</span>${statusPill(o).replace(/<span class="tag prep">En preparación<\/span>/,'')}</div>
   </button>`;
 }
 function renderOrders(){
@@ -2052,7 +2081,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-order-shee
 
 function openOrderSheet(id){
   const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
-  const ps=payState(o),due=Math.max(0,num(o.total)-num(o.paid)),ready=o.status==='Listo';
+  const ps=payState(o),due=dueOf(o),ready=o.status==='Listo';
   $('#sheetTitle').textContent='Pedido';
   const packLines=(o.packs||[]).map(p=>{const price=p.price??packById(p.id)?.price??0;return `<div class="sheet-line"><div></div><div><b>${esc(p.label)}</b><span class="sub">${p.qty} × ${money(price)}</span></div><b>${money(p.qty*price)}</b></div>`}).join('');
   const flavorLines=(o.flavors||[]).map(f=>`<div class="sheet-line">${cookieImg(flavorById(f.id)||{},44)}<div><b>${esc(flavorById(f.id)?.name||f.name)}</b></div><b>× ${f.qty}</b></div>`).join('');
@@ -2060,7 +2089,7 @@ function openOrderSheet(id){
     <div class="sheet-hero">
       <span class="sub">${prettyLong(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''}</span>
       <h4>${esc(o.customer||'Sin nombre')}</h4>
-      <div style="display:flex;justify-content:space-between;align-items:end;margin-top:8px"><span class="sub">${o.cookies} galletas · ${esc(o.paymentMethod||'')}</span><b style="font-size:24px">${money(o.total)}</b></div>
+      <div style="display:flex;justify-content:space-between;align-items:end;margin-top:8px"><span class="sub">${o.cookies} galletas · ${esc(o.paymentMethod||'')}</span><b style="font-size:24px">${money(realTotal(o))}</b></div>
     </div>
     <div class="order-tags" style="margin:10px 0">${statusPill(o)}${ready?'<span class="tag ready">✓ Listo</span>':''}${o.coupon?'<span class="tag coupon">Cupón</span>':''}</div>
     <div class="card" style="margin-top:0">${packLines}${o.freeCookies?`<div class="sheet-line"><div></div><div><b>Galleta de regalo</b></div><b>$0</b></div>`:''}</div>
