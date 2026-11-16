@@ -498,14 +498,14 @@ dialog::backdrop{background:rgba(7,27,57,.45)}
   /* Presentaciones y sabores como lista compacta */
   .pack-row{flex-direction:column;overflow:visible;gap:6px;padding:0}
   .pack-cat{writing-mode:horizontal-tb;transform:none;margin:6px 2px 0}
-  .flavor-card{display:grid;grid-template-columns:40px minmax(0,1fr) 124px;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:15px;flex:none}
+  .flavor-card{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:15px;flex:none}
   .pack-card{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:15px;flex:none}
   .pack-card .item-name{min-height:0;display:block;font-size:14px;grid-column:1}
   .pack-card .price{display:none}
   .m-price{display:inline!important;font-weight:800;color:var(--navy)}
   .pack-card .item-sub{margin:0;grid-column:1;grid-row:2}
   .pack-card .stepper{grid-column:2;grid-row:1/3}
-  .flavor-card .stepper{grid-column:3;grid-row:1}
+  .flavor-card .stepper{grid-column:2;grid-row:1}
   .flavor-grid{grid-template-columns:1fr;gap:6px}
   .flavor-card .cookie-ph{width:40px!important;height:40px!important;margin:0;box-shadow:none;grid-row:1}
   .flavor-card .item-name{min-height:0;display:block;margin:0;font-size:14px}
@@ -627,6 +627,17 @@ body.sync-error .topbar{background:#8E2F2A}
 .dough-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:2px}
 .dough-head b{font-size:16px;color:#fff}
 .dough-head span{font-size:12px;color:#B9CCEB;font-weight:700}
+
+.split-box{background:rgba(169,194,230,.14);border-radius:12px;padding:10px 11px;margin:8px 0 4px}
+.split-total{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px;border-bottom:1px dashed rgba(255,255,255,.25)}
+.split-total span{font-size:13px;color:#C9D7EE;font-weight:800}
+.split-total b{font-size:22px;color:#fff}
+.split-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
+.split-row:nth-child(2){border-top:0}
+.split-row b{display:block;font-size:14px;color:#fff}
+.split-row small{display:block;font-size:12px;color:#B9CCEB;margin-top:1px}
+.split-row>span{font-size:16px;font-weight:900;color:var(--blue);white-space:nowrap}
+.dough-sub{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#B9CCEB;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -1131,9 +1142,9 @@ const QUOTE_STATUSES=['Enviada','Aceptada','Rechazada','Convertida'];
 // Arreglos "vivos": se reemplaza su contenido, nunca la referencia.
 const flavors=[];
 const packs=[];
-function normFlavor(f){const x={id:String(f.id),name:String(f.name||'Sabor'),active:f.active!==false};if(f.photo)x.photo=String(f.photo);return x}
+function normFlavor(f){return {id:String(f.id),name:String(f.name||'Sabor'),active:f.active!==false}}
 // Foto de la galleta (o una galleta dibujada si no hay foto)
-function cookieImg(f,size=48){return `<span class="cookie-ph" style="width:${size}px;height:${size}px">${f&&f.photo?`<img src="${esc(f.photo)}" alt="" loading="lazy">`:''}</span>`}
+function cookieImg(){return ''}
 function normPack(p){return {id:String(p.id),label:String(p.label||'Presentación'),size:Math.max(1,int(p.size)||1),price:num(p.price),grams:Math.max(1,num(p.grams)||BASE_GRAMS),catalog:String(p.catalog||'Regular').trim()||'Regular',active:p.active!==false,coupon:p.coupon===true||(p.coupon===undefined&&['pack4','pack6','pack10'].includes(p.id))}}
 function setFlavors(list){flavors.splice(0,flavors.length,...list.map(normFlavor))}
 function setPacks(list){packs.splice(0,packs.length,...list.map(normPack))}
@@ -1739,7 +1750,6 @@ function renderOrderCatalog(source=null){
   $('#orderFlavors').innerHTML=visibleFlavors.map(f=>`
     <div class="flavor-card" id="flcard-${f.id}">
       <span class="qty-badge" id="flbadge-${f.id}">0</span>
-      <button type="button" class="cookie-ph" data-step="fl-${f.id}" data-d="1" aria-label="Agregar ${esc(f.name)}" style="width:96px;height:96px">${f.photo?`<img src="${esc(f.photo)}" alt="">`:''}</button>
       <div class="item-name">${esc(f.name)}</div>
       ${stepperHTML('fl-'+f.id)}
     </div>`).join('');
@@ -1956,7 +1966,7 @@ function renderFinanceTrendChart(months){
 
 function rankHTML(rows,label){
   const total=rows.reduce((s,x)=>s+x.qty,0),max=Math.max(1,...rows.map(x=>x.qty));
-  return rows.length?rows.map((x,i)=>`<div class="rank-row"><div class="rank-pos">${x.f?cookieImg(x.f,30):i+1}</div><div class="rank-name">${x.f?`${i+1}. `:""}${esc(x.name)}</div><div class="rank-track"><div class="rank-fill" style="width:${x.qty/max*100}%"></div></div><b>${x.qty}</b></div>`).join('')+``:'<div class="empty">Aún no hay ventas.</div>';
+  return rows.length?rows.map((x,i)=>`<div class="rank-row"><div class="rank-pos">${i+1}</div><div class="rank-name">${esc(x.name)}</div><div class="rank-track"><div class="rank-fill" style="width:${x.qty/max*100}%"></div></div><b>${x.qty}</b></div>`).join('')+``:'<div class="empty">Aún no hay ventas.</div>';
 }
 function renderHome(){
   const months=monthSeries(),cur=months[5],prev=months[4],net=cur.income-cur.expense;
@@ -2108,7 +2118,7 @@ function openOrderSheet(id){
   const ps=payState(o),due=dueOf(o),ready=o.status==='Listo';
   $('#sheetTitle').textContent='Pedido';
   const packLines=(o.packs||[]).map(p=>{const price=p.price??packById(p.id)?.price??0;return `<div class="sheet-line"><div></div><div><b>${esc(p.label)}</b><span class="sub">${p.qty} × ${money(price)}</span></div><b>${money(p.qty*price)}</b></div>`}).join('');
-  const flavorLines=(o.flavors||[]).map(f=>`<div class="sheet-line">${cookieImg(flavorById(f.id)||{},44)}<div><b>${esc(flavorById(f.id)?.name||f.name)}</b></div><b>× ${f.qty}</b></div>`).join('');
+  const flavorLines=(o.flavors||[]).map(f=>`<div class="sheet-line" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(flavorById(f.id)?.name||f.name)}</b></div><b>× ${f.qty}</b></div>`).join('');
   $('#sheetBody').innerHTML=`
     <div class="sheet-hero">
       <span class="sub">${prettyLong(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''}</span>
@@ -2288,9 +2298,7 @@ function renderMenu(){
       <small>${p.active?'✓ Disponible':'Apagada'}${p.coupon?' · cupón':''}</small>
     </button>`).join('')}</div>`).join('');
   $('#menuFlavors').innerHTML=flavors.map(f=>`<div class="flavor-row ${f.active?'':'off'}">
-    ${cookieImg(f,46)}
     <button type="button" class="ghost fname" data-flavor-edit="${f.id}" style="text-align:left;padding:4px 0;flex:1">${esc(f.name)}</button>
-    <label class="secondary btn-sm photo-btn">Foto<input type="file" accept="image/*" data-flavor-photo="${f.id}"></label>
     <label class="switch" aria-label="Disponible"><input type="checkbox" data-flavor-toggle="${f.id}" ${f.active?'checked':''}><i></i></label>
   </div>`).join('');
   if(document.activeElement!==$('#cardMode'))$('#cardMode').value=settings.cardMode;
@@ -2360,12 +2368,7 @@ function openFlavorDialog(id=''){
 $('#addFlavorBtn').addEventListener('click',()=>openFlavorDialog());
 $('#menuFlavors').addEventListener('click',e=>{const b=e.target.closest('[data-flavor-edit]');if(b)openFlavorDialog(b.dataset.flavorEdit)});
 $('#menuFlavors').addEventListener('change',async e=>{
-  const ph=e.target.closest('[data-flavor-photo]');
-  if(ph&&ph.files[0]){
-    try{const url=await shrinkPhoto(ph.files[0]);const f=flavorById(ph.dataset.flavorPhoto);if(f){f.photo=url;saveSharedState();renderMenu();renderAll()}}
-    catch(err){alert('No se pudo leer la foto. Intenta con otra.')}
-    return;
-  }
+
   const t=e.target.closest('[data-flavor-toggle]');if(!t)return;
   const f=flavorById(t.dataset.flavorToggle);if(f){f.active=t.checked;saveSharedState();renderMenu();renderInventory()}
 });
@@ -2378,39 +2381,6 @@ $('#saveFlavor').addEventListener('click',()=>{
   else{const nid='f_'+Date.now();flavors.push({id:nid,name,active:true});if(!manualCookieCosts[nid])manualCookieCosts[nid]=packById('pack1')?.price||0}
   saveSharedState();$('#flavorDialog').close();renderAll();renderMenu();
 });
-</script>
-<script>
-// Reduce la foto a 160×160 (≈5 KB) para que el registro compartido siga ligero.
-function shrinkPhoto(file){
-  return new Promise((resolve,reject)=>{
-    const img=new Image(),url=URL.createObjectURL(file);
-    img.onload=()=>{
-      const S=160,c=document.createElement('canvas');c.width=S;c.height=S;
-      const s=Math.min(img.width,img.height),sx=(img.width-s)/2,sy=(img.height-s)/2;
-      c.getContext('2d').drawImage(img,sx,sy,s,s,0,0,S,S);
-      URL.revokeObjectURL(url);let q=0.62,out=c.toDataURL('image/jpeg',q);while(out.length>9000&&q>0.25){q-=0.08;out=c.toDataURL('image/jpeg',q)}resolve(out);
-    };
-    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('img'))};
-    img.src=url;
-  });
-}
-</script>
-<script>
-// Fotos que ya estaban guardadas muy pesadas: se achican una vez.
-async function shrinkStoredPhotos(){
-  let changed=false;
-  for(const f of flavors){
-    if(!f.photo||f.photo.length<30000)continue;
-    try{
-      const img=new Image();img.src=f.photo;await img.decode();
-      const S=160,c=document.createElement('canvas');c.width=S;c.height=S;
-      const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,S,S);
-      let q=0.62,out=c.toDataURL('image/jpeg',q);while(out.length>9000&&q>0.25){q-=0.08;out=c.toDataURL('image/jpeg',q)}
-      if(out.length<f.photo.length){f.photo=out;changed=true}
-    }catch(e){}
-  }
-  if(changed){saveSharedState();renderAll()}
-}
 </script>
 <script>
 /* Documento de cotización MAGU (mismo formato que la de Nuvem Coffee Bar, sin condiciones) */
@@ -2845,7 +2815,7 @@ function renderRecipes(){
   $('#recipeList').innerHTML=activeFlavors().map(f=>{
     const rows=ensureRecipeForFlavor(f.id),cur=currentIndividualProfitability(f.id),hasCost=rows.length&&cur.cost>0;
     const cls=cur.margin>=50?'good':cur.margin>=30?'mid':'bad';
-    return `<button type="button" class="recipe-card" data-recipe-flavor="${f.id}">${cookieImg(f,52)}<div style="min-width:0"><div class="order-client">${esc(f.name)}</div>
+    return `<button type="button" class="recipe-card" data-recipe-flavor="${f.id}" style="grid-template-columns:1fr"><div style="min-width:0"><div class="order-client">${esc(f.name)}</div>
       <div class="pills2"><span>Precio ${money(cur.sale)}</span>${hasCost?`<span>Costo ${money(cur.cost)}</span><span class="${cls}">Margen ${cur.margin.toFixed(0)}%</span>`:`<span class="mid">${rows.length?'Faltan costos':'Sin receta'}</span>`}</div>
       <small class="sub" style="margin-top:5px">${plural(rows.length,'ingrediente','ingredientes')}</small></div></button>`;
   }).join('');
@@ -2925,10 +2895,37 @@ function calcNeeds(){
   $$('#calcRows .calc-row2').forEach(row=>{
     const fid=row.querySelector('[data-calc-flavor]').value,qty=int(row.querySelector('[data-calc-qty]').value),factor=Number(row.querySelector('[data-calc-grams]').value||BASE_GRAMS)/BASE_GRAMS;
     if(!fid||qty<=0)return;cookies+=qty;
-    const g=doughOf(fid);groups[g]=groups[g]||{need:{},cookies:0};groups[g].cookies+=qty;
+    const g=doughOf(fid);groups[g]=groups[g]||{need:{},cookies:0,items:[]};groups[g].cookies+=qty;groups[g].items.push({fid,qty,factor});
     ensureRecipeForFlavor(fid).forEach(r=>{if(r.materialId&&num(r.amount)>0)groups[g].need[r.materialId]=(groups[g].need[r.materialId]||0)+num(r.amount)*qty*factor});
   });
   return {groups,cookies};
+}
+// Ingredientes que se agregan por sabor (no son parte de la masa base)
+const MIXIN_NAMES=['Chispas sin azúcar','Oreo','Nutella','Lotus','Colorante rojo','Cocoa','Nuez'];
+function isMixIn(materialId){return MIXIN_NAMES.some(n=>inventoryIdForName(n)===materialId)}
+// Gramos de masa base de UNA galleta de ese sabor (sin chispas, Oreo, Nutella, etc.)
+function baseDoughPerCookie(fid){
+  return ensureRecipeForFlavor(fid).reduce((s,r)=>{const m=materialById(r.materialId);if(!m||isMixIn(r.materialId)||m.unit==='pza')return s;return s+num(r.amount)},0);
+}
+// Cómo repartir la masa base entre sabores
+// Masa normal: 75 g de masa + 15 g de lo que lleva cada sabor (por galleta de 90 g). La de avena se calcula aparte con su receta.
+const NORMAL_DOUGH_PER_COOKIE=75;
+function splitHTML(g,gname){
+  const per={};
+  g.items.forEach(({fid,qty,factor})=>{
+    const k=fid+'|'+factor;per[k]=per[k]||{fid,factor,qty:0};per[k].qty+=qty;
+  });
+  const list=Object.values(per).map(x=>{
+    const dough=(gname==='Masa normal'?NORMAL_DOUGH_PER_COOKIE:baseDoughPerCookie(x.fid))*x.qty*x.factor;
+    const mix=ensureRecipeForFlavor(x.fid).filter(r=>isMixIn(r.materialId)&&num(r.amount)>0).map(r=>{const m=materialById(r.materialId);return m?`${esc(recipeIngredientName(m.name))} ${batchQtyLabel(num(r.amount)*x.qty*x.factor,m.unit)}`:''}).filter(Boolean);
+    return {...x,dough,mix,name:flavorById(x.fid)?.name||'Sabor'};
+  });
+  const total=list.reduce((s,x)=>s+x.dough,0);
+  if(!total)return '';
+  return `<div class="split-box">
+    <div class="split-total"><span>Masa base</span><b>${Math.round(total).toLocaleString('es-MX')} g</b></div>
+    ${list.map(x=>`<div class="split-row"><div><b>${esc(x.name)}</b><small>${x.qty} × ${Math.round(x.factor*BASE_GRAMS)} g${x.mix.length?' · agregar '+x.mix.join(', '):''}</small></div><span>${Math.round(x.dough).toLocaleString('es-MX')} g</span></div>`).join('')}
+  </div>`;
 }
 function renderCalc(){
   const {groups,cookies}=calcNeeds();
@@ -2936,11 +2933,11 @@ function renderCalc(){
   const total={};Object.values(groups).forEach(g=>Object.entries(g.need).forEach(([id,a])=>total[id]=(total[id]||0)+a));
   const short=Object.entries(total).filter(([id,a])=>{const m=materialById(id);return m&&num(m.stock)<a}).length;
   $('#calcSummary').textContent=cookies?`${plural(cookies,'galleta','galletas')}${short?` · faltan ${short}`:''}`:'';
-  const names=Object.keys(groups).sort();
+  const names=Object.keys(groups).sort((a,b)=>(a==='Masa normal'?-1:b==='Masa normal'?1:0));
   $('#calcResults').innerHTML=names.map(gname=>{
     const g=groups[gname];
     const rows=Object.entries(g.need).map(([id,amt])=>({m:materialById(id),amt})).filter(x=>x.m).sort((a,b)=>recipeIngredientRank(a.m.name)-recipeIngredientRank(b.m.name));
-    return `<div class="dough"><div class="dough-head"><b>${gname}</b><span>${plural(g.cookies,'galleta','galletas')}</span></div>${rows.map(({m,amt})=>{const st=num(m.stock),miss=total[m.id]-st;return `<div class="need"><b>${esc(recipeIngredientName(m.name))}</b><span class="amt">${batchQtyLabel(amt,m.unit)}</span>${miss>0?`<small class="short">Te faltan ${batchQtyLabel(miss,m.unit)}</small>`:''}</div>`}).join('')}</div>`;
+    return `<div class="dough"><div class="dough-head"><b>${gname}</b><span>${plural(g.cookies,'galleta','galletas')}</span></div>${splitHTML(g,gname)}<div class="dough-sub">Ingredientes</div>${rows.map(({m,amt})=>{const st=num(m.stock),miss=total[m.id]-st;return `<div class="need"><b>${esc(recipeIngredientName(m.name))}</b><span class="amt">${batchQtyLabel(amt,m.unit)}</span>${miss>0?`<small class="short">Te faltan ${batchQtyLabel(miss,m.unit)}</small>`:''}</div>`}).join('')}</div>`;
   }).join('');
 }
 function openCalc(fromOrders=false){
@@ -2981,7 +2978,6 @@ $('#calcCopy').addEventListener('click',async()=>{
 });
 
 function renderAll(){
-  if(!window._shrinkDone&&flavors.some(f=>f.photo&&f.photo.length>=30000)){window._shrinkDone=true;setTimeout(shrinkStoredPhotos,0)}
   renderHome();renderOrders();renderFinance();renderInventory();
   if($('#clients').classList.contains('active'))renderClients();
   if($('#quotes').classList.contains('active'))renderQuotes();
