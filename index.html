@@ -822,6 +822,10 @@ body.sync-error .topbar{background:#8E2F2A}
     <div id="menuPacks"></div>
   </div>
   <div class="card">
+    <div class="card-head"><div><h3>Catálogos de temporada</h3><span class="sub">Un catálogo marcado solo aparece en pedidos durante esos meses</span></div></div>
+    <div id="menuSeasons"></div>
+  </div>
+  <div class="card">
     <div class="card-head"><div><h3>Sabores</h3></div><button type="button" class="primary btn-sm" id="addFlavorBtn">+ Sabor</button></div>
     <div id="menuFlavors"></div>
   </div>
@@ -894,7 +898,7 @@ body.sync-error .topbar{background:#8E2F2A}
           <label class="coupon-row" id="couponRow"><div><b>Cupón CUPONERA</b><small id="couponHint">+1 galleta gratis</small></div><span class="switch"><input type="checkbox" id="couponCheck"><i></i></span></label>
           <div class="ticket-cut"></div>
           <div class="grid2 order-only" style="grid-template-columns:1fr 1fr">
-            <div class="field"><label for="paid">Ya pagó $</label><input id="paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label for="paid">Anticipo / ya pagó $</label><input id="paid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
             <div class="field"><label for="status">Estado</label><select id="status"><option value="Pendiente">En preparación</option><option value="Listo">Listo</option></select></div>
           </div>
           <details class="more-opts" id="moreOpts">
@@ -1138,6 +1142,14 @@ const DEFAULT_PACKS=[
 const DEFAULT_SETTINGS={cardMode:'perCookie',cardValue:2};
 const SEGMENT_PRESETS=['UDEM','Café','Particular','Evento','Empresa'];
 const QUOTE_STATUSES=['Enviada','Aceptada','Rechazada','Convertida'];
+const MONTHS_ES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const NAVIDAD_REVISION='magu-catalogo-navidad-2026-11-23';
+const NAVIDAD_PACKS=[
+  {id:'navPostal',label:'Postal Navideña',size:1,price:40,grams:90,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBox6',label:'Box Navideña',size:6,price:190,grams:90,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBowl6',label:'Bowl Navideño de 6',size:6,price:95,grams:45,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBowl12',label:'Bowl Navideño de 12',size:12,price:190,grams:45,catalog:'Navidad',active:true,coupon:false}
+];
 
 // Arreglos "vivos": se reemplaza su contenido, nunca la referencia.
 const flavors=[];
@@ -1153,6 +1165,15 @@ const activeFlavors=()=>flavors.filter(f=>f.active);
 const activePacks=()=>packs.filter(p=>p.active);
 const packById=id=>packs.find(p=>p.id===id);
 const flavorById=id=>flavors.find(f=>f.id===id);
+// Catálogos de temporada: un catálogo sin temporada está siempre disponible.
+function catalogSeason(name){const s=settings.catalogSeasons&&settings.catalogSeasons[name];return (s&&s.from&&s.to)?s:null}
+function catalogInSeason(name){
+  const s=catalogSeason(name);if(!s)return true;
+  const m=new Date().getMonth()+1,from=Number(s.from),to=Number(s.to);
+  return from<=to?(m>=from&&m<=to):(m>=from||m<=to);
+}
+function seasonLabel(name){const s=catalogSeason(name);return s?`${MONTHS_ES[s.from-1]}–${MONTHS_ES[s.to-1]}`:''}
+function monthOptions(sel){return MONTHS_ES.map((m,i)=>`<option value="${i+1}" ${Number(sel)===i+1?'selected':''}>${m}</option>`).join('')}
 
 const baseExpenseItems=[
 'Azúcar morena','Azúcar blanca','Splenda granular','Mantequilla','Oreo','Lotus','Nutella',
@@ -1188,6 +1209,7 @@ const EXCEL_COSTS=[
 const EXCEL_PACKAGING={pack1:1.36,pack4:8,pack6:10,pack10:14};
 let costsRevision='';
 const INITIAL_MATERIAL_EXPENSE_ID='gasto_materiales_iniciales_magu_2026_09_13';
+let navidadRevision=NAVIDAD_REVISION;
 let recipeRevision=RECIPE_REVISION;
 let nuttyRecipeRevision=NUTTY_RECIPE_REVISION;
 let vanillaUnitRevision=VANILLA_UNIT_REVISION;
@@ -1276,7 +1298,7 @@ function snapshotState(level=0){
   // Respaldo dentro del primer material de Stock (los materiales siempre se guardan completos).
   const blob=level>=3?null:level>=2?v2lite:v2;
   const mats=inventoryMaterials.map((m,i)=>i===0&&blob?{...m,_magu:blob}:m);
-  const base={orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials:mats,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,updatedAt:new Date().toISOString()};
+  const base={orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials:mats,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,navidadRevision,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,updatedAt:new Date().toISOString()};
   if(level>=4){
     // Formato idéntico al de la versión anterior de la app
     base.orders=orders.map(o=>({id:o.id,customer:o.customer,deliveryDate:o.deliveryDate,deliveryTime:o.deliveryTime||'',status:o.status,
@@ -1317,6 +1339,15 @@ function applyState(state){
   settings={...DEFAULT_SETTINGS,...((pick('settings')&&typeof pick('settings')==='object')?pick('settings'):{})};
   quotes=Array.isArray(pick('quotes'))?pick('quotes'):[];
   clientSegments=(pick('clientSegments')&&typeof pick('clientSegments')==='object')?pick('clientSegments'):{};
+  // Catálogo navideño: se agrega una sola vez (no se re-inserta si lo editas o borras).
+  let navidadMigrated=false;
+  if(state.navidadRevision!==NAVIDAD_REVISION){
+    NAVIDAD_PACKS.forEach(np=>{if(!packs.some(p=>p.id===np.id))packs.push(normPack(np))});
+    settings.catalogSeasons={...(settings.catalogSeasons&&typeof settings.catalogSeasons==='object'?settings.catalogSeasons:{})};
+    if(!settings.catalogSeasons.Navidad)settings.catalogSeasons.Navidad={from:11,to:12};
+    navidadMigrated=true;
+  }
+  navidadRevision=NAVIDAD_REVISION;
   if(needsPriceUpdate){
     flavors.forEach(f=>manualCookieCosts[f.id]=35);
     packPrices={pack1:35,pack4:130,pack6:190,pack10:300};
@@ -1340,7 +1371,7 @@ function applyState(state){
   if(needsNuttyRecipeUpdate)cookieRecipes.nutty=defaultRecipesPerCookie().nutty;
   const initialExpenseAdded=ensureInitialMaterialExpense();
   recipeRevision=RECIPE_REVISION;nuttyRecipeRevision=NUTTY_RECIPE_REVISION;vanillaUnitRevision=VANILLA_UNIT_REVISION;priceRevision=PRICE_REVISION;financeCostSeparationRevision=FINANCE_COST_SEPARATION_REVISION;
-  return costsMigrated||needsRecipeUpdate||needsNuttyRecipeUpdate||needsVanillaUnitUpdate||needsPriceUpdate||initialExpenseAdded||financeCostsMigrated;
+  return costsMigrated||needsRecipeUpdate||needsNuttyRecipeUpdate||needsVanillaUnitUpdate||needsPriceUpdate||initialExpenseAdded||financeCostsMigrated||navidadMigrated;
 }
 function authHeaders(extra={}){return {...extra,'x-magu-password':sharedPassword}}
 function showAuth(message=''){
@@ -1667,15 +1698,14 @@ function sortRecipeRows(rows=[]){
 function payState(o){
   const total=num(o.total),paid=num(o.paid);
   if(paid<=0)return 'unpaid';
-  // Pedido entregado con algún pago: lo que dieron se toma como el total (no queda pendiente)
-  if(o.status==='Listo')return 'paid';
+  // Anticipo: pagó una parte pero aún falta. "Listo" (entregado) ya no cambia el estado de pago.
   if(paid+0.009<total)return 'partial';
   return 'paid';
 }
-const dueOf=o=>payState(o)==='paid'?0:Math.max(0,num(o.total)-num(o.paid));
-const realTotal=o=>(o.status==='Listo'&&num(o.paid)>0)?num(o.paid):num(o.total);
-const PAY_LABEL={unpaid:'Sin pagar',partial:'Pago parcial',paid:'Pagado'};
-const PAY_STATUS={unpaid:'Pendiente',partial:'Parcial',paid:'Pagado'};
+const dueOf=o=>Math.max(0,num(o.total)-num(o.paid));
+const realTotal=o=>num(o.total);
+const PAY_LABEL={unpaid:'Sin pagar',partial:'Anticipo',paid:'Pagado'};
+const PAY_STATUS={unpaid:'Pendiente',partial:'Anticipo',paid:'Pagado'};
 function cardSurchargeFor(method,paidCookies,subtotal){
   if(method!=='Tarjeta')return 0;
   const v=num(settings.cardValue);
@@ -1737,7 +1767,7 @@ function stepperHTML(id,value=0){
 function renderOrderCatalog(source=null){
   const usedPacks=new Set((source?.packs||[]).map(p=>p.id));
   const usedFlavors=new Set((source?.flavors||[]).map(f=>f.id));
-  const visiblePacks=packs.filter(p=>p.active||usedPacks.has(p.id));
+  const visiblePacks=packs.filter(p=>(p.active&&catalogInSeason(p.catalog))||usedPacks.has(p.id));
   const catalogs=[...new Set(visiblePacks.map(p=>p.catalog))];
   $('#orderPacks').innerHTML=catalogs.map(cat=>(catalogs.length>1?`<div class="pack-cat">${esc(cat)}</div>`:'')+visiblePacks.filter(p=>p.catalog===cat).map(p=>`
       <div class="pack-card" id="pkcard-${p.id}">
@@ -1815,9 +1845,9 @@ function calc(){
   $('#cookieCount').textContent=plural(count,'galleta','galletas');
   if(mode==='order'){
     const paid=num($('#paid').value);
-    const due=$('#status').value==='Listo'&&paid>0?0:Math.max(0,total-paid);
+    const due=Math.max(0,total-paid);
     $('#balanceLine').innerHTML=paid<=0?`<div><span>Sin pago registrado</span><span>Debe ${money(total)}</span></div>`
-      :due>0.009?`<div style="color:var(--yellow);font-weight:700"><span>Pago parcial</span><span>Falta ${money(due)}</span></div>`
+      :due>0.009?`<div style="color:var(--yellow);font-weight:700"><span>Anticipo ${money(paid)}</span><span>Falta ${money(due)}</span></div>`
       :`<div style="color:var(--green);font-weight:700"><span>✓ Pagado</span><span></span></div>`;
 
   }else $('#balanceLine').innerHTML='';
@@ -2079,8 +2109,8 @@ function inDateFilter(date){
 const TAB_FILTER={prep:o=>o.status!=='Listo',due:o=>o.status==='Listo'&&payState(o)!=='paid',paid:o=>o.status==='Listo'&&payState(o)==='paid',all:()=>true};
 function statusPill(o){
   const ps=payState(o),due=dueOf(o);
-  if(o.status!=='Listo')return `<span class="tag prep">En preparación</span>`+(ps!=='paid'?`<span class="tag ${ps}">${ps==='partial'?'Falta '+money(due):'Sin pagar'}</span>`:'<span class="tag paid">Pagado</span>');
-  return ps==='paid'?'<span class="tag paid">✓ Pagado</span>':`<span class="tag ${ps}">Cobrar ${money(due)}</span>`;
+  if(o.status!=='Listo')return `<span class="tag prep">En preparación</span>`+(ps==='paid'?'<span class="tag paid">Pagado</span>':ps==='partial'?`<span class="tag partial">Anticipo · falta ${money(due)}</span>`:'<span class="tag unpaid">Sin pagar</span>');
+  return ps==='paid'?'<span class="tag paid">✓ Pagado</span>':ps==='partial'?`<span class="tag partial">Anticipo · falta ${money(due)}</span>`:`<span class="tag unpaid">Cobrar ${money(due)}</span>`;
 }
 function initials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'}
 function orderRowHTML(o){
@@ -2136,9 +2166,16 @@ function openOrderSheet(id){
       <div class="list-row"><span>Falta</span><b class="${due>0?'money-neg':'money-pos'}">${money(due)}</b></div>
     </div>
     ${o.notes?`<div class="card" style="background:#FFFBEF">${esc(o.notes)}</div>`:''}
+    ${ps!=='paid'?`<div class="card" style="margin-top:0">
+      <div class="list-row" style="border:0;padding-top:0"><span>${ps==='partial'?'Anticipo recibido':'Registrar pago'}</span><b>${money(o.paid)} de ${money(o.total)}</b></div>
+      <div class="grid2" style="grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end">
+        <div class="field" style="margin:0"><label for="sheetPayInput">Abono / anticipo $</label><input id="sheetPayInput" type="number" min="0" step="0.01" inputmode="decimal" value="${num(due).toFixed(2)}"></div>
+        <button type="button" class="primary btn-sm" data-sheet-addpay>Registrar</button>
+      </div>
+      <button type="button" class="secondary" data-sheet-payfull style="width:100%;margin-top:8px">Pagó todo (faltan ${money(due)})</button>
+    </div>`:''}
     <div class="sheet-actions">
       ${!ready?`<button type="button" class="primary" data-sheet-ready>✓ Marcar listo</button>`:''}
-      ${ps!=='paid'?`<button type="button" class="${ready?'primary':'secondary'}" data-sheet-pay>Cobrar ${money(due)}</button>`:''}
       <button type="button" class="secondary" data-sheet-doc>Cotización</button>
       <button type="button" class="secondary" data-sheet-edit>Editar</button>
       <button type="button" class="danger-btn" data-sheet-del>Eliminar</button>
@@ -2148,10 +2185,12 @@ function openOrderSheet(id){
   body.querySelector('[data-sheet-edit]').onclick=()=>{$('#orderSheet').close();openOrder(o)};
   body.querySelector('[data-sheet-del]').onclick=()=>{$('#orderSheet').close();deleteOrder(o.id)};
   const r=body.querySelector('[data-sheet-ready]');if(r)r.onclick=()=>{const up={...o,status:'Listo'};adjustStockForOrderTransition(o,up);Object.assign(o,up);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll();openOrderSheet(o.id)};
-  const p=body.querySelector('[data-sheet-pay]');if(p)p.onclick=()=>{
-    const v=prompt(`¿Cuánto te pagó ${o.customer}? (falta ${money(due)})`,String(due));if(v===null)return;
-    const amount=Number(String(v).replace(/[^0-9.]/g,''));if(!(amount>0)){alert('Escribe un monto mayor a 0.');return}
+  const addp=body.querySelector('[data-sheet-addpay]');if(addp)addp.onclick=()=>{
+    const amount=num(body.querySelector('#sheetPayInput')?.value);
+    if(amount<=0){alert('Escribe un monto mayor a 0.');return}
     o.paid=num(o.paid)+amount;o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll();openOrderSheet(o.id)};
+  const payf=body.querySelector('[data-sheet-payfull]');if(payf)payf.onclick=()=>{
+    o.paid=num(o.total);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll();openOrderSheet(o.id)};
   if(!$('#orderSheet').open)$('#orderSheet').showModal();
 }
 
@@ -2291,7 +2330,7 @@ $('#quoteList').addEventListener('change',e=>{
 function packInUse(id){return orders.some(o=>(o.packs||[]).some(p=>p.id===id))||quotes.some(q=>(q.packs||[]).some(p=>p.id===id))}
 function renderMenu(){
   const catalogs=[...new Set(packs.map(p=>p.catalog))];
-  $('#menuPacks').innerHTML=catalogs.map(cat=>`<div class="catalog-title">${esc(cat)}</div><div class="price-grid">${packs.filter(p=>p.catalog===cat).map(p=>`
+  $('#menuPacks').innerHTML=catalogs.map(cat=>`<div class="catalog-title">${esc(cat)}${seasonLabel(cat)?` <span class="tag ${catalogInSeason(cat)?'ready':'zero'}" style="font-size:11px;text-transform:none;letter-spacing:0">Solo ${seasonLabel(cat)}${catalogInSeason(cat)?'':' · fuera de temporada'}</span>`:''}</div><div class="price-grid">${packs.filter(p=>p.catalog===cat).map(p=>`
     <button type="button" class="price-box ${p.active?'':'off'}" data-pack="${p.id}">
       <b>${esc(p.label)}</b><strong>${p.price>0?money(p.price):'Sin precio'}</strong>
       <small>${plural(p.size,'galleta','galletas')} · ${p.grams} g${p.size>1&&p.price>0?` · ${money(p.price/p.size)} c/u`:''}</small>
@@ -2301,6 +2340,18 @@ function renderMenu(){
     <button type="button" class="ghost fname" data-flavor-edit="${f.id}" style="text-align:left;padding:4px 0;flex:1">${esc(f.name)}</button>
     <label class="switch" aria-label="Disponible"><input type="checkbox" data-flavor-toggle="${f.id}" ${f.active?'checked':''}><i></i></label>
   </div>`).join('');
+  const seasonCats=[...new Set(packs.map(p=>p.catalog))];
+  $('#menuSeasons').innerHTML=seasonCats.map(cat=>{
+    const s=catalogSeason(cat),on=catalogInSeason(cat);
+    return `<div class="flavor-row" style="flex-wrap:wrap">
+      <div style="flex:1;min-width:0"><div class="fname">${esc(cat)}</div><small class="sub">${s?`Solo ${seasonLabel(cat)} · ${on?'disponible ahora':'fuera de temporada'}`:'Siempre disponible'}</small></div>
+      <label class="switch" aria-label="Solo por temporada"><input type="checkbox" data-season-toggle="${esc(cat)}" ${s?'checked':''}><i></i></label>
+      ${s?`<div class="grid2" style="flex-basis:100%;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div class="field"><label>Desde</label><select data-season-from="${esc(cat)}">${monthOptions(s.from)}</select></div>
+        <div class="field"><label>Hasta</label><select data-season-to="${esc(cat)}">${monthOptions(s.to)}</select></div>
+      </div>`:''}
+    </div>`;
+  }).join('');
   if(document.activeElement!==$('#cardMode'))$('#cardMode').value=settings.cardMode;
   if(document.activeElement!==$('#cardValue'))$('#cardValue').value=settings.cardValue;
   updateCardExample();
@@ -2318,6 +2369,13 @@ function updateCardExample(){
 $('#cardMode').addEventListener('change',updateCardExample);
 $('#cardValue').addEventListener('input',updateCardExample);
 $('#saveCardSettings').addEventListener('click',()=>{settings={...settings,cardMode:$('#cardMode').value,cardValue:num($('#cardValue').value)};saveSharedState();alert('Listo, se aplicará en pedidos y cotizaciones nuevos.')});
+$('#menuSeasons').addEventListener('change',e=>{
+  if(!settings.catalogSeasons||typeof settings.catalogSeasons!=='object')settings.catalogSeasons={};
+  const t=e.target.closest('[data-season-toggle]');
+  if(t){const cat=t.dataset.seasonToggle;if(t.checked)settings.catalogSeasons[cat]={from:11,to:12};else delete settings.catalogSeasons[cat];saveSharedState();renderMenu();renderAll();return}
+  const el=e.target.closest('[data-season-from],[data-season-to]');
+  if(el){const cat=el.dataset.seasonFrom||el.dataset.seasonTo;const s={from:11,to:12,...(settings.catalogSeasons[cat]||{})};if(el.dataset.seasonFrom)s.from=Number(el.value);if(el.dataset.seasonTo)s.to=Number(el.value);settings.catalogSeasons[cat]=s;saveSharedState();renderMenu();renderAll()}
+});
 
 function openPackDialog(id=''){
   const p=id?packById(id):null;
