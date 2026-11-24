@@ -1794,6 +1794,10 @@ $('#moreBtn').addEventListener('click',()=>$('#moreDialog').showModal());
 /* =========================================================
    FORMULARIO DE PEDIDO / COTIZACIÓN
    ========================================================= */
+const isBulkNavidadPack=p=>p.catalog==='Navidad'&&/^nav(Bolsa|BoxPaq|Bowl6Paq|Bowl12Paq)/.test(p.id);
+const bulkGroupOf=p=>isBulkNavidadPack(p)?(/10$/.test(p.id)?10:/20$/.test(p.id)?20:0):0;
+// Dentro del grupo "Paquetes de 10/20" no se repite el número en el nombre
+const shortPackLabel=p=>bulkGroupOf(p)?String(p.label).replace(/\s*·\s*paquete de \d+( cajas)?\s*$/i,'').trim():p.label;
 function stepperHTML(id,value=0){
   return `<div class="stepper"><button type="button" data-step="${id}" data-d="-1" aria-label="Quitar">−</button><input id="${id}" type="number" min="0" step="1" inputmode="numeric" value="${value}"><button type="button" data-step="${id}" data-d="1" aria-label="Agregar">+</button></div>`;
 }
@@ -1809,12 +1813,12 @@ function renderOrderCatalog(source=null){
   $('#orderCatChips').classList.toggle('hidden',catalogs.length<=1);
   // Navidad: mantener las presentaciones individuales visibles y agrupar mayoreo por paquetes de 10 y 20.
   const packCardHTML=p=>`<div class="pack-card ${p.catalog===orderCatalog?'':'hidden'}" id="pkcard-${p.id}" data-cat="${esc(p.catalog)}">
-    <div class="item-name">${esc(p.label)}</div>
+    <div class="item-name">${esc(shortPackLabel(p))}</div>
     <div class="price">${p.price>0?money(p.price):'<span style="color:var(--red);font-size:14px">Sin precio</span>'}</div>
     <div class="item-sub"><span class="m-price">${p.price>0?money(p.price)+' · ':''}</span>${plural(p.size,'galleta','galletas')} · ${p.grams} g</div>
     ${stepperHTML('pk-'+p.id)}
   </div>`;
-  const isBulkNavidad=p=>p.catalog==='Navidad'&&/^nav(Bolsa|BoxPaq|Bowl6Paq|Bowl12Paq)/.test(p.id);
+  const isBulkNavidad=isBulkNavidadPack;
   const regularAndIndividual=visiblePacks.filter(p=>!isBulkNavidad(p)).map(packCardHTML).join('');
   const bulk10=visiblePacks.filter(p=>isBulkNavidad(p)&&/10$/.test(p.id));
   const bulk20=visiblePacks.filter(p=>isBulkNavidad(p)&&/20$/.test(p.id));
@@ -2386,12 +2390,19 @@ $('#quoteList').addEventListener('change',e=>{
 function packInUse(id){return orders.some(o=>(o.packs||[]).some(p=>p.id===id))||quotes.some(q=>(q.packs||[]).some(p=>p.id===id))}
 function renderMenu(){
   const catalogs=[...new Set(packs.map(p=>p.catalog))];
-  $('#menuPacks').innerHTML=catalogs.map(cat=>`<div class="catalog-title">${esc(cat)}${seasonLabel(cat)?` <span class="tag ${catalogInSeason(cat)?'ready':'zero'}" style="font-size:11px;text-transform:none;letter-spacing:0">Solo ${seasonLabel(cat)}${catalogInSeason(cat)?'':' · fuera de temporada'}</span>`:''}</div><div class="price-grid">${packs.filter(p=>p.catalog===cat).map(p=>`
+  const priceBox=p=>`
     <button type="button" class="price-box ${p.active?'':'off'}" data-pack="${p.id}">
-      <b>${esc(p.label)}</b><strong>${p.price>0?money(p.price):'Sin precio'}</strong>
+      <b>${esc(shortPackLabel(p))}</b><strong>${p.price>0?money(p.price):'Sin precio'}</strong>
       <small>${plural(p.size,'galleta','galletas')} · ${p.grams} g${p.size>1&&p.price>0?` · ${money(p.price/p.size)} c/u`:''}</small>
       <small>${p.active?'✓ Disponible':'Apagada'}${p.coupon?' · cupón':''}</small>
-    </button>`).join('')}</div>`).join('');
+    </button>`;
+  const menuGroup=(title,items)=>items.length?`<details class="pack-accordion" style="margin:8px 0"><summary><span>${title}<small>${items.length} presentaciones</small></span></summary><div class="price-grid" style="padding:0 9px 9px">${items.map(priceBox).join('')}</div></details>`:'';
+  $('#menuPacks').innerHTML=catalogs.map(cat=>{
+    const inCat=packs.filter(p=>p.catalog===cat);
+    const normal=inCat.filter(p=>!bulkGroupOf(p));
+    const g10=inCat.filter(p=>bulkGroupOf(p)===10),g20=inCat.filter(p=>bulkGroupOf(p)===20);
+    return `<div class="catalog-title">${esc(cat)}${seasonLabel(cat)?` <span class="tag ${catalogInSeason(cat)?'ready':'zero'}" style="font-size:11px;text-transform:none;letter-spacing:0">Solo ${seasonLabel(cat)}${catalogInSeason(cat)?'':' · fuera de temporada'}</span>`:''}</div>${normal.length?`<div class="price-grid">${normal.map(priceBox).join('')}</div>`:''}${menuGroup('Paquetes de 10',g10)}${menuGroup('Paquetes de 20',g20)}`;
+  }).join('');
   $('#menuFlavors').innerHTML=flavors.map(f=>`<div class="flavor-row ${f.active?'':'off'}">
     <button type="button" class="ghost fname" data-flavor-edit="${f.id}" style="text-align:left;padding:4px 0;flex:1">${esc(f.name)}</button>
     <label class="switch" aria-label="Disponible"><input type="checkbox" data-flavor-toggle="${f.id}" ${f.active?'checked':''}><i></i></label>
