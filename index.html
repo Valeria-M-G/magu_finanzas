@@ -420,6 +420,26 @@ dialog::backdrop{background:rgba(7,27,57,.45)}
 .pack-accordion summary small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:2px}
 .pack-accordion .pack-accordion-grid{display:grid;grid-template-columns:1fr;gap:7px;padding:0 9px 9px}
 .pack-accordion .pack-card{width:100%;min-width:0}
+/* Navidad agrupada: lista vertical limpia */
+.pack-row.grouped{flex-direction:column;overflow:visible;gap:7px;padding:0;scroll-snap-type:none}
+.pack-row.grouped .pack-card,.pack-accordion .pack-card{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:4px 10px;align-items:center;text-align:left;padding:10px 12px;border-radius:15px;flex:none;width:100%}
+.pack-row.grouped .pack-card .item-name,.pack-accordion .pack-card .item-name{min-height:0;display:block;font-size:14px;grid-column:1}
+.pack-row.grouped .pack-card .price,.pack-accordion .pack-card .price{display:none}
+.pack-row.grouped .pack-card .m-price,.pack-accordion .pack-card .m-price{display:inline!important;font-weight:800;color:var(--navy)}
+.pack-row.grouped .pack-card .item-sub,.pack-accordion .pack-card .item-sub{margin:0;grid-column:1;grid-row:2}
+.pack-row.grouped .pack-card .stepper,.pack-accordion .pack-card .stepper{grid-column:2;grid-row:1/3}
+.pack-grp-title{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 2px 0}
+.pack-accordion{background:var(--blue-soft);border-color:#B7CAE5;margin:0}
+.pack-accordion summary{font-size:15px}
+.pack-accordion .pack-accordion-grid{background:#fff;padding:9px;border-top:1px solid #D5DEEA}
+.cat-acc{margin:10px 0;background:#fff;border-color:var(--line)}
+.cat-acc>summary{font-size:15px}
+.cat-acc .cat-acc-body{padding:0 12px 12px;border-top:1px solid var(--line)}
+.season-box{background:var(--blue-soft);border:1px solid #D5DEEA;border-radius:14px;padding:10px 12px;margin-top:12px}
+.season-box .label{margin-bottom:6px}
+.season-box select{padding:9px 8px}
+.pack-grp-badge{margin-left:auto;margin-right:6px;background:var(--navy);color:#fff;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:900}
+.pack-grp-badge:empty{display:none}
 .pack-card{flex:0 0 152px;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;text-align:center;transition:.15s}
 .pack-card.has-qty{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,40,87,.15)}
 .pack-icon{width:52px;height:52px;margin:0 auto 7px;border-radius:50%;background:var(--blue-soft);display:grid;place-items:center;font-size:25px}
@@ -827,12 +847,8 @@ body.sync-error .topbar{background:#8E2F2A}
 <section id="menu" class="page">
   <div class="section-head"><div><h2>Menú</h2></div></div>
   <div class="card" style="margin-top:0">
-    <div class="card-head"><div><h3>Presentaciones y precios</h3></div><button type="button" class="primary btn-sm" id="addPackBtn">+ Nueva</button></div>
+    <div class="card-head"><div><h3>Presentaciones y precios</h3><span class="sub">Toca un catálogo para desplegarlo, cambiar sus fechas o quitarlas</span></div><button type="button" class="primary btn-sm" id="addPackBtn">+ Nueva</button></div>
     <div id="menuPacks"></div>
-  </div>
-  <div class="card">
-    <div class="card-head"><div><h3>Catálogos de temporada</h3><span class="sub">Un catálogo marcado solo aparece en pedidos durante esos meses</span></div></div>
-    <div id="menuSeasons"></div>
   </div>
   <div class="card">
     <div class="card-head"><div><h3>Sabores</h3></div><button type="button" class="primary btn-sm" id="addFlavorBtn">+ Sabor</button></div>
@@ -1192,10 +1208,17 @@ const flavorById=id=>flavors.find(f=>f.id===id);
 function catalogSeason(name){const s=settings.catalogSeasons&&settings.catalogSeasons[name];return (s&&s.from&&s.to)?s:null}
 function catalogInSeason(name){
   const s=catalogSeason(name);if(!s)return true;
-  const m=new Date().getMonth()+1,from=Number(s.from),to=Number(s.to);
-  return from<=to?(m>=from&&m<=to):(m>=from||m<=to);
+  const d=new Date(),now=(d.getMonth()+1)*100+d.getDate();
+  const a=Number(s.from)*100+(Number(s.fromDay)||1),b=Number(s.to)*100+(Number(s.toDay)||31);
+  return a<=b?(now>=a&&now<=b):(now>=a||now<=b);
 }
-function seasonLabel(name){const s=catalogSeason(name);return s?`${MONTHS_ES[s.from-1]}–${MONTHS_ES[s.to-1]}`:''}
+function seasonLabel(name){
+  const s=catalogSeason(name);if(!s)return '';
+  const fd=Number(s.fromDay)||1,td=Number(s.toDay)||31;
+  const f=`${fd} ${MONTHS_ES[s.from-1]}`,t=`${td} ${MONTHS_ES[s.to-1]}`;
+  return (fd===1&&td>=31)?`${MONTHS_ES[s.from-1]}–${MONTHS_ES[s.to-1]}`:`${f} – ${t}`;
+}
+function dayOptions(sel){return Array.from({length:31},(_,i)=>`<option value="${i+1}" ${Number(sel)===i+1?'selected':''}>${i+1}</option>`).join('')}
 function monthOptions(sel){return MONTHS_ES.map((m,i)=>`<option value="${i+1}" ${Number(sel)===i+1?'selected':''}>${m}</option>`).join('')}
 
 const baseExpenseItems=[
@@ -1822,12 +1845,15 @@ function renderOrderCatalog(source=null){
   const regularAndIndividual=visiblePacks.filter(p=>!isBulkNavidad(p)).map(packCardHTML).join('');
   const bulk10=visiblePacks.filter(p=>isBulkNavidad(p)&&/10$/.test(p.id));
   const bulk20=visiblePacks.filter(p=>isBulkNavidad(p)&&/20$/.test(p.id));
-  const accordionHTML=(title,items)=>items.length?`<details class="pack-accordion" data-cat="Navidad">
-    <summary><span>${title}<small>${items.length} opciones de presentación</small></span></summary>
+  const accordionHTML=(n,items)=>items.length?`<details class="pack-accordion ${orderCatalog==='Navidad'?'':'hidden'}" data-cat="Navidad">
+    <summary><span>Paquetes de ${n}<small>${items.length} presentaciones</small></span><span class="pack-grp-badge" id="pkgrp-${n}"></span></summary>
     <div class="pack-accordion-grid">${items.map(packCardHTML).join('')}</div>
   </details>`:'';
-  const christmasBulk=orderCatalog==='Navidad'?accordionHTML('Paquetes de 10',bulk10)+accordionHTML('Paquetes de 20',bulk20):'';
-  $('#orderPacks').innerHTML=(orderCatalog==='Navidad'?regularAndIndividual+christmasBulk:visiblePacks.map(packCardHTML).join(''))||'<div class="empty">No hay presentaciones activas. Actívalas en Menú.</div>';
+  const hasBulk=bulk10.length||bulk20.length;
+  const bulkHTML=hasBulk?`<div class="pack-grp-title ${orderCatalog==='Navidad'?'':'hidden'}" data-cat="Navidad">Mayoreo</div>`+accordionHTML(10,bulk10)+accordionHTML(20,bulk20):'';
+  const normalHTML=visiblePacks.filter(p=>!isBulkNavidad(p)).map(packCardHTML).join('');
+  $('#orderPacks').classList.toggle('grouped',!!hasBulk&&orderCatalog==='Navidad');
+  $('#orderPacks').innerHTML=(normalHTML+bulkHTML)||'<div class="empty">No hay presentaciones activas. Actívalas en Menú.</div>';
   const visibleFlavors=flavors.filter(f=>f.active||usedFlavors.has(f.id));
   $('#orderFlavors').innerHTML=visibleFlavors.map(f=>`
     <div class="flavor-card" id="flcard-${f.id}">
@@ -1863,6 +1889,7 @@ function calc(){
     subtotal+=q*p.price;paidCookies+=q*p.size;
     if(p.price<=0)noPrice.push(p.label);
   });
+  [10,20].forEach(n=>{const b=document.getElementById('pkgrp-'+n);if(!b)return;const t=packs.filter(p=>bulkGroupOf(p)===n).reduce((a,p)=>a+packQty(p.id),0);b.textContent=t>0?t+' en pedido':''});
   const eligible=packs.some(p=>p.coupon&&packQty(p.id)>0);
   const coupon=$('#couponCheck');
   coupon.disabled=!eligible;if(!eligible)coupon.checked=false;
@@ -1964,6 +1991,8 @@ $('#orderCatChips').addEventListener('click',e=>{
   orderCatalog=b.dataset.ordercat;
   $$('#orderCatChips .chip').forEach(c=>c.classList.toggle('active',c.dataset.ordercat===orderCatalog));
   $$('#orderPacks .pack-card').forEach(card=>card.classList.toggle('hidden',card.dataset.cat!==orderCatalog));
+  $$('#orderPacks .pack-accordion,#orderPacks .pack-grp-title').forEach(el=>el.classList.toggle('hidden',el.dataset.cat!==orderCatalog));
+  $('#orderPacks').classList.toggle('grouped',orderCatalog==='Navidad'&&!!$('#orderPacks .pack-accordion'));
 });
 $('#goToCart').addEventListener('click',()=>{const r=$('#posCart').getBoundingClientRect();if(r.bottom<=window.innerHeight+40)$('#orderForm').requestSubmit();else $('#posCart').scrollIntoView({behavior:'smooth',block:'end'})});
 $('#closeDialog').addEventListener('click',()=>$('#orderDialog').close());
@@ -2397,28 +2426,34 @@ function renderMenu(){
       <small>${p.active?'✓ Disponible':'Apagada'}${p.coupon?' · cupón':''}</small>
     </button>`;
   const menuGroup=(title,items)=>items.length?`<details class="pack-accordion" style="margin:8px 0"><summary><span>${title}<small>${items.length} presentaciones</small></span></summary><div class="price-grid" style="padding:0 9px 9px">${items.map(priceBox).join('')}</div></details>`:'';
+  const openSet=(window._menuOpen=window._menuOpen||new Set(['cat:Regular']));
+  const isOpen=k=>openSet.has(k)?'open':'';
+  const menuGroup2=(cat,n,items)=>items.length?`<details class="pack-accordion" data-acc="grp:${esc(cat)}:${n}" ${isOpen('grp:'+cat+':'+n)} style="margin:8px 0"><summary><span>Paquetes de ${n}<small>${items.length} presentaciones</small></span></summary><div class="price-grid" style="padding:0 9px 9px">${items.map(priceBox).join('')}</div></details>`:'';
   $('#menuPacks').innerHTML=catalogs.map(cat=>{
     const inCat=packs.filter(p=>p.catalog===cat);
     const normal=inCat.filter(p=>!bulkGroupOf(p));
     const g10=inCat.filter(p=>bulkGroupOf(p)===10),g20=inCat.filter(p=>bulkGroupOf(p)===20);
-    return `<div class="catalog-title">${esc(cat)}${seasonLabel(cat)?` <span class="tag ${catalogInSeason(cat)?'ready':'zero'}" style="font-size:11px;text-transform:none;letter-spacing:0">Solo ${seasonLabel(cat)}${catalogInSeason(cat)?'':' · fuera de temporada'}</span>`:''}</div>${normal.length?`<div class="price-grid">${normal.map(priceBox).join('')}</div>`:''}${menuGroup('Paquetes de 10',g10)}${menuGroup('Paquetes de 20',g20)}`;
-  }).join('');
+    const se=catalogSeason(cat),on=catalogInSeason(cat),e=esc(cat);
+    const seasonBox=se?`<div class="season-box">
+        <div class="label">Fechas del catálogo</div>
+        <div class="grid2" style="gap:8px">
+          <div class="field"><label>Desde</label><div class="grid2" style="gap:6px"><select data-sx="fd" data-cat="${e}" aria-label="Día inicial">${dayOptions(se.fromDay||1)}</select><select data-sx="fm" data-cat="${e}" aria-label="Mes inicial">${monthOptions(se.from)}</select></div></div>
+          <div class="field"><label>Hasta</label><div class="grid2" style="gap:6px"><select data-sx="td" data-cat="${e}" aria-label="Día final">${dayOptions(se.toDay||31)}</select><select data-sx="tm" data-cat="${e}" aria-label="Mes final">${monthOptions(se.to)}</select></div></div>
+        </div>
+        <div class="btn-row" style="margin-top:8px"><button type="button" class="danger-btn btn-sm" data-season-remove="${e}">Quitar fechas</button><button type="button" class="secondary btn-sm" data-pack-new="${e}">+ Presentación</button></div>
+      </div>`:`<div class="season-box">
+        <small class="sub">Sin fechas · siempre disponible en pedidos</small>
+        <div class="btn-row" style="margin-top:8px"><button type="button" class="secondary btn-sm" data-season-add="${e}">Poner fechas</button><button type="button" class="secondary btn-sm" data-pack-new="${e}">+ Presentación</button></div>
+      </div>`;
+    return `<details class="pack-accordion cat-acc" data-acc="cat:${e}" ${isOpen('cat:'+cat)}>
+      <summary><span>${e}<small>${inCat.length} presentaciones · ${se?`Solo ${seasonLabel(cat)}${on?' · disponible ahora':' · fuera de temporada'}`:'Siempre disponible'}</small></span></summary>
+      <div class="cat-acc-body">${seasonBox}${normal.length?`<div class="price-grid" style="margin-top:10px">${normal.map(priceBox).join('')}</div>`:''}${menuGroup2(cat,10,g10)}${menuGroup2(cat,20,g20)}</div>
+    </details>`;
+  }).join('')||'<div class="empty">Aún no hay presentaciones. Agrega una con “+ Nueva”.</div>';
   $('#menuFlavors').innerHTML=flavors.map(f=>`<div class="flavor-row ${f.active?'':'off'}">
     <button type="button" class="ghost fname" data-flavor-edit="${f.id}" style="text-align:left;padding:4px 0;flex:1">${esc(f.name)}</button>
     <label class="switch" aria-label="Disponible"><input type="checkbox" data-flavor-toggle="${f.id}" ${f.active?'checked':''}><i></i></label>
   </div>`).join('');
-  const seasonCats=[...new Set(packs.map(p=>p.catalog))];
-  $('#menuSeasons').innerHTML=seasonCats.map(cat=>{
-    const s=catalogSeason(cat),on=catalogInSeason(cat);
-    return `<div class="flavor-row" style="flex-wrap:wrap">
-      <div style="flex:1;min-width:0"><div class="fname">${esc(cat)}</div><small class="sub">${s?`Solo ${seasonLabel(cat)} · ${on?'disponible ahora':'fuera de temporada'}`:'Siempre disponible'}</small></div>
-      <label class="switch" aria-label="Solo por temporada"><input type="checkbox" data-season-toggle="${esc(cat)}" ${s?'checked':''}><i></i></label>
-      ${s?`<div class="grid2" style="flex-basis:100%;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-        <div class="field"><label>Desde</label><select data-season-from="${esc(cat)}">${monthOptions(s.from)}</select></div>
-        <div class="field"><label>Hasta</label><select data-season-to="${esc(cat)}">${monthOptions(s.to)}</select></div>
-      </div>`:''}
-    </div>`;
-  }).join('');
   if(document.activeElement!==$('#cardMode'))$('#cardMode').value=settings.cardMode;
   if(document.activeElement!==$('#cardValue'))$('#cardValue').value=settings.cardValue;
   updateCardExample();
@@ -2436,12 +2471,25 @@ function updateCardExample(){
 $('#cardMode').addEventListener('change',updateCardExample);
 $('#cardValue').addEventListener('input',updateCardExample);
 $('#saveCardSettings').addEventListener('click',()=>{settings={...settings,cardMode:$('#cardMode').value,cardValue:num($('#cardValue').value)};saveSharedState();alert('Listo, se aplicará en pedidos y cotizaciones nuevos.')});
-$('#menuSeasons').addEventListener('change',e=>{
+// Recordar qué catálogos están desplegados (toggle no burbujea: se escucha en captura)
+$('#menuPacks').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.acc)return;window._menuOpen=window._menuOpen||new Set();d.open?window._menuOpen.add(d.dataset.acc):window._menuOpen.delete(d.dataset.acc)},true);
+function setSeasonField(cat,key,val){
   if(!settings.catalogSeasons||typeof settings.catalogSeasons!=='object')settings.catalogSeasons={};
-  const t=e.target.closest('[data-season-toggle]');
-  if(t){const cat=t.dataset.seasonToggle;if(t.checked)settings.catalogSeasons[cat]={from:11,to:12};else delete settings.catalogSeasons[cat];saveSharedState();renderMenu();renderAll();return}
-  const el=e.target.closest('[data-season-from],[data-season-to]');
-  if(el){const cat=el.dataset.seasonFrom||el.dataset.seasonTo;const s={from:11,to:12,...(settings.catalogSeasons[cat]||{})};if(el.dataset.seasonFrom)s.from=Number(el.value);if(el.dataset.seasonTo)s.to=Number(el.value);settings.catalogSeasons[cat]=s;saveSharedState();renderMenu();renderAll()}
+  const cur={from:11,to:12,fromDay:1,toDay:31,...(settings.catalogSeasons[cat]||{})};cur[key]=Number(val);
+  settings.catalogSeasons[cat]=cur;saveSharedState();renderMenu();renderAll();
+}
+$('#menuPacks').addEventListener('change',e=>{
+  const el=e.target.closest('[data-sx]');if(!el)return;
+  const map={fd:'fromDay',fm:'from',td:'toDay',tm:'to'};
+  setSeasonField(el.dataset.cat,map[el.dataset.sx],el.value);
+});
+$('#menuPacks').addEventListener('click',e=>{
+  const add=e.target.closest('[data-season-add]');
+  if(add){const cat=add.dataset.seasonAdd;settings.catalogSeasons={...(settings.catalogSeasons||{}),[cat]:{from:11,to:12,fromDay:1,toDay:31}};saveSharedState();renderMenu();renderAll();return}
+  const rm=e.target.closest('[data-season-remove]');
+  if(rm){const cat=rm.dataset.seasonRemove;if(!confirm('¿Quitar las fechas de "'+cat+'"? Quedará siempre disponible en pedidos.'))return;const c={...(settings.catalogSeasons||{})};delete c[cat];settings.catalogSeasons=c;saveSharedState();renderMenu();renderAll();return}
+  const nw=e.target.closest('[data-pack-new]');
+  if(nw){openPackDialog('');$('#packCatalog').value=nw.dataset.packNew;return}
 });
 
 function openPackDialog(id=''){
