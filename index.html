@@ -2458,7 +2458,7 @@ $('#saveFlavor').addEventListener('click',()=>{
 <script>
 /* Documento de cotización MAGU (mismo formato que la de Nuvem Coffee Bar, sin condiciones) */
 const MAGU_BANK={name:'Valeria Guardado Cárdenas',bank:'Mercado Pago W',clabe:'7229 6901 3262 6677 78'};
-function quoteDocHTML(q,{logo,qr,flavorName=f=>f.name,availableFlavors=[]}={}){
+function quoteDocHTML(q,{logo,qr,flavorName=f=>f.name,availableFlavors=[],shareText=''}={}){
   const e=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
   const $m=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(Number(n)||0);
   const longDate=s=>s?new Date(String(s).slice(0,10)+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'';
@@ -2514,8 +2514,8 @@ tbody tr:last-child td{border-bottom:2px solid #011F4D}
 .totals .grand{background:#011F4D;color:#fff;border-radius:10px;padding:12px 18px;margin-top:8px;font-size:22px;font-weight:700}
 .mxn{font-style:italic;font-size:12px;color:#5D6E8C;margin-top:8px}
 h2{font-size:20px;margin:20px 0 9px}
-.pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
-.pills span{background:#8DA6D4;border-radius:99px;text-align:center;padding:7px 12px;font-weight:700;font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills span{background:#8DA6D4;border-radius:99px;text-align:center;padding:6px 13px;font-weight:700;font-size:13px;white-space:nowrap}
 .pills i{font-style:normal;font-weight:400;opacity:.85}
 .notes{margin-top:18px;font-size:15px;color:#2A3F66}
 .bank{break-inside:avoid;page-break-inside:avoid;display:grid;grid-template-columns:130px 1fr;gap:26px;align-items:center;border:1.5px solid #C9D6EC;border-radius:14px;padding:14px 20px;background:#F6F8FC}
@@ -2524,9 +2524,11 @@ h2{font-size:20px;margin:20px 0 9px}
 .bank .bk{font-size:16px;color:#2A3F66;margin-top:3px}
 .bank .lbl{font-size:12px;letter-spacing:.12em;color:#5D6E8C;margin-top:12px}
 .bank .clabe{font-size:25px;font-weight:700;letter-spacing:.04em;margin-top:2px}
-.tools{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;font-family:system-ui,sans-serif}
-.tools button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:14px;background:#011F4D;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.2)}
-@media print{body{background:#fff}.tools{display:none}.page{margin:0}}
+.tools{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);box-shadow:0 -6px 20px rgba(0,0,0,.12);font-family:system-ui,sans-serif;z-index:10}
+.tools button{flex:1;border:0;border-radius:13px;padding:15px 14px;font-weight:800;font-size:15px;background:#011F4D;color:#fff}
+.tools button.ghost{background:#E6EDF7;color:#011F4D}
+.tools-hint{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;font-family:system-ui,sans-serif;font-size:12px;color:#5D6E8C;padding:0 16px;z-index:10}
+@media print{body{background:#fff}.tools,.tools-hint{display:none}.page{margin:0}}
 @media screen and (max-width:830px){.page{zoom:calc(100vw / 816px)}}
 </style></head><body>
 <div class="page">
@@ -2552,7 +2554,18 @@ h2{font-size:20px;margin:20px 0 9px}
     </div>
   </main>
 </div>
-<div class="tools"><button onclick="window.print()">Guardar PDF / Imprimir</button></div>
+<div class="tools-hint">En iPhone: toca Imprimir y luego Compartir → "Guardar en Archivos"</div>
+<div class="tools">
+  <button type="button" onclick="window.print()">Guardar PDF / Imprimir</button>
+  <button type="button" class="ghost" id="shareBtn">Compartir</button>
+</div>
+<script>
+(function(){
+  var T=${JSON.stringify(shareText||'')};
+  var b=document.getElementById('shareBtn');
+  if(b){if(navigator.share){b.onclick=function(){navigator.share({title:'Cotización MAGU',text:T}).catch(function(){})}}else{b.style.display='none'}}
+})();
+<\/script>
 </body></html>`;
 }
 
@@ -2560,7 +2573,7 @@ const MAGU_LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQD
 const MAGU_QR="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAIAAAD2HxkiAAAD5UlEQVR42u3cQXIbMQxFwU+X7n9leevllA0LINm9TiXSaF6RCwTr/X4H6PPlEYAIQYSACEGEgAhBhIAIQYSACEGEgAjhGq+Hf26t5WH99HDwvfa5lU/bP/x4LV/2npfESQiuoyBCQIQgQkCEIEJAhCBCQIQgQkCEEAPcmTFh/HktI9ddo88tv5eXxEkIrqOACEGEgAhBhIAIQYQgQo8ARAgiBEQIMcCdbedfM3huuGsye/jmby+JkxBcRwERgggBEYIIARGCCEGEgAhBhIAIIQa4SdNAcPmw8vDN3zgJQYSACEGEgAhBhIAIQYQgQkCEIEJAhBAD3Az3fN66ZZM0TkIQISBCECEgQhAhIEIQISBCECEgQhAhkIED3PeMF9euuC5/bpN/iHteEichiBBECIgQRAiIEEQIiBBECIgQRAiIEGKAOwPmle/xcFi5fAP3w7+wdpbaS+IkBBECIgQRAiIEEQIiBBGCCD0CECGIEBAhXGvds+fYPu9cvOXaSQiIEEQIiBBECIgQRAiIEEQIiBBECIgQstEAd+2q5pbFzy1D0l0T0pO/xeS13y0vsJMQXEdBhIAIQYSACEGEgAhBhIAIQYSACOEer5Z/tXZMdvJna5kbHj77PvnXdxKC6yggQhAhIEIQISBCECEgQhAhIEIQIZDzBrgP2A89efR5+O/l13cSgusoIEIQISBCECEgQhAhiNAjABGCCAERggiBnPC/KA5YhN4ylT/8v0d0fbyxah+IkxBcR0GEgAhBhIAIQYSACEGEgAhBhIAI4R7rgHnlyXPeXRPtk5/wVSPyTkJwHQVECCIERAgiBEQIIgRECCIERAgiBPJ/G7hbxmTth85WY80tA/eTH6+TEFxHQYSACEGEgAhBhIAIQYSACEGEgAghNnCfN3Sb/Tdw20q+1zd1EoLrKCBCECEgQhAhIEIQISBCECEgQhAhkPM2cGfw6PPwOe/aj3fALLWTEFxHARGCCAERgggBEYIIARGCCAERggiBbDTAnf33Q2fwPu8zfggD905CcB0FRAgiBEQIIgRECCIEEXoEIEIQISBCiAFucsoUcqxCz04D905CcB0FEQIiBBECIgQRAiIEEQIiBBECIoQY4CYfnEKuXfx81TLs2s/W8hWchOA6CiIERAgiBEQIIgRECCIERAgiBEQIMcCdfRYYTzb8m9bOl7eMobeMyNvADa6jgAhBhIAIQYSACEGEgAhBhIAIQYTA76wzdj9n6mR21wbulsFxL4kN3OA6CogQRAiIEEQIiBBECIgQRAiIEEQIpGSAG3ASgggBEYIIARGCCAERgggBEYIIARGCCIE/+gbqpQppPUwtUgAAAABJRU5ErkJggg==";
 function openQuoteDoc(rec){
   const data={...rec,createdAt:rec.createdAt||today()};
-  const html=quoteDocHTML(data,{logo:MAGU_LOGO,qr:MAGU_QR,flavorName:f=>flavorById(f.id)?.name||f.name,availableFlavors:activeFlavors().map(f=>f.name)});
+  const html=quoteDocHTML(data,{logo:MAGU_LOGO,qr:MAGU_QR,flavorName:f=>flavorById(f.id)?.name||f.name,availableFlavors:activeFlavors().map(f=>f.name),shareText:quoteText(data)});
   const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   const w=window.open(url,'_blank');
   if(!w){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
