@@ -1152,6 +1152,18 @@ const NAVIDAD_PACKS=[
   {id:'navBowl6',label:'Bowl Navideño de 6',size:6,price:95,grams:45,catalog:'Navidad',active:true,coupon:false},
   {id:'navBowl12',label:'Bowl Navideño de 12',size:12,price:190,grams:45,catalog:'Navidad',active:true,coupon:false}
 ];
+// Paquetes navideños al mayoreo (de 10 y 20 unidades). size = total de galletas del paquete.
+const NAVIDAD_REVISION2='magu-paquetes-navidad-2026-11-24';
+const NAVIDAD_PACKS2=[
+  {id:'navBolsa10',label:'Bolsita de regalo · paquete de 10',size:40,price:1300,grams:90,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBolsa20',label:'Bolsita de regalo · paquete de 20',size:80,price:2500,grams:90,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBoxPaq10',label:'Box navideña · paquete de 10 cajas',size:60,price:1900,grams:90,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBoxPaq20',label:'Box navideña · paquete de 20 cajas',size:120,price:3700,grams:90,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBowl6Paq10',label:'Bowl de 6 · paquete de 10',size:60,price:950,grams:45,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBowl6Paq20',label:'Bowl de 6 · paquete de 20',size:120,price:1850,grams:45,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBowl12Paq10',label:'Bowl de 12 · paquete de 10',size:120,price:1950,grams:45,catalog:'Navidad',active:true,coupon:false},
+  {id:'navBowl12Paq20',label:'Bowl de 12 · paquete de 20',size:240,price:3850,grams:45,catalog:'Navidad',active:true,coupon:false}
+];
 
 // Arreglos "vivos": se reemplaza su contenido, nunca la referencia.
 const flavors=[];
@@ -1212,6 +1224,7 @@ const EXCEL_PACKAGING={pack1:1.36,pack4:8,pack6:10,pack10:14};
 let costsRevision='';
 const INITIAL_MATERIAL_EXPENSE_ID='gasto_materiales_iniciales_magu_2026_09_13';
 let navidadRevision=NAVIDAD_REVISION;
+let navidadRevision2=NAVIDAD_REVISION2;
 let recipeRevision=RECIPE_REVISION;
 let nuttyRecipeRevision=NUTTY_RECIPE_REVISION;
 let vanillaUnitRevision=VANILLA_UNIT_REVISION;
@@ -1300,7 +1313,7 @@ function snapshotState(level=0){
   // Respaldo dentro del primer material de Stock (los materiales siempre se guardan completos).
   const blob=level>=3?null:level>=2?v2lite:v2;
   const mats=inventoryMaterials.map((m,i)=>i===0&&blob?{...m,_magu:blob}:m);
-  const base={orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials:mats,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,navidadRevision,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,updatedAt:new Date().toISOString()};
+  const base={orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials:mats,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,navidadRevision,navidadRevision2,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,updatedAt:new Date().toISOString()};
   if(level>=4){
     // Formato idéntico al de la versión anterior de la app
     base.orders=orders.map(o=>({id:o.id,customer:o.customer,deliveryDate:o.deliveryDate,deliveryTime:o.deliveryTime||'',deliveryPlace:o.deliveryPlace||'',status:o.status,
@@ -1350,6 +1363,13 @@ function applyState(state){
     navidadMigrated=true;
   }
   navidadRevision=NAVIDAD_REVISION;
+  // Paquetes navideños de mayoreo (se agregan una sola vez, además de las individuales).
+  let navidad2Migrated=false;
+  if(state.navidadRevision2!==NAVIDAD_REVISION2){
+    NAVIDAD_PACKS2.forEach(np=>{if(!packs.some(p=>p.id===np.id))packs.push(normPack(np))});
+    navidad2Migrated=true;
+  }
+  navidadRevision2=NAVIDAD_REVISION2;
   if(needsPriceUpdate){
     flavors.forEach(f=>manualCookieCosts[f.id]=35);
     packPrices={pack1:35,pack4:130,pack6:190,pack10:300};
@@ -1373,7 +1393,7 @@ function applyState(state){
   if(needsNuttyRecipeUpdate)cookieRecipes.nutty=defaultRecipesPerCookie().nutty;
   const initialExpenseAdded=ensureInitialMaterialExpense();
   recipeRevision=RECIPE_REVISION;nuttyRecipeRevision=NUTTY_RECIPE_REVISION;vanillaUnitRevision=VANILLA_UNIT_REVISION;priceRevision=PRICE_REVISION;financeCostSeparationRevision=FINANCE_COST_SEPARATION_REVISION;
-  return costsMigrated||needsRecipeUpdate||needsNuttyRecipeUpdate||needsVanillaUnitUpdate||needsPriceUpdate||initialExpenseAdded||financeCostsMigrated||navidadMigrated;
+  return costsMigrated||needsRecipeUpdate||needsNuttyRecipeUpdate||needsVanillaUnitUpdate||needsPriceUpdate||initialExpenseAdded||financeCostsMigrated||navidadMigrated||navidad2Migrated;
 }
 function authHeaders(extra={}){return {...extra,'x-magu-password':sharedPassword}}
 function showAuth(message=''){
