@@ -411,6 +411,15 @@ dialog::backdrop{background:rgba(7,27,57,.45)}
 .pos-h small{color:var(--muted);font-size:12px;font-weight:700}
 .pack-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .pack-row::-webkit-scrollbar{display:none}
+/* Paquetes navideños agrupados en desplegables */
+.pack-accordion{width:100%;flex:0 0 100%;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;margin:2px 0}
+.pack-accordion summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;color:var(--navy);font-weight:900;font-size:14px}
+.pack-accordion summary::-webkit-details-marker{display:none}
+.pack-accordion summary:after{content:'⌄';font-size:20px;color:var(--muted);transition:transform .15s}
+.pack-accordion[open] summary:after{transform:rotate(180deg)}
+.pack-accordion summary small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:2px}
+.pack-accordion .pack-accordion-grid{display:grid;grid-template-columns:1fr;gap:7px;padding:0 9px 9px}
+.pack-accordion .pack-card{width:100%;min-width:0}
 .pack-card{flex:0 0 152px;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;text-align:center;transition:.15s}
 .pack-card.has-qty{border-color:var(--navy);box-shadow:0 0 0 2px rgba(10,40,87,.15)}
 .pack-icon{width:52px;height:52px;margin:0 auto 7px;border-radius:50%;background:var(--blue-soft);display:grid;place-items:center;font-size:25px}
@@ -1798,14 +1807,23 @@ function renderOrderCatalog(source=null){
   orderCatalog=(visiblePacks.find(p=>usedPacks.has(p.id))?.catalog)||(catalogs.includes('Regular')?'Regular':catalogs[0])||'';
   $('#orderCatChips').innerHTML=catalogs.length>1?catalogs.map(c=>`<button type="button" class="chip ${c===orderCatalog?'active':''}" data-ordercat="${esc(c)}">${esc(c)}</button>`).join(''):'';
   $('#orderCatChips').classList.toggle('hidden',catalogs.length<=1);
-  // Se dibujan todos los packs; se ocultan los que no son del catálogo elegido (así no se pierden cantidades al cambiar).
-  $('#orderPacks').innerHTML=visiblePacks.map(p=>`
-      <div class="pack-card ${p.catalog===orderCatalog?'':'hidden'}" id="pkcard-${p.id}" data-cat="${esc(p.catalog)}">
-                <div class="item-name">${esc(p.label)}</div>
-        <div class="price">${p.price>0?money(p.price):'<span style="color:var(--red);font-size:14px">Sin precio</span>'}</div>
-        <div class="item-sub"><span class="m-price">${p.price>0?money(p.price)+' · ':''}</span>${plural(p.size,'galleta','galletas')} · ${p.grams} g</div>
-        ${stepperHTML('pk-'+p.id)}
-      </div>`).join('')||'<div class="empty">No hay presentaciones activas. Actívalas en Menú.</div>';
+  // Navidad: mantener las presentaciones individuales visibles y agrupar mayoreo por paquetes de 10 y 20.
+  const packCardHTML=p=>`<div class="pack-card ${p.catalog===orderCatalog?'':'hidden'}" id="pkcard-${p.id}" data-cat="${esc(p.catalog)}">
+    <div class="item-name">${esc(p.label)}</div>
+    <div class="price">${p.price>0?money(p.price):'<span style="color:var(--red);font-size:14px">Sin precio</span>'}</div>
+    <div class="item-sub"><span class="m-price">${p.price>0?money(p.price)+' · ':''}</span>${plural(p.size,'galleta','galletas')} · ${p.grams} g</div>
+    ${stepperHTML('pk-'+p.id)}
+  </div>`;
+  const isBulkNavidad=p=>p.catalog==='Navidad'&&/^nav(Bolsa|BoxPaq|Bowl6Paq|Bowl12Paq)/.test(p.id);
+  const regularAndIndividual=visiblePacks.filter(p=>!isBulkNavidad(p)).map(packCardHTML).join('');
+  const bulk10=visiblePacks.filter(p=>isBulkNavidad(p)&&/10$/.test(p.id));
+  const bulk20=visiblePacks.filter(p=>isBulkNavidad(p)&&/20$/.test(p.id));
+  const accordionHTML=(title,items)=>items.length?`<details class="pack-accordion" data-cat="Navidad">
+    <summary><span>${title}<small>${items.length} opciones de presentación</small></span></summary>
+    <div class="pack-accordion-grid">${items.map(packCardHTML).join('')}</div>
+  </details>`:'';
+  const christmasBulk=orderCatalog==='Navidad'?accordionHTML('Paquetes de 10',bulk10)+accordionHTML('Paquetes de 20',bulk20):'';
+  $('#orderPacks').innerHTML=(orderCatalog==='Navidad'?regularAndIndividual+christmasBulk:visiblePacks.map(packCardHTML).join(''))||'<div class="empty">No hay presentaciones activas. Actívalas en Menú.</div>';
   const visibleFlavors=flavors.filter(f=>f.active||usedFlavors.has(f.id));
   $('#orderFlavors').innerHTML=visibleFlavors.map(f=>`
     <div class="flavor-card" id="flcard-${f.id}">
