@@ -880,6 +880,7 @@ body.sync-error .topbar{background:#8E2F2A}
               <div class="field"><label for="deliveryDate">Entrega</label><input id="deliveryDate" type="date"></div>
               <div class="field"><label for="deliveryTime">Hora</label><input id="deliveryTime" type="time"></div>
             </div>
+            <div class="field" style="margin-top:10px"><label for="deliveryPlace">¿Dónde se entrega?</label><input id="deliveryPlace" placeholder="Ej. Casa, oficina, dirección…" autocomplete="off"></div>
           </div>
 
           <div class="pos-h"><h3>1. Presentaciones</h3><small id="packCountLabel">0 galletas</small></div>
@@ -1302,7 +1303,7 @@ function snapshotState(level=0){
   const base={orders,finance,customExpenseItems,customGeneralExpenseItems,inventoryMaterials:mats,deletedMaterialNames,cookieRecipes,packagingCosts,manualCookieCosts,packPrices,navidadRevision,recipeRevision,nuttyRecipeRevision,vanillaUnitRevision,priceRevision,financeCostSeparationRevision,updatedAt:new Date().toISOString()};
   if(level>=4){
     // Formato idéntico al de la versión anterior de la app
-    base.orders=orders.map(o=>({id:o.id,customer:o.customer,deliveryDate:o.deliveryDate,deliveryTime:o.deliveryTime||'',status:o.status,
+    base.orders=orders.map(o=>({id:o.id,customer:o.customer,deliveryDate:o.deliveryDate,deliveryTime:o.deliveryTime||'',deliveryPlace:o.deliveryPlace||'',status:o.status,
       paymentStatus:num(o.paid)>0?'Pagado':'Pendiente',paymentMethod:o.paymentMethod||'Efectivo',paid:num(o.paid),extra:num(o.extra),extraConcept:o.extraConcept||'',
       notes:o.notes||'',total:num(o.total),cookies:num(o.cookies),packs:(o.packs||[]).map(p=>({id:p.id,label:p.label,qty:num(p.qty)})),
       flavors:(o.flavors||[]).map(f=>({id:f.id,name:f.name,qty:num(f.qty)})),...(o.inventoryApplied?{inventoryApplied:true,inventoryUsage:o.inventoryUsage||{}}:{})}));
@@ -1895,6 +1896,7 @@ function openOrder(source=null,mode='order',opts={}){
   fillCustomerList();
   $('#deliveryDate').value=source?.deliveryDate||(mode==='order'?today():'');
   $('#deliveryTime').value=source?.deliveryTime||'';
+  $('#deliveryPlace').value=source?.deliveryPlace||'';
   $('#customer').value=source?.customer||opts.customer||'';
   $('#status').value=(!opts.asNew&&source?.status)||'Pendiente';
   $('#paymentMethod').value=source?.paymentMethod||'Efectivo';
@@ -1940,7 +1942,7 @@ $('#orderForm').addEventListener('submit',e=>{
   if(c.flavorCount>c.count){alert('Asignaste más sabores que galletas.');return}
   const {packRows,flavorRows}=formItems();
   const common={
-    customer,deliveryDate:$('#deliveryDate').value,deliveryTime:$('#deliveryTime').value,
+    customer,deliveryDate:$('#deliveryDate').value,deliveryTime:$('#deliveryTime').value,deliveryPlace:$('#deliveryPlace').value.trim(),
     paymentMethod:c.method,extra:c.extra,extraConcept:c.extra>0?'Envío':'',discount:c.discount,cardSurcharge:c.surcharge,
     subtotal:c.subtotal,coupon:c.free>0,freeCookies:c.free,notes:$('#notes').value.trim(),
     total:c.total,cookies:c.count,packs:packRows,flavors:flavorRows
@@ -2166,7 +2168,7 @@ function openOrderSheet(id){
   const flavorLines=(o.flavors||[]).map(f=>`<div class="sheet-line" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(flavorById(f.id)?.name||f.name)}</b></div><b>× ${f.qty}</b></div>`).join('');
   $('#sheetBody').innerHTML=`
     <div class="sheet-hero">
-      <span class="sub">${prettyLong(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''}</span>
+      <span class="sub">${prettyLong(o.deliveryDate)}${o.deliveryTime?' · '+esc(o.deliveryTime):''}${o.deliveryPlace?' · '+esc(o.deliveryPlace):''}</span>
       <h4>${esc(o.customer||'Sin nombre')}</h4>
       <div style="display:flex;justify-content:space-between;align-items:end;margin-top:8px"><span class="sub">${o.cookies} galletas · ${esc(o.paymentMethod||'')}</span><b style="font-size:24px">${money(realTotal(o))}</b></div>
     </div>
@@ -2269,6 +2271,7 @@ function quoteText(q){
   L.push('*Cotización MAGU*');
   L.push(`Cliente: ${q.customer}`);
   if(q.deliveryDate)L.push(`Entrega: ${prettyLong(q.deliveryDate)}${q.deliveryTime?' · '+q.deliveryTime:''}`);
+  if(q.deliveryPlace)L.push(`Entregar en: ${q.deliveryPlace}`);
   L.push('');
   (q.packs||[]).forEach(p=>{const def=packById(p.id);const size=p.size||def?.size||1,g=p.grams||def?.grams||BASE_GRAMS,price=p.price??def?.price??0;L.push(`• ${p.qty} × ${p.label} (${plural(size,'galleta','galletas')} de ${g} g) — ${money(p.qty*price)}`)});
   if(q.freeCookies)L.push('• 1 galleta gratis (cupón CUPONERA)');
@@ -2490,7 +2493,7 @@ header{background:#011F4D;color:#fff;display:grid;grid-template-columns:140px 1f
 header img{width:140px;height:140px;border-radius:50%;display:block}
 header h1{margin:0;font-size:42px;letter-spacing:.5px;font-weight:700}
 header .slogan{font-style:italic;color:#8DA6D4;font-size:19px;margin-top:4px}
-header .contact{font-size:16px;margin-top:10px}
+header .contact{font-size:13px;margin-top:10px;white-space:nowrap}
 header .meta{text-align:right;font-size:14px;line-height:1.7;white-space:nowrap}
 main{padding:28px 56px 24px}
 .client{display:flex;align-items:flex-end;gap:18px;margin-bottom:20px}
@@ -2539,12 +2542,13 @@ h2{font-size:20px;margin:20px 0 9px}
   </header>
   <main>
     <div class="client"><b>Cliente:</b><span>${e(q.customer)}</span></div>
+    ${q.deliveryPlace?`<div class="client" style="margin-top:8px"><b>Entrega en:</b><span>${e(q.deliveryPlace)}</span></div>`:''}
     <div class="tbl"><table>
       <thead><tr><th>Producto</th><th class="c">Cantidad</th><th class="r">Precio</th><th class="r">Importe</th></tr></thead>
       <tbody>${rows.join('')}</tbody>
     </table></div>
     <div class="totals">${totals.join('')}<div class="grand"><span>Total</span><span>${$m(q.total)}</span></div></div>
-    <div class="mxn">Precios en pesos mexicanos (MXN).${q.paymentMethod?` Forma de pago: ${e(q.paymentMethod)}.`:''}</div>
+    <div class="mxn">Precios en pesos mexicanos (MXN).</div>
     ${flavorBlock}
     ${q.notes?`<div class="notes"><b>Notas:</b> ${e(q.notes)}</div>`:''}
     <h2>Datos para transferencia</h2>
