@@ -2517,8 +2517,8 @@ tbody tr:last-child td{border-bottom:2px solid #011F4D}
 .totals .grand{background:#011F4D;color:#fff;border-radius:10px;padding:12px 18px;margin-top:8px;font-size:22px;font-weight:700}
 .mxn{font-style:italic;font-size:12px;color:#5D6E8C;margin-top:8px}
 h2{font-size:20px;margin:20px 0 9px}
-.pills{display:flex;flex-wrap:wrap;gap:8px}
-.pills span{background:#8DA6D4;border-radius:99px;text-align:center;padding:6px 13px;font-weight:700;font-size:13px;white-space:nowrap}
+.pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
+.pills span{background:#8DA6D4;border-radius:99px;text-align:center;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap}
 .pills i{font-style:normal;font-weight:400;opacity:.85}
 .notes{margin-top:18px;font-size:15px;color:#2A3F66}
 .bank{break-inside:avoid;page-break-inside:avoid;display:grid;grid-template-columns:130px 1fr;gap:26px;align-items:center;border:1.5px solid #C9D6EC;border-radius:14px;padding:14px 20px;background:#F6F8FC}
@@ -2558,7 +2558,6 @@ h2{font-size:20px;margin:20px 0 9px}
     </div>
   </main>
 </div>
-<div class="tools-hint">Se guarda y se comparte como imagen de la cotización</div>
 <div class="tools">
   <button type="button" class="ghost" id="dlBtn">Guardar imagen</button>
   <button type="button" id="shareBtn">Compartir</button>
