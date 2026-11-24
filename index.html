@@ -2532,7 +2532,7 @@ h2{font-size:20px;margin:20px 0 9px}
 .tools button.ghost{background:#E6EDF7;color:#011F4D}
 .tools-hint{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;font-family:system-ui,sans-serif;font-size:12px;color:#5D6E8C;padding:0 16px;z-index:10}
 @media print{body{background:#fff}.tools,.tools-hint{display:none}.page{margin:0}}
-@media screen and (max-width:830px){.page{zoom:calc(100vw / 816px)}}
+@media screen and (max-width:830px){html,body{overflow-x:hidden}.page{zoom:calc(100vw / 816px);margin:0 auto}}
 </style></head><body>
 <div class="page">
   <header>
@@ -2558,16 +2558,39 @@ h2{font-size:20px;margin:20px 0 9px}
     </div>
   </main>
 </div>
-<div class="tools-hint">En iPhone: toca Imprimir y luego Compartir → "Guardar en Archivos"</div>
+<div class="tools-hint">Se guarda y se comparte como imagen de la cotización</div>
 <div class="tools">
-  <button type="button" onclick="window.print()">Guardar PDF / Imprimir</button>
-  <button type="button" class="ghost" id="shareBtn">Compartir</button>
+  <button type="button" class="ghost" id="dlBtn">Guardar imagen</button>
+  <button type="button" id="shareBtn">Compartir</button>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
 <script>
 (function(){
   var T=${JSON.stringify(shareText||'')};
-  var b=document.getElementById('shareBtn');
-  if(b){if(navigator.share){b.onclick=function(){navigator.share({title:'Cotización MAGU',text:T}).catch(function(){})}}else{b.style.display='none'}}
+  var NAME='Cotizacion-MAGU.png';
+  async function makeBlob(){
+    if(typeof html2canvas!=='function')return null;
+    var page=document.querySelector('.page');var z=page.style.zoom;page.style.zoom='1';
+    var canvas=await html2canvas(page,{scale:2,backgroundColor:'#ffffff',width:816,windowWidth:816});
+    page.style.zoom=z;
+    return await new Promise(function(r){canvas.toBlob(r,'image/png')});
+  }
+  function dl(blob){var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=NAME;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
+  var d=document.getElementById('dlBtn');
+  if(d)d.onclick=async function(){try{var b=await makeBlob();if(b){dl(b);return}}catch(e){}window.print()};
+  var s=document.getElementById('shareBtn');
+  if(s)s.onclick=async function(){
+    try{
+      var b=await makeBlob();
+      if(b){
+        var f=new File([b],NAME,{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cotización MAGU'});return}
+        dl(b);return;
+      }
+    }catch(e){}
+    if(navigator.share){try{await navigator.share({title:'Cotización MAGU',text:T});return}catch(e){}}
+    window.print();
+  };
 })();
 <\/script>
 </body></html>`;
