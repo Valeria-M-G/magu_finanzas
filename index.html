@@ -380,8 +380,13 @@ dialog::backdrop{background:rgba(7,27,57,.45)}
 .bake-card .pill{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#DCE6F6}
 .bake-card .pill b{color:#fff}
 .day-head{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 4px 4px}
-.orow{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-top:7px;box-shadow:0 4px 12px rgba(10,40,87,.04)}
-.orow:active{transform:scale(.99)}
+.orow{background:#fff;border:1px solid var(--line);border-radius:18px;margin-top:7px;box-shadow:0 4px 12px rgba(10,40,87,.04);overflow:hidden}
+.orow-main{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;text-align:left;background:transparent;border:0;padding:10px 12px}
+.orow-main:active{transform:scale(.99)}
+.orow-actions{display:flex;gap:7px;padding:0 12px 10px}
+.orow-actions button{flex:1;min-height:42px;border-radius:12px;border:1px solid #D5DEEA;background:#fff;font-size:14px;font-weight:800}
+.orow-actions .qa-ready{background:var(--orange-soft);border-color:var(--orange-line);color:var(--orange)}
+.orow-actions .qa-pay{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
 .avatar{width:46px;height:46px;border-radius:50%;background:var(--blue-soft);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:17px}
 .orow .name{font-weight:800;font-size:15px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .orow small{display:block;color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2149,13 +2154,16 @@ function statusPill(o){
   return ps==='paid'?'<span class="tag paid">✓ Pagado</span>':ps==='partial'?`<span class="tag partial">Anticipo · falta ${money(due)}</span>`:`<span class="tag unpaid">Cobrar ${money(due)}</span>`;
 }
 function initials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'}
-function orderRowHTML(o){
+function orderRowHTML(o,withActions=false){
   const f=(o.flavors||[]).map(x=>`${x.qty} ${x.name}`).join(', ');
-  return `<button type="button" class="orow" data-order-sheet="${o.id}">
+  const main=`<button type="button" class="orow-main" data-order-sheet="${o.id}">
     <div class="avatar">${esc(initials(o.customer))}</div>
     <div style="min-width:0"><div class="name">${esc(o.customer||'Sin nombre')}</div><small>${o.deliveryTime?esc(o.deliveryTime)+' · ':''}${o.cookies||0} galletas${f?' · '+esc(f):''}</small></div>
     <div class="right"><span class="amt">${money(realTotal(o))}</span>${statusPill(o).replace(/<span class="tag prep">En preparación<\/span>/,'')}</div>
   </button>`;
+  const ready=o.status==='Listo', paid=payState(o)==='paid';
+  const actions=(withActions&&(!ready||!paid))?`<div class="orow-actions">${!ready?`<button type="button" class="qa-ready" data-quick-ready="${o.id}">✓ Marcar listo</button>`:''}${!paid?`<button type="button" class="qa-pay" data-quick-pay="${o.id}">Marcar pagado</button>`:''}</div>`:'';
+  return `<div class="orow">${main}${actions}</div>`;
 }
 function renderOrders(){
   renderBake();
@@ -2171,13 +2179,20 @@ function renderOrders(){
   const t=today();
   const dayName=d=>d===t?'Hoy':d===addDays(t,1)?'Mañana':d===addDays(t,-1)?'Ayer':dayLabel(d);
   let html='',last=null;
-  list.forEach(o=>{const d=String(o.deliveryDate||'').slice(0,10);if(d!==last){const n=list.filter(x=>String(x.deliveryDate||'').slice(0,10)===d);html+=`<div class="day-head">${esc(dayName(d))} · ${plural(n.reduce((s,x)=>s+num(x.cookies),0),'galleta','galletas')}</div>`;last=d}html+=orderRowHTML(o)});
+  list.forEach(o=>{const d=String(o.deliveryDate||'').slice(0,10);if(d!==last){const n=list.filter(x=>String(x.deliveryDate||'').slice(0,10)===d);html+=`<div class="day-head">${esc(dayName(d))} · ${plural(n.reduce((s,x)=>s+num(x.cookies),0),'galleta','galletas')}</div>`;last=d}html+=orderRowHTML(o,true)});
   $('#ordersList').innerHTML=html;
 }
 $('#orderTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){ordersTab=b.dataset.tab;renderOrders()}});
 $('#dateChips').addEventListener('click',e=>{const b=e.target.closest('[data-date-filter]');if(b){ordersDate=b.dataset.dateFilter;renderOrders()}});
 $('#ordersSearch').addEventListener('input',renderOrders);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-order-sheet]');if(b)openOrderSheet(b.dataset.orderSheet)});
+// Acciones rápidas desde la lista: marcar listo / pagado de un solo toque.
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-quick-ready]');
+  if(r){const o=orders.find(x=>String(x.id)===r.dataset.quickReady);if(o){const up={...o,status:'Listo'};adjustStockForOrderTransition(o,up);Object.assign(o,up);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll()}return}
+  const p=e.target.closest('[data-quick-pay]');
+  if(p){const o=orders.find(x=>String(x.id)===p.dataset.quickPay);if(o){o.paid=num(o.total);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll()}return}
+});
 
 function openOrderSheet(id){
   const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
