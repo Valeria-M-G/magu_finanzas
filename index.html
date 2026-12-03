@@ -423,6 +423,12 @@ dialog::backdrop{background:rgba(7,27,57,.45)}
 .pack-card .price{font-size:19px;font-weight:900;color:var(--navy)}
 .pack-card .item-sub{margin:1px 0 9px}
 .pack-cat{flex:0 0 auto;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.pack-group{width:100%;flex:0 0 auto;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.pack-group>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 15px;font-weight:800;font-size:15px;color:var(--navy)}
+.pack-group>summary::-webkit-details-marker{display:none}
+.pack-group>summary::after{content:'⌄';color:var(--muted);font-size:17px;font-weight:900}
+.pack-group[open]>summary::after{content:'⌃'}
+.pack-group-body{display:flex;flex-direction:column;gap:7px;padding:0 10px 11px}
 .flavor-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:560px){.flavor-grid{grid-template-columns:repeat(3,1fr)}}
 .flavor-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px 10px 11px;text-align:center;transition:.15s}
@@ -1802,14 +1808,26 @@ function renderOrderCatalog(source=null){
   orderCatalog=(visiblePacks.find(p=>usedPacks.has(p.id))?.catalog)||(catalogs.includes('Regular')?'Regular':catalogs[0])||'';
   $('#orderCatChips').innerHTML=catalogs.length>1?catalogs.map(c=>`<button type="button" class="chip ${c===orderCatalog?'active':''}" data-ordercat="${esc(c)}">${esc(c)}</button>`).join(''):'';
   $('#orderCatChips').classList.toggle('hidden',catalogs.length<=1);
-  // Se dibujan todos los packs; se ocultan los que no son del catálogo elegido (así no se pierden cantidades al cambiar).
-  $('#orderPacks').innerHTML=visiblePacks.map(p=>`
+  // Tarjeta de un pack (lbl opcional: para no repetir "paquete de 10" dentro del grupo).
+  const packCard=(p,lbl)=>`
       <div class="pack-card ${p.catalog===orderCatalog?'':'hidden'}" id="pkcard-${p.id}" data-cat="${esc(p.catalog)}">
-                <div class="item-name">${esc(p.label)}</div>
+                <div class="item-name">${esc(lbl||p.label)}</div>
         <div class="price">${p.price>0?money(p.price):'<span style="color:var(--red);font-size:14px">Sin precio</span>'}</div>
         <div class="item-sub"><span class="m-price">${p.price>0?money(p.price)+' · ':''}</span>${plural(p.size,'galleta','galletas')} · ${p.grams} g</div>
         ${stepperHTML('pk-'+p.id)}
-      </div>`).join('')||'<div class="empty">No hay presentaciones activas. Actívalas en Menú.</div>';
+      </div>`;
+  // "Paquete de 10" y "Paquete de 20" se agrupan en acordeones; lo demás (individuales y Regular) va suelto.
+  const packGroupName=p=>{const m=String(p.label||'').match(/paquete de (\d+)/i);return m?('Paquete de '+m[1]):''};
+  const shortLabel=p=>String(p.label||'').replace(/\s*·?\s*paquete de.*$/i,'').trim()||p.label;
+  const ungrouped=visiblePacks.filter(p=>!packGroupName(p));
+  const groupNames=[...new Set(visiblePacks.map(packGroupName).filter(Boolean))].sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)));
+  let packsHTML=ungrouped.map(p=>packCard(p)).join('');
+  groupNames.forEach(g=>{
+    const inG=visiblePacks.filter(p=>packGroupName(p)===g);
+    const cat=inG[0].catalog;
+    packsHTML+=`<details class="pack-group ${cat===orderCatalog?'':'hidden'}" data-cat="${esc(cat)}"><summary>${esc(g)}</summary><div class="pack-group-body">${inG.map(p=>packCard(p,shortLabel(p))).join('')}</div></details>`;
+  });
+  $('#orderPacks').innerHTML=packsHTML||'<div class="empty">No hay presentaciones activas. Actívalas en Menú.</div>';
   const visibleFlavors=flavors.filter(f=>f.active||usedFlavors.has(f.id));
   $('#orderFlavors').innerHTML=visibleFlavors.map(f=>`
     <div class="flavor-card" id="flcard-${f.id}">
@@ -1945,7 +1963,7 @@ $('#orderCatChips').addEventListener('click',e=>{
   const b=e.target.closest('[data-ordercat]');if(!b)return;
   orderCatalog=b.dataset.ordercat;
   $$('#orderCatChips .chip').forEach(c=>c.classList.toggle('active',c.dataset.ordercat===orderCatalog));
-  $$('#orderPacks .pack-card').forEach(card=>card.classList.toggle('hidden',card.dataset.cat!==orderCatalog));
+  $$('#orderPacks [data-cat]').forEach(el=>el.classList.toggle('hidden',el.dataset.cat!==orderCatalog));
 });
 $('#goToCart').addEventListener('click',()=>{const r=$('#posCart').getBoundingClientRect();if(r.bottom<=window.innerHeight+40)$('#orderForm').requestSubmit();else $('#posCart').scrollIntoView({behavior:'smooth',block:'end'})});
 $('#closeDialog').addEventListener('click',()=>$('#orderDialog').close());
