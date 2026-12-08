@@ -731,7 +731,7 @@ body.sync-error .topbar{background:#8E2F2A}
 
 <!-- ================= PEDIDOS ================= -->
 <section id="orders" class="page">
-  <div class="section-head"><div><h2>Pedidos</h2></div><button type="button" class="primary btn-sm" data-new-order>+ Nuevo</button></div>
+  <div class="section-head"><div><h2>Pedidos</h2></div><div class="btn-row" style="flex:0 0 auto;gap:7px"><button type="button" class="secondary btn-sm" id="exportOrdersBtn">Exportar</button><button type="button" class="primary btn-sm" data-new-order>+ Nuevo</button></div></div>
   <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ordersSearch" type="search" placeholder="Buscar cliente"></div>
   <div class="tabs" id="orderTabs">
     <button type="button" data-tab="prep" class="active">Por preparar<span class="n" id="tabCount_prep">0</span></button>
@@ -951,6 +951,17 @@ body.sync-error .topbar{background:#8E2F2A}
 <dialog id="matSheet">
   <div class="modal-head"><h3 id="matSheetTitle">Material</h3><button class="close" data-close="matSheet" type="button">×</button></div>
   <div class="modal-body" id="matSheetBody"></div>
+</dialog>
+
+<dialog id="exportDialog">
+  <div class="modal-head"><h3>Exportar pedidos</h3><button class="close" data-close="exportDialog" type="button">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label for="exportMonth">Mes de entrega</label><input id="exportMonth" type="month"></div>
+    <p class="note" id="exportInfo"></p>
+    <button type="button" class="primary" id="doExportMonth" style="width:100%;margin-top:6px">Exportar CSV del mes</button>
+    <button type="button" class="secondary" id="doExportAll" style="width:100%;margin-top:8px">Exportar TODOS los pedidos</button>
+    <p class="note">Incluye por pedido: cliente, segmento, lugar de entrega, presentaciones, sabores con cantidades, galletas totales, total, pagado, saldo, estado, método y notas. Ideal para base de datos o IA.</p>
+  </div>
 </dialog>
 
 <dialog id="orderSheet">
@@ -2211,6 +2222,33 @@ document.addEventListener('click',e=>{
   const p=e.target.closest('[data-quick-pay]');
   if(p){const o=orders.find(x=>String(x.id)===p.dataset.quickPay);if(o){o.paid=num(o.total);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll()}return}
 });
+
+/* ---------- Exportar pedidos a CSV (para base de datos / IA) ---------- */
+const csvCell=v=>{v=String(v==null?'':v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function exportOrdersCSV(month){
+  const list=orders.filter(o=>!month||String(o.deliveryDate||'').startsWith(month))
+    .sort((a,b)=>(String(a.deliveryDate)+(a.deliveryTime||'')).localeCompare(String(b.deliveryDate)+(b.deliveryTime||'')));
+  const cols=['Fecha entrega','Hora','Cliente','Segmento','Lugar entrega','Presentaciones','Galletas totales','Sabores','Total','Pagado','Saldo','Estado','Pago','Metodo','Notas','Creado'];
+  const rows=list.map(o=>{
+    const seg=segmentFor(clientKey(o.customer),o.customer);
+    const packs=(o.packs||[]).map(p=>`${p.qty}x ${p.label}`).join('; ');
+    const fls=(o.flavors||[]).map(f=>`${f.qty} ${flavorById(f.id)?.name||f.name}`).join('; ');
+    return [String(o.deliveryDate||'').slice(0,10),o.deliveryTime||'',o.customer||'',seg,o.deliveryPlace||'',packs,num(o.cookies),fls,num(o.total),num(o.paid),dueOf(o),o.status==='Listo'?'Listo':'En preparacion',PAY_LABEL[payState(o)],o.paymentMethod||'',o.notes||'',String(o.createdAt||'').slice(0,10)];
+  });
+  return '﻿'+[cols,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+}
+function downloadCSV(text,filename){
+  const blob=new Blob([text],{type:'text/csv;charset=utf-8'});
+  try{const file=new File([blob],filename,{type:'text/csv'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:filename}).catch(()=>{});return}
+  }catch(e){}
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+function updateExportInfo(){const m=$('#exportMonth').value;const n=orders.filter(o=>!m||String(o.deliveryDate||'').startsWith(m)).length;$('#exportInfo').textContent=m?plural(n,'pedido en ese mes','pedidos en ese mes'):`${orders.length} pedidos en total`;}
+$('#exportOrdersBtn').addEventListener('click',()=>{$('#exportMonth').value=today().slice(0,7);updateExportInfo();$('#exportDialog').showModal()});
+$('#exportMonth').addEventListener('input',updateExportInfo);
+$('#doExportMonth').addEventListener('click',()=>{const m=$('#exportMonth').value;downloadCSV(exportOrdersCSV(m),`MAGU-pedidos-${m||'mes'}.csv`)});
+$('#doExportAll').addEventListener('click',()=>{downloadCSV(exportOrdersCSV(''),'MAGU-pedidos-todos.csv')});
 
 function openOrderSheet(id){
   const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
