@@ -3111,17 +3111,29 @@ function isMixIn(materialId){return MIXIN_NAMES.some(n=>inventoryIdForName(n)===
 function baseDoughPerCookie(fid){
   return ensureRecipeForFlavor(fid).reduce((s,r)=>{const m=materialById(r.materialId);if(!m||isMixIn(r.materialId)||m.unit==='pza')return s;return s+num(r.amount)},0);
 }
-// Cómo repartir la masa base entre sabores
-// Masa normal: 75 g de masa + 15 g de lo que lleva cada sabor (por galleta de 90 g). La de avena se calcula aparte con su receta.
-const NORMAL_DOUGH_PER_COOKIE=75;
+// Masa base por galleta, según el gramaje real:
+// Normal: 90 g → 75 de base (+15 agregado); 45 g → 35 de base (+10 agregado).  base = g*8/9 - 5
+// Avena: toda la galleta es masa (nuez y chispas van mezcladas), así que base = gramaje de la galleta.
+const normalBasePerCookie=g=>g*8/9-5;
 function splitHTML(g,gname){
   const per={};
   g.items.forEach(({fid,qty,factor})=>{
     const k=fid+'|'+factor;per[k]=per[k]||{fid,factor,qty:0};per[k].qty+=qty;
   });
   const list=Object.values(per).map(x=>{
-    const dough=(gname==='Masa normal'?NORMAL_DOUGH_PER_COOKIE:baseDoughPerCookie(x.fid))*x.qty*x.factor;
-    const mix=ensureRecipeForFlavor(x.fid).filter(r=>isMixIn(r.materialId)&&num(r.amount)>0).map(r=>{const m=materialById(r.materialId);return m?`${esc(recipeIngredientName(m.name))} ${batchQtyLabel(num(r.amount)*x.qty*x.factor,m.unit)}`:''}).filter(Boolean);
+    const grams=x.factor*BASE_GRAMS;
+    const isNormal=gname==='Masa normal';
+    const base=isNormal?normalBasePerCookie(grams):grams;
+    const dough=base*x.qty;
+    // Agregado = peso de la galleta − base, repartido entre los mix-ins (chispas, oreo, etc.)
+    // para que base + agregado cuadre con el peso. En avena ya va mezclado en la masa.
+    let mix=[];
+    if(isNormal){
+      const rows=ensureRecipeForFlavor(x.fid).filter(r=>isMixIn(r.materialId)&&num(r.amount)>0);
+      const recipeTotal=rows.reduce((s,r)=>s+num(r.amount),0);
+      const addTotal=Math.max(0,grams-base);
+      mix=rows.map(r=>{const m=materialById(r.materialId);if(!m)return '';const share=recipeTotal>0?num(r.amount)/recipeTotal:0;return `${esc(recipeIngredientName(m.name))} ${batchQtyLabel(addTotal*share*x.qty,m.unit)}`}).filter(Boolean);
+    }
     return {...x,dough,mix,name:flavorById(x.fid)?.name||'Sabor'};
   });
   const total=list.reduce((s,x)=>s+x.dough,0);
@@ -3149,17 +3161,50 @@ function openCalc(fromOrders=false){
   if(fromOrders)fillCalcFromOrders();else addCalcRow(activeFlavors()[0]?.id||'',12,BASE_GRAMS);
   renderCalc();$('#calcDialog').showModal();
 }
+// Separa las galletas de UN pedido por su tamaño real (90 g, 45 g, etc.),
+// SIN promediar. Si el pedido mezcla tamaños, reparte cada sabor entre los
+// tamaños cuidando que el total de cada tamaño cuadre (para que la masa salga bien).
+// Devuelve un objeto { "idSabor|gramos": cantidad }.
+function orderFlavorSizeCounts(o){
+  const bySize={};
+  (o.packs||[]).forEach(p=>{const def=packById(p.id);const g=Number(p.grams||def?.grams||BASE_GRAMS);const n=num(p.qty)*Number(p.size||def?.size||1);if(n>0)bySize[g]=(bySize[g]||0)+n});
+  const free=num(o.freeCookies);if(free>0)bySize[BASE_GRAMS]=(bySize[BASE_GRAMS]||0)+free;
+  const sizes=Object.keys(bySize).map(Number);
+  const total=sizes.reduce((s,g)=>s+bySize[g],0);
+  const flav=(o.flavors||[]).filter(f=>num(f.qty)>0);
+  const out={};
+  // Un solo tamaño (lo más común): cada sabor va completo a ese tamaño.
+  if(sizes.length<=1){const g=sizes[0]||BASE_GRAMS;flav.forEach(f=>{out[f.id+'|'+g]=(out[f.id+'|'+g]||0)+num(f.qty)});return out}
+  // Exactamente dos tamaños: fija el total del primero (así la masa cuadra) y el resto va al otro.
+  if(sizes.length===2){
+    const [g1,g2]=sizes,col1=bySize[g1];
+    const rows=flav.map(f=>{const qty=num(f.qty);const exact=total>0?qty*col1/total:0;return {id:f.id,qty,exact,n1:Math.floor(exact)}});
+    let left=col1-rows.reduce((s,r)=>s+r.n1,0);
+    rows.sort((a,b)=>(b.exact-b.n1)-(a.exact-a.n1));
+    for(let i=0;i<rows.length&&left>0;i++){if(rows[i].n1<rows[i].qty){rows[i].n1++;left--}}
+    rows.forEach(r=>{const n2=r.qty-r.n1;if(r.n1>0)out[r.id+'|'+g1]=(out[r.id+'|'+g1]||0)+r.n1;if(n2>0)out[r.id+'|'+g2]=(out[r.id+'|'+g2]||0)+n2});
+    return out;
+  }
+  // Tres o más tamaños (raro): reparto proporcional por sabor.
+  flav.forEach(f=>{
+    const qty=num(f.qty),raw=sizes.map(g=>({g,exact:total>0?qty*bySize[g]/total:0}));
+    raw.forEach(r=>r.n=Math.floor(r.exact));
+    let left=qty-raw.reduce((s,r)=>s+r.n,0);
+    raw.sort((a,b)=>(b.exact-b.n)-(a.exact-a.n));
+    for(let i=0;i<raw.length&&left>0;i++){raw[i].n++;left--}
+    raw.forEach(r=>{if(r.n>0)out[f.id+'|'+r.g]=(out[f.id+'|'+r.g]||0)+r.n});
+  });
+  return out;
+}
 // Toma los pedidos seleccionados en "Hornear" y los separa por sabor y tamaño.
 function fillCalcFromOrders(){
   const list=orders.filter(o=>productionDays.includes(String(o.deliveryDate||'').slice(0,10))&&o.status!=='Listo');
   const agg={};
-  list.forEach(o=>{
-    const g=Math.round(orderGramFactor(o)*BASE_GRAMS);
-    (o.flavors||[]).forEach(f=>{const k=f.id+'|'+g;agg[k]=(agg[k]||0)+num(f.qty)});
-  });
+  list.forEach(o=>{const c=orderFlavorSizeCounts(o);Object.entries(c).forEach(([k,v])=>agg[k]=(agg[k]||0)+v)});
   $('#calcRows').innerHTML='';
   const keys=Object.keys(agg);
   if(!keys.length){$('#calcSource').textContent='No hay pedidos por preparar en los días elegidos.';addCalcRow(activeFlavors()[0]?.id||'',12,BASE_GRAMS);return}
+  keys.sort((a,b)=>{const [fa,ga]=a.split('|'),[fb,gb]=b.split('|');return Number(gb)-Number(ga)||(flavorById(fa)?.name||'').localeCompare(flavorById(fb)?.name||'')});
   keys.forEach(k=>{const [fid,g]=k.split('|');addCalcRow(fid,agg[k],Number(g))});
   $('#calcSource').textContent=`Basado en ${plural(list.length,'pedido','pedidos')}: ${productionDays.map(dayLabel).join(' · ')}`;
 }
