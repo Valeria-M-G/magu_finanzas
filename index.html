@@ -727,7 +727,7 @@ body.sync-error .topbar{background:#8E2F2A}
   <div class="card">
     <div class="card-head"><h3>Por comprar</h3><button class="ghost btn-sm" data-go="inventory" type="button">Ver stock ›</button></div>
     <div id="bizLowStock"></div>
-    <button type="button" class="secondary btn-sm" id="lowStockWa" style="width:100%;margin-top:10px;display:none">📲 Mandar lista por WhatsApp</button>
+    <button type="button" class="secondary btn-sm" id="lowStockWa" style="width:100%;margin-top:10px">📲 Mandar lista por WhatsApp</button>
   </div>
 </section>
 
@@ -2090,7 +2090,6 @@ function renderHome(){
   const buy=inventoryMaterials.map(m=>({m,left:num(m.stock)-num(committed[m.id])})).filter(x=>x.left<0||(num(x.m.min)>0&&x.left<=num(x.m.min))).sort((a,b)=>a.left-b.left);
   $('#bizLowStock').innerHTML=buy.length?`<div class="buy-chips">${buy.map(x=>`<span class="${x.left<0?'short':'low'}"><b>${esc(x.m.name)}</b>${x.left<0?'−'+fmtQty(-x.left,x.m.unit):fmtQty(x.left,x.m.unit)}</span>`).join('')}</div>`
     :'<div class="alert-row ok"><div class="ico">✓</div><div><b>Todo en orden</b></div><b></b></div>';
-  const _waBtn=$('#lowStockWa');if(_waBtn)_waBtn.style.display=buy.length?'block':'none';
   // Lo más vendido (top 3)
   const top=flavors.map(f=>({f,name:f.name,qty:orders.reduce((s,o)=>s+num((o.flavors||[]).find(x=>x.id===f.id)?.qty),0)})).filter(x=>x.qty>0).sort((a,b)=>b.qty-a.qty).slice(0,3);
   $('#bizFlavorRanking').innerHTML=rankHTML(top,'galleta');
