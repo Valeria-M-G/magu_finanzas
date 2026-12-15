@@ -1,10 +1,14 @@
 import { getStore } from "@netlify/blobs";
 
-// Puerta pública solo para recibir pedidos nuevos del armador de clientes.
-// A diferencia de state.mjs, esta función:
-//  - NO pide la contraseña de admin (la usan clientes anónimos desde el armador).
+// Puerta pública restringida, solo para que el webhook de Mercado Pago
+// (que vive en el sitio del armador, magu-pedidos.netlify.app) marque un
+// pedido como pagado cuando el cliente completa el pago.
+//
+// Igual que new-order.mjs:
+//  - NO pide la contraseña de admin.
 //  - NUNCA devuelve el estado completo (pedidos de otros clientes, finanzas, etc.).
-//  - Solo sabe hacer una cosa: agregar un pedido nuevo a la lista "orders".
+//  - Solo sabe hacer una cosa: actualizar el estado de pago de UN pedido
+//    que ya existe (buscándolo por su id), nunca crear ni borrar pedidos.
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -18,23 +22,12 @@ const json = (body, status = 200) =>
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...CORS_HEADERS }
   });
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
 const num = (v) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 };
 
-const emptyState = () => ({
-  orders: [],
-  finance: [],
-  incomePrices: {},
-  customExpenseItems: [],
-  updatedAt: null
-});
+const ALLOWED_PAYMENT_STATUS = new Set(["Pendiente", "Anticipo", "Pagado"]);
 
 export default async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -47,55 +40,33 @@ export default async (req) => {
     return json({ error: "Datos inválidos" }, 400);
   }
 
-  const customer = String(body?.customer || "").trim();
-  const packs = Array.isArray(body?.packs) ? body.packs : [];
-  const flavors = Array.isArray(body?.flavors) ? body.flavors : [];
-  if (!customer) return json({ error: "Falta el nombre del cliente" }, 400);
-  if (!packs.length) return json({ error: "El pedido no trae presentaciones" }, 400);
+  const orderId = String(body?.orderId || "").trim();
+  if (!orderId) return json({ error: "Falta el id del pedido" }, 400);
 
-  const order = {
-    id: "web_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-    customer,
-    deliveryDate: String(body?.deliveryDate || "").trim(),
-    deliveryTime: String(body?.deliveryTime || "").trim(),
-    deliveryPlace: String(body?.deliveryPlace || "").trim(),
-    paymentMethod: String(body?.paymentMethod || "Efectivo").trim(),
-    extra: 0,
-    extraConcept: "",
-    discount: 0,
-    cardSurcharge: 0,
-    subtotal: num(body?.total),
-    coupon: false,
-    freeCookies: 0,
-    notes: "Pedido hecho por el cliente en el armador web.",
-    total: num(body?.total),
-    cookies: num(body?.cookies),
-    packs: packs.map(p => ({
-      id: String(p.id || ""),
-      label: String(p.label || "Presentación"),
-      qty: Math.max(1, num(p.qty) || 1),
-      size: Math.max(1, num(p.size) || 1),
-      grams: Math.max(1, num(p.grams) || 90),
-      price: num(p.price)
-    })),
-    flavors: flavors.map(f => ({ id: String(f.id || ""), name: String(f.name || "Sabor"), qty: Math.max(0, num(f.qty)) })),
-    status: "Pendiente",
-    paid: 0,
-    paymentStatus: "Pendiente",
-    createdAt: today(),
-    source: "armador-web"
-  };
+  const paymentStatus = ALLOWED_PAYMENT_STATUS.has(body?.paymentStatus) ? body.paymentStatus : null;
+  if (!paymentStatus) return json({ error: "paymentStatus inválido" }, 400);
 
   const store = getStore({ name: "magu-shared-account", consistency: "strong" });
   try {
-    const state = (await store.get("account", { type: "json", consistency: "strong" })) || emptyState();
-    const orders = Array.isArray(state.orders) ? state.orders : [];
-    orders.push(order);
+    const state = await store.get("account", { type: "json", consistency: "strong" });
+    const orders = Array.isArray(state?.orders) ? state.orders : [];
+    const idx = orders.findIndex(o => o.id === orderId);
+    if (idx === -1) return json({ error: "No se encontró ese pedido" }, 404);
+
+    const order = orders[idx];
+    const paid = num(body?.paid);
+    order.paymentStatus = paymentStatus;
+    order.paid = paid > 0 ? paid : order.paid;
+    if (paymentStatus === "Pagado") order.status = order.status === "Pendiente" ? order.status : order.status;
+    order.mpPaymentId = body?.mpPaymentId ? String(body.mpPaymentId) : order.mpPaymentId;
+    order.mpStatus = body?.mpStatus ? String(body.mpStatus) : order.mpStatus;
+
+    orders[idx] = order;
     const nextState = { ...state, orders, updatedAt: new Date().toISOString() };
     await store.set("account", JSON.stringify(nextState));
   } catch (error) {
-    return json({ error: "No fue posible guardar el pedido" }, 500);
+    return json({ error: "No fue posible actualizar el pedido" }, 500);
   }
 
-  return json({ ok: true, id: order.id });
+  return json({ ok: true });
 };
