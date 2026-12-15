@@ -56,6 +56,7 @@ export default async (req) => {
   const order = {
     id: String(body?.orderId || "").trim() || ("web_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
     customer,
+    phone: String(body?.phone || "").trim(),
     deliveryDate: String(body?.deliveryDate || "").trim(),
     deliveryTime: String(body?.deliveryTime || "").trim(),
     deliveryPlace: String(body?.deliveryPlace || "").trim(),
