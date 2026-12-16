@@ -649,6 +649,60 @@ body.sync-error .topbar{background:#8E2F2A}
 .split-row small{display:block;font-size:12px;color:#B9CCEB;margin-top:1px}
 .split-row>span{font-size:16px;font-weight:900;color:var(--blue);white-space:nowrap}
 .dough-sub{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#B9CCEB;margin:10px 0 0}
+
+/* ---------- Stock (semáforo) ---------- */
+.stock-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stile{border:1px solid var(--line);background:#fff;border-radius:16px;padding:11px 10px;text-align:left;cursor:pointer;transition:opacity .15s}
+.stile b{display:block;font-size:26px;font-weight:900;line-height:1.05}
+.stile span{display:block;font-size:13px;font-weight:900;margin-top:2px}
+.stile small{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.25}
+.stile.red{background:var(--red-soft);border-color:var(--red-line)}.stile.red b,.stile.red span{color:var(--red)}
+.stile.yellow{background:var(--yellow-soft);border-color:var(--yellow-line)}.stile.yellow b,.stile.yellow span{color:var(--yellow)}
+.stile.green{background:var(--green-soft);border-color:var(--green-line)}.stile.green b,.stile.green span{color:var(--green)}
+.stile.on{outline:2px solid var(--navy);outline-offset:1px}
+.stile.dim{opacity:.45}
+.stock-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gray-note{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border:1px dashed #C5CED8;border-radius:13px;background:#F7F9FB;font-size:13px;color:#5C6979;text-align:left}
+.gray-note b{color:var(--navy)}
+.sgroup-title{font-size:12px;font-weight:900;color:var(--muted);margin:16px 2px 2px;text-transform:uppercase;letter-spacing:.05em}
+.srow{background:#fff;border:1px solid var(--line);border-left:5px solid #C5CED8;border-radius:16px;margin-top:8px;overflow:hidden}
+.srow.red{border-left-color:var(--red)}.srow.yellow{border-left-color:#E0B23A}.srow.green{border-left-color:var(--green)}
+.srow-main{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px 10px;color:inherit}
+.srow-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.srow-top b{font-size:15px;color:var(--navy);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow-need{font-size:12px;font-weight:900;padding:4px 9px;border-radius:99px;white-space:nowrap;background:#F1F4F8;color:#6B7787}
+.srow.red .srow-need{background:var(--red-soft);color:var(--red)}
+.srow.yellow .srow-need{background:var(--yellow-soft);color:var(--yellow)}
+.srow.green .srow-need{background:var(--green-soft);color:var(--green)}
+.srow-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.srow-nums span{display:block;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.srow-nums b{display:block;font-size:13px;color:var(--navy);margin-top:1px;white-space:nowrap}
+.srow-nums b.neg{color:var(--red)}
+.srow .bar i{background:var(--green)}.srow.red .bar i{background:var(--red)}.srow.yellow .bar i{background:#E0B23A}.srow.gray .bar i{background:#C5CED8}
+.srow-foot{display:flex;border-top:1px solid #EEF2F6}
+.srow-foot button{flex:1;border:0;background:#FBFCFE;padding:9px;font-size:13px;font-weight:800;color:var(--navy)}
+.count-row{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #EEF2F6}
+.count-row b{display:block;font-size:14px;color:var(--navy)}
+.count-row small{display:block;font-size:11px;color:var(--muted)}
+.count-row input{padding:8px 9px}
+.count-head{border-top:0;font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase;padding-bottom:2px}
+.shop-row{display:grid;grid-template-columns:26px minmax(0,1fr) 92px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #EEF2F6}
+.shop-row input[type=checkbox]{width:22px;height:22px;accent-color:var(--navy)}
+.shop-row b{display:block;font-size:14px;color:var(--navy)}
+.shop-row small{display:block;font-size:11px;font-weight:800}
+.shop-row small.red{color:var(--red)}.shop-row small.yellow{color:var(--yellow)}
+.shop-row input[type=number]{padding:8px 9px}
+
+.cost-box{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:#FBFCFE;padding:10px 12px}
+.cost-title{font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.cost-line{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid #EEF2F6;font-size:14px}
+.cost-title+.cost-line{border-top:0}
+.cost-line span{color:var(--text)}
+.cost-line small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.cost-line b{color:var(--navy);white-space:nowrap}
+.cost-line.total{border-top:2px solid var(--line);font-weight:900}
+.cost-line.total span{font-weight:900;color:var(--navy)}
+.cost-mini{color:var(--navy)!important;font-weight:800}
 </style>
 </head>
 <body>
@@ -814,10 +868,14 @@ body.sync-error .topbar{background:#8E2F2A}
 
 <!-- ================= STOCK ================= -->
 <section id="inventory" class="page">
-  <div class="section-head"><div><h2>Stock</h2></div><button type="button" class="primary btn-sm" id="addMaterialBtn">+ Material</button></div>
-  <div class="mini-stats two"><div><b id="invMaterialCount">0</b><span>Materiales</span></div><div><b id="invLowCount">0</b><span>Por comprar</span></div></div>
+  <div class="section-head"><div><h2>Stock</h2><p>Lo que tienes, lo que ocupan tus pedidos y lo que falta comprar</p></div><button type="button" class="primary btn-sm" id="addMaterialBtn">+ Material</button></div>
+  <div class="stock-tiles" id="stockTiles"></div>
+  <div class="stock-actions">
+    <button type="button" class="secondary" id="openCountBtn">📝 Conteo rápido</button>
+    <button type="button" class="secondary" id="openShopBtn">🛒 Lista de compras</button>
+  </div>
+  <div id="stockGrayNote"></div>
   <div class="search" style="margin-top:12px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="matSearch" type="search" placeholder="Buscar material"></div>
-  <div class="chips" id="matChips" style="margin-top:10px"></div>
   <div id="materialList"></div>
 </section>
 
@@ -850,6 +908,13 @@ body.sync-error .topbar{background:#8E2F2A}
     </div>
     <p class="note" id="cardExample"></p>
     <button type="button" class="primary" id="saveCardSettings" style="width:100%;margin-top:8px">Guardar</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>Copia en Google Sheets</h3><span class="sub">Cada vez que guardas algo, se manda una copia ordenada a tu Sheets</span></div></div>
+    <div class="field"><label for="sheetsUrl">Enlace del Apps Script</label><input id="sheetsUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="field" style="margin-top:8px"><label for="sheetsKey">Clave</label><input id="sheetsKey" type="text" autocomplete="off" autocapitalize="off" placeholder="La misma clave que pusiste en el Apps Script"></div>
+    <p class="note" id="sheetsStatus"></p>
+    <div class="stock-actions"><button type="button" class="secondary" id="saveSheets">Guardar</button><button type="button" class="primary" id="syncSheetsNow">Enviar copia ahora</button></div>
   </div>
 </section>
 </main>
@@ -995,10 +1060,13 @@ body.sync-error .topbar{background:#8E2F2A}
       <div class="field"><label for="packGrams">Gramos por galleta</label><input id="packGrams" type="number" min="1" step="1" inputmode="numeric"></div>
       <div class="field"><label for="packPrice">Precio</label><input id="packPrice" type="number" min="0" step="1" inputmode="decimal"></div>
       <div class="field"><label for="packCatalog">Catálogo</label><input id="packCatalog" list="catalogList" placeholder="Regular, Navidad…"><datalist id="catalogList"></datalist></div>
+      <div class="field"><label for="packBoxCost">Costo de caja / empaque ($)</label><input id="packBoxCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+      <div class="field"><label for="packRibbon">Listón por unidad (cm)</label><input id="packRibbon" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
     </div>
     <label class="check" style="margin-top:10px"><input type="checkbox" id="packActive"><span>Disponible para pedidos</span></label>
     <label class="check" style="margin-top:8px"><input type="checkbox" id="packCoupon"><span>Acepta cupón CUPONERA</span></label>
     <p class="note" id="packPerCookie"></p>
+    <div id="packCostBox"></div>
     <div class="actions"><button type="button" class="secondary" data-close="packDialog">Cancelar</button><button type="button" class="primary" id="savePack">Guardar</button></div>
   </div>
 </dialog>
@@ -1077,7 +1145,7 @@ body.sync-error .topbar{background:#8E2F2A}
     <div class="grid2" style="margin-top:10px">
       <div class="field full"><label for="referenceCost">Precio pagado</label><input id="referenceCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="$0.00"></div>
       <div class="field"><label for="referenceQty">Cantidad</label><input id="referenceQty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 1000"></div>
-      <div class="field"><label for="referenceUnit">Unidad</label><select id="referenceUnit"><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="tsp">tsp</option><option value="pza">pza</option></select></div>
+      <div class="field"><label for="referenceUnit">Unidad</label><select id="referenceUnit"><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="tsp">tsp</option><option value="pza">pza</option><option value="m">m</option><option value="cm">cm</option></select></div>
     </div>
     <p class="note" id="referenceCostPreview"></p>
     <div class="actions"><button type="button" class="secondary" id="cancelMaterialCost">Cancelar</button><button type="button" class="primary" id="saveMaterialCost">Guardar costo</button></div>
@@ -1093,20 +1161,39 @@ body.sync-error .topbar{background:#8E2F2A}
       <div class="grid2" style="margin-top:10px">
         <div class="field"><label for="materialUnit">Unidad</label><select id="materialUnit"><option value="g">gramos (g)</option><option value="ml">mililitros (ml)</option><option value="pza">piezas</option></select></div>
         <div class="field"><label for="materialStock">Cantidad actual</label><input id="materialStock" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="0"></div>
-        <div class="field full"><label for="materialMin">Avísame cuando quede menos de</label><input id="materialMin" type="number" min="0" step="0.01" inputmode="decimal" value="0"></div>
+        <div class="field full"><label for="materialMin">Mínimo (reserva que quieres tener siempre)</label><input id="materialMin" type="number" min="0" step="0.01" inputmode="decimal" value="0"></div>
       </div>
       <div class="actions"><button type="button" class="secondary" id="cancelMaterial">Cancelar</button><button type="submit" class="primary">Guardar material</button></div>
     </form>
   </div>
 </dialog>
 
+<dialog id="countDialog">
+  <div class="modal-head"><h3>Conteo rápido</h3><button class="close" id="closeCount" type="button">×</button></div>
+  <div class="modal-body">
+    <p class="note" style="margin:0 0 8px">Escribe <b>cuánto tienes</b> de cada cosa y tu <b>mínimo</b> (la reserva que quieres tener siempre). Lo que no cambies se queda igual.</p>
+    <div class="count-row count-head"><span>Material</span><span>Tengo</span><span>Mínimo</span></div>
+    <div id="countRows"></div>
+    <div class="actions"><button type="button" class="secondary" id="cancelCount">Cancelar</button><button type="button" class="primary" id="saveCount">Guardar conteo</button></div>
+  </div>
+</dialog>
+
+<dialog id="shopDialog">
+  <div class="modal-head"><h3>Lista de compras</h3><button class="close" id="closeShop" type="button">×</button></div>
+  <div class="modal-body">
+    <div id="shopRows"></div>
+    <div class="stock-actions" id="shopShare"><button type="button" class="secondary" id="shopCopy">Copiar</button><button type="button" class="secondary" id="shopWa">📲 WhatsApp</button></div>
+    <button type="button" class="primary" id="shopApply" style="width:100%;margin-top:10px">✓ Ya compré lo marcado (sumar al stock)</button>
+  </div>
+</dialog>
+
 <dialog id="stockDialog">
-  <div class="modal-head"><h3>Cargar material</h3><button class="close" id="closeStockDialog" type="button">×</button></div>
+  <div class="modal-head"><h3>Registrar compra</h3><button class="close" id="closeStockDialog" type="button">×</button></div>
   <div class="modal-body">
     <input type="hidden" id="stockMaterialId">
     <div class="highlight"><b id="stockMaterialName">Material</b><span class="sub" id="stockCurrentText"></span></div>
-    <div class="field" style="margin-top:10px"><label for="stockAddAmount">Cantidad que vas a agregar</label><input id="stockAddAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
-    <div class="actions"><button type="button" class="secondary" id="cancelStock">Cancelar</button><button type="button" class="primary" id="saveStockAdd">Agregar al stock</button></div>
+    <div class="field" style="margin-top:10px"><label for="stockAddAmount">¿Cuánto compraste?</label><input id="stockAddAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+    <div class="actions"><button type="button" class="secondary" id="cancelStock">Cancelar</button><button type="button" class="primary" id="saveStockAdd">Sumar al stock</button></div>
   </div>
 </dialog>
 
@@ -1195,7 +1282,7 @@ const packs=[];
 function normFlavor(f){return {id:String(f.id),name:String(f.name||'Sabor'),active:f.active!==false}}
 // Foto de la galleta (o una galleta dibujada si no hay foto)
 function cookieImg(){return ''}
-function normPack(p){return {id:String(p.id),label:String(p.label||'Presentación'),size:Math.max(1,int(p.size)||1),price:num(p.price),grams:Math.max(1,num(p.grams)||BASE_GRAMS),catalog:String(p.catalog||'Regular').trim()||'Regular',active:p.active!==false,coupon:p.coupon===true||(p.coupon===undefined&&['pack4','pack6','pack10'].includes(p.id))}}
+function normPack(p){return {id:String(p.id),label:String(p.label||'Presentación'),size:Math.max(1,int(p.size)||1),price:num(p.price),grams:Math.max(1,num(p.grams)||BASE_GRAMS),catalog:String(p.catalog||'Regular').trim()||'Regular',active:p.active!==false,coupon:p.coupon===true||(p.coupon===undefined&&['pack4','pack6','pack10'].includes(p.id)),ribbonCm:(p.ribbonCm==null||p.ribbonCm==='')?null:Math.max(0,num(p.ribbonCm))}}
 function setFlavors(list){flavors.splice(0,flavors.length,...list.map(normFlavor))}
 function setPacks(list){packs.splice(0,packs.length,...list.map(normPack))}
 setFlavors(DEFAULT_FLAVORS);setPacks(DEFAULT_PACKS);
@@ -1217,7 +1304,7 @@ const baseExpenseItems=[
 'Azúcar morena','Azúcar blanca','Splenda granular','Mantequilla','Oreo','Lotus','Nutella',
 'Nuez','Avena','Harina de avena','Harina de trigo','Bicarbonato','Rexal','Sal','Huevos','Extracto de vainilla',
 'Chispas sin azúcar','Cocoa','Colorante rojo','Stickers','Bolsas celofán','Cajas','Papel grado alimenticio',
-'Empaque individual','Empaque box de 4','Empaque box de 6','Empaque box de 10'
+'Empaque individual','Empaque box de 4','Empaque box de 6','Empaque box de 10','Listón'
 ];
 let customExpenseItems=[];
 let customGeneralExpenseItems=[];
@@ -1393,6 +1480,7 @@ function applyState(state){
     navidad2Migrated=true;
   }
   navidadRevision2=NAVIDAD_REVISION2;
+  {const bw=packs.find(x=>x.id==='navBowl6');if(bw&&bw.ribbonCm==null)bw.ribbonCm=65;}
   if(needsPriceUpdate){
     flavors.forEach(f=>manualCookieCosts[f.id]=35);
     packPrices={pack1:35,pack4:130,pack6:190,pack10:300};
@@ -1481,7 +1569,7 @@ async function saveSharedState(){
         window._lastSaveError='';
         hasUnsyncedChanges=saveRequested!==generation;
       }
-      if(!hasUnsyncedChanges)setSyncStatus('Actualizado','ok');
+      if(!hasUnsyncedChanges){setSyncStatus('Actualizado','ok');scheduleSheetsSync()}
       return !hasUnsyncedChanges;
     }catch(err){
       if(sharedPassword)setSyncStatus('⚠ No se guardó ('+String(window._lastSaveError||'').slice(0,40)+') · toca aquí','error');
@@ -1520,6 +1608,8 @@ function packagingMaterial(packId){const meta=packagingMeta[packId];return meta?
 function packagingUsageForPacks(packRows=[]){
   const usage={};
   packRows.forEach(p=>{const m=packagingMaterial(p.id),qty=Number(p.qty||0);if(m&&qty>0)usage[m.id]=(usage[m.id]||0)+qty});
+  const rib=materialForCategory('Listón');
+  if(rib)packRows.forEach(p=>{const cm=num(packById(p.id)?.ribbonCm)*Number(p.qty||0);if(cm>0)usage[rib.id]=(usage[rib.id]||0)+cm});
   return usage;
 }
 // Factor de tamaño: una galleta de 45 g usa la mitad de ingredientes que una de 90 g.
@@ -1552,6 +1642,31 @@ function currentIndividualProfitability(flavorId){
   const cost=Number(x.estimatedCost||0),profit=sale-cost,margin=sale>0?(profit/sale)*100:0;
   return {sale,cost,profit,margin};
 }
+// Desglose de costo de UNA unidad de la presentación (caja, bowl, etc.)
+function packCostBreakdown(pack){
+  const size=Math.max(1,num(pack.size)||1),factor=num(pack.grams||BASE_GRAMS)/BASE_GRAMS;
+  const per=activeFlavors().map(f=>{const e=recipeEstimatedCost(f.id);return {name:f.name,cost:e.cost*factor,ok:e.cost>0}}).filter(x=>x.ok);
+  const cheap=per.length?per.reduce((a,b)=>b.cost<a.cost?b:a):null,exp=per.length?per.reduce((a,b)=>b.cost>a.cost?b:a):null;
+  const cookieMin=cheap?cheap.cost*size:0,cookieMax=exp?exp.cost*size:0;
+  const box=num(packagingCosts[pack.id]);
+  const rib=materialForCategory('Listón'),cm=num(pack.ribbonCm),cmCost=rib?materialUnitCost(rib.id):null;
+  const ribbon=cm>0&&cmCost!=null?cm*cmCost:0;
+  const price=num(pack.price);
+  const totMin=cookieMin+box+ribbon,totMax=cookieMax+box+ribbon;
+  return {size,cheap,exp,cookieMin,cookieMax,box,cm,cmCost,ribbon,ribbonMissing:cm>0&&cmCost==null,price,totMin,totMax,profitMin:price-totMax,profitMax:price-totMin,hasCookies:per.length>0};
+}
+function rangeMoney(a,b){return Math.abs(a-b)<0.005?money(a):`${money(a)} – ${money(b)}`}
+function packCostHTML(pack){
+  const x=packCostBreakdown(pack);
+  const row=(l,v,s='')=>`<div class="cost-line"><span>${l}${s?`<small>${s}</small>`:''}</span><b>${v}</b></div>`;
+  let html=`<div class="cost-box"><div class="cost-title">Desglose de costo por unidad</div>`;
+  html+=row(`🍪 Galletas (${x.size})`,x.hasCookies?rangeMoney(x.cookieMin,x.cookieMax):'Sin costos',x.hasCookies?(x.cheap.name===x.exp.name?x.cheap.name:`más barata: ${x.cheap.name} · más cara: ${x.exp.name}`):'Faltan costos en las recetas');
+  html+=row('📦 Caja / empaque',x.box>0?money(x.box):'—',x.box>0?'':'Escribe arriba cuánto cuesta');
+  html+=row('🎀 Listón',x.cm>0?(x.ribbonMissing?'Sin costo':money(x.ribbon)):'—',x.cm>0?(x.ribbonMissing?`${x.cm} cm · registra el costo del listón en Stock`:`${x.cm} cm × ${money3(x.cmCost)}/cm`):'No lleva listón');
+  html+=`<div class="cost-line total">${'<span>Costo total</span>'}<b>${rangeMoney(x.totMin,x.totMax)}</b></div>`;
+  if(x.price>0)html+=`<div class="cost-line"><span>Ganancia (precio ${money(x.price)})</span><b class="${x.profitMin>=0?'money-pos':'money-neg'}">${rangeMoney(x.profitMin,x.profitMax)}</b></div>`;
+  return html+'</div>';
+}
 const suggestedPrice50=cost=>{cost=num(cost);return cost>0?cost/(1-0.5):0};
 function presentationProfit(flavorId,pack){
   const ingredient=recipeEstimatedCost(flavorId);
@@ -1564,9 +1679,9 @@ function presentationProfit(flavorId,pack){
   const margin=salePerCookie>0?(profit/salePerCookie)*100:0;
   return {salePerCookie,ingredientCost,packagePerCookie,estimatedCost,profit,margin,coverage:ingredient};
 }
-const defaultInventoryUnit=name=>['Stickers','Bolsas celofán','Cajas','Papel grado alimenticio','Empaque individual','Empaque box de 4','Empaque box de 6','Empaque box de 10'].includes(name)?'pza':'g';
-const defaultPurchaseUnit=name=>['Avena','Harina de avena','Harina de trigo'].includes(name)?'kg':defaultInventoryUnit(name);
-const purchaseUnits=['kg','g','pza','ml','tsp'];
+const defaultInventoryUnit=name=>name==='Listón'?'cm':['Stickers','Bolsas celofán','Cajas','Papel grado alimenticio','Empaque individual','Empaque box de 4','Empaque box de 6','Empaque box de 10'].includes(name)?'pza':'g';
+const defaultPurchaseUnit=name=>['Avena','Harina de avena','Harina de trigo'].includes(name)?'kg':name==='Listón'?'m':defaultInventoryUnit(name);
+const purchaseUnits=['kg','g','pza','ml','tsp','m','cm'];
 function normalizePurchaseQty(category,qty,unit){
   const base=defaultInventoryUnit(category);qty=Number(qty||0);
   if(qty<=0)return {ok:false,qty:0,base};
@@ -1574,6 +1689,7 @@ function normalizePurchaseQty(category,qty,unit){
   if(category==='Extracto de vainilla'&&base==='g'&&(unit==='ml'||unit==='tsp'))return {ok:true,qty:unit==='ml'?qty*0.84:qty*4.2,base:'g'};
   if(base==='ml'&&unit==='ml')return {ok:true,qty,base:'ml'};
   if(base==='pza'&&unit==='pza')return {ok:true,qty,base:'pza'};
+  if(base==='cm'&&(unit==='cm'||unit==='m'))return {ok:true,qty:unit==='m'?qty*100:qty,base:'cm'};
   return {ok:false,qty:0,base};
 }
 function materialForCategory(category){ensureInventoryCatalog();return inventoryMaterials.find(m=>String(m.name||'').toLowerCase()===String(category||'').toLowerCase())||null}
@@ -2085,10 +2201,8 @@ function renderHome(){
   const next=[...pending].sort((a,b)=>(a.deliveryDate+(a.deliveryTime||'')).localeCompare(b.deliveryDate+(b.deliveryTime||''))).slice(0,3);
   $('#nextDeliveries').innerHTML=next.length?next.map(o=>orderRowHTML(o).replace('<small>',`<small>${esc(dayLabel(String(o.deliveryDate).slice(0,10)))} · `)).join(''):'<div class="empty">Nada pendiente</div>';
   // Por comprar
-  ensureInventoryCatalog();
-  const committed=openOrderMaterialCommitment();
-  const buy=inventoryMaterials.map(m=>({m,left:num(m.stock)-num(committed[m.id])})).filter(x=>x.left<0||(num(x.m.min)>0&&x.left<=num(x.m.min))).sort((a,b)=>a.left-b.left);
-  $('#bizLowStock').innerHTML=buy.length?`<div class="buy-chips">${buy.map(x=>`<span class="${x.left<0?'short':'low'}"><b>${esc(x.m.name)}</b>${x.left<0?'−'+fmtQty(-x.left,x.m.unit):fmtQty(x.left,x.m.unit)}</span>`).join('')}</div>`
+  const buy=lowStockList();
+  $('#bizLowStock').innerHTML=buy.length?`<div class="buy-chips">${buy.map(x=>`<span class="${x.st==='red'?'short':'low'}"><b>${esc(x.m.name)}</b>comprar ${fmtQty(x.buy,x.m.unit)}</span>`).join('')}</div>`
     :'<div class="alert-row ok"><div class="ico">✓</div><div><b>Todo en orden</b></div><b></b></div>';
   // Lo más vendido (top 3)
   const top=flavors.map(f=>({f,name:f.name,qty:orders.reduce((s,o)=>s+num((o.flavors||[]).find(x=>x.id===f.id)?.qty),0)})).filter(x=>x.qty>0).sort((a,b)=>b.qty-a.qty).slice(0,3);
@@ -2230,6 +2344,9 @@ const csvCell=v=>{v=String(v==null?'':v);return /[",\r\n]/.test(v)?'"'+v.replace
 function exportOrdersCSV(month){
   const list=orders.filter(o=>!month||String(o.deliveryDate||'').startsWith(month))
     .sort((a,b)=>(String(a.deliveryDate)+(a.deliveryTime||'')).localeCompare(String(b.deliveryDate)+(b.deliveryTime||'')));
+  return '\ufeff'+orderExportTable(list).map(r=>r.map(csvCell).join(',')).join('\r\n');
+}
+function orderExportTable(list){
   const cols=['Fecha entrega','Hora','Cliente','Segmento','Lugar entrega','Presentaciones','Galletas totales','Sabores','Total','Pagado','Saldo','Estado','Pago','Metodo','Notas','Creado'];
   const rows=list.map(o=>{
     const seg=segmentFor(clientKey(o.customer),o.customer);
@@ -2237,8 +2354,75 @@ function exportOrdersCSV(month){
     const fls=(o.flavors||[]).map(f=>`${f.qty} ${flavorById(f.id)?.name||f.name}`).join('; ');
     return [String(o.deliveryDate||'').slice(0,10),o.deliveryTime||'',o.customer||'',seg,o.deliveryPlace||'',packs,num(o.cookies),fls,num(o.total),num(o.paid),dueOf(o),o.status==='Listo'?'Listo':'En preparacion',PAY_LABEL[payState(o)],o.paymentMethod||'',o.notes||'',String(o.createdAt||'').slice(0,10)];
   });
-  return '﻿'+[cols,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+  return [cols,...rows];
 }
+// ===== Copia en Google Sheets (la app sigue guardando en Netlify; esto es una copia para ver/analizar) =====
+const SHEETS_LAST_KEY='magu_sheets_last';
+const SHEETS_DEFAULT_URL='https://script.google.com/macros/s/AKfycbzYE8QgCDBc97fkK0hwdRT-23NFRL-03IvcXQPWc1B4QELfpaPw2HqW_WcqJcxOOAKv/exec';
+function sheetsUrl(){return String(settings.sheetsUrl||SHEETS_DEFAULT_URL).trim()}
+function sheetsCell(v){
+  if(typeof v==='number')return Number.isFinite(v)?Math.round(v*100)/100:'';
+  v=String(v??'');return /^[=+\-@]/.test(v)?"'"+v:v;
+}
+function buildSheetsTables(){
+  const sorted=[...orders].sort((a,b)=>(String(a.deliveryDate)+(a.deliveryTime||'')).localeCompare(String(b.deliveryDate)+(b.deliveryTime||'')));
+  const T={};
+  T['Pedidos']=orderExportTable(sorted);
+  T['Sabores']=[['Fecha entrega','Cliente','Sabor','Cantidad','Presentaciones','Estado']];
+  sorted.forEach(o=>{const packs=(o.packs||[]).map(p=>`${p.qty}x ${p.label}`).join('; ');(o.flavors||[]).forEach(f=>T['Sabores'].push([String(o.deliveryDate||'').slice(0,10),o.customer||'',flavorById(f.id)?.name||f.name||'',num(f.qty),packs,o.status==='Listo'?'Listo':'En preparacion']))});
+  const STN={red:'Comprar ya',yellow:'Atento',green:'Bien',gray:'Sin capturar'};
+  T['Stock']=[['Material','Unidad','Tengo','Ocupan pedidos','Libre','Mínimo','Comprar','Estado','Costo por unidad']];
+  stockStatus().sort((a,b)=>a.m.name.localeCompare(b.m.name,'es')).forEach(x=>{const c=materialUnitCost(x.m.id);T['Stock'].push([x.m.name,x.m.unit||'',x.have,x.need,x.free,x.min,x.buy,STN[x.st],c==null?'':Math.round(c*10000)/10000])});
+  T['Finanzas']=[['Fecha','Tipo','Categoría','Descripción','Monto','Método']];
+  [...finance].sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(f=>T['Finanzas'].push([String(f.date||'').slice(0,10),f.type||'',f.category||'',f.description||'',num(f.amount),f.method||'']));
+  T['Presentaciones']=[['Presentación','Catálogo','Galletas','Gramos','Precio','Activa','Costo caja','Listón (cm)','Costo listón','Costo galletas mín','Costo galletas máx','Costo total mín','Costo total máx','Ganancia mín','Ganancia máx']];
+  packs.forEach(p=>{const x=packCostBreakdown(p);T['Presentaciones'].push([p.label,p.catalog,p.size,p.grams,num(p.price),p.active?'Sí':'No',x.box,x.cm,x.ribbon,x.cookieMin,x.cookieMax,x.totMin,x.totMax,x.profitMin,x.profitMax])});
+  T['Info']=[['Dato','Valor'],['Última copia',new Date().toLocaleString('es-MX')],['Pedidos',orders.length],['Movimientos de finanzas',finance.length],['Materiales',inventoryMaterials.length]];
+  Object.keys(T).forEach(k=>T[k]=T[k].map(r=>r.map(sheetsCell)));
+  return T;
+}
+function sheetsLast(){try{return JSON.parse(localStorage.getItem(SHEETS_LAST_KEY)||'null')}catch(e){return null}}
+function setSheetsLast(ok,msg){try{localStorage.setItem(SHEETS_LAST_KEY,JSON.stringify({ok,msg,at:new Date().toISOString()}))}catch(e){}renderSheetsStatus()}
+function renderSheetsStatus(){
+  const el=$('#sheetsStatus');if(!el)return;
+  if(!sheetsUrl()){el.textContent='Todavía no está conectado.';return}
+  if(!settings.sheetsKey){el.textContent='Falta poner la clave para empezar a mandar copias.';return}
+  const l=sheetsLast();
+  el.textContent=l?`${l.ok?'✓':'⚠'} ${l.msg} · ${new Date(l.at).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:'Conectado. Aún no se ha enviado ninguna copia.';
+}
+let sheetsTimer=null,sheetsBusy=false;
+function scheduleSheetsSync(){if(!sheetsUrl()||!settings.sheetsKey)return;clearTimeout(sheetsTimer);sheetsTimer=setTimeout(()=>syncToSheets(false),4000)}
+async function syncToSheets(manual){
+  const url=sheetsUrl();
+  if(!url){if(manual)alert('Primero pega el enlace del Apps Script y guárdalo.');return false}
+  if(!settings.sheetsKey){if(manual)alert('Primero escribe la clave y dale Guardar.');return false}
+  if(sheetsBusy){scheduleSheetsSync();return false}
+  sheetsBusy=true;
+  const body=JSON.stringify({key:settings.sheetsKey||'',tables:buildSheetsTables()});
+  try{
+    let data=null;
+    try{
+      const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+      data=await r.json();
+    }catch(e){
+      // Si el navegador no deja leer la respuesta, se manda igual sin confirmación
+      await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+      setSheetsLast(true,'Copia enviada (sin confirmación)');if(manual)alert('Copia enviada. Revisa tu Google Sheets.');return true;
+    }
+    if(data&&data.ok){setSheetsLast(true,'Copia enviada');if(manual)alert('✓ Copia enviada a Google Sheets.');return true}
+    const msg=data&&data.error?data.error:'Respuesta rara del Apps Script';
+    setSheetsLast(false,msg);if(manual)alert('No se pudo: '+msg);return false;
+  }catch(e){
+    setSheetsLast(false,'Sin conexión con Google');if(manual)alert('No se pudo conectar con Google. Revisa el enlace.');return false;
+  }finally{sheetsBusy=false}
+}
+$('#saveSheets').addEventListener('click',()=>{
+  const url=$('#sheetsUrl').value.trim();
+  if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)){alert('El enlace debe verse así:\nhttps://script.google.com/macros/s/…/exec');return}
+  settings={...settings,sheetsUrl:url,sheetsKey:$('#sheetsKey').value.trim()};
+  saveSharedState();renderSheetsStatus();alert(url?'Guardado. Toca "Enviar copia ahora" para probar.':'Copia a Sheets desactivada.');
+});
+$('#syncSheetsNow').addEventListener('click',()=>syncToSheets(true));
 function downloadCSV(text,filename){
   const blob=new Blob([text],{type:'text/csv;charset=utf-8'});
   try{const file=new File([blob],filename,{type:'text/csv'});
@@ -2445,6 +2629,7 @@ function renderMenu(){
       <b>${esc(p.label)}</b><strong>${p.price>0?money(p.price):'Sin precio'}</strong>
       <small>${plural(p.size,'galleta','galletas')} · ${p.grams} g${p.size>1&&p.price>0?` · ${money(p.price/p.size)} c/u`:''}</small>
       <small>${p.active?'✓ Disponible':'Apagada'}${p.coupon?' · cupón':''}</small>
+      ${(()=>{const x=packCostBreakdown(p);return x.hasCookies?`<small class="cost-mini">Costo ${rangeMoney(x.totMin,x.totMax)}${x.cm>0?' · 🎀':''}</small>`:''})()}
     </button>`).join('')}</div>`).join('');
   $('#menuFlavors').innerHTML=flavors.map(f=>`<div class="flavor-row ${f.active?'':'off'}">
     <button type="button" class="ghost fname" data-flavor-edit="${f.id}" style="text-align:left;padding:4px 0;flex:1">${esc(f.name)}</button>
@@ -2463,6 +2648,9 @@ function renderMenu(){
     </div>`;
   }).join('');
   if(document.activeElement!==$('#cardMode'))$('#cardMode').value=settings.cardMode;
+  if(document.activeElement!==$('#sheetsUrl'))$('#sheetsUrl').value=sheetsUrl();
+  if(document.activeElement!==$('#sheetsKey'))$('#sheetsKey').value=settings.sheetsKey||'';
+  renderSheetsStatus();
   if(document.activeElement!==$('#cardValue'))$('#cardValue').value=settings.cardValue;
   updateCardExample();
 }
@@ -2498,6 +2686,8 @@ function openPackDialog(id=''){
   $('#packCatalog').value=p?.catalog||'Regular';
   $('#packActive').checked=p?p.active:true;
   $('#packCoupon').checked=p?p.coupon:false;
+  $('#packBoxCost').value=p&&num(packagingCosts[p.id])>0?Math.round(num(packagingCosts[p.id])*100)/100:'';
+  $('#packRibbon').value=p&&num(p.ribbonCm)>0?num(p.ribbonCm):'';
   $('#catalogList').innerHTML=[...new Set(['Regular','Navidad',...packs.map(x=>x.catalog)])].map(c=>`<option value="${esc(c)}">`).join('');
   const old=$('#deletePackBtn');if(old)old.remove();
   if(p&&!packInUse(p.id)){
@@ -2511,8 +2701,13 @@ function openPackDialog(id=''){
 function updatePackPerCookie(){
   const size=Math.max(1,int($('#packSize').value)||1),price=num($('#packPrice').value);
   $('#packPerCookie').textContent=price>0?`${money(price/size)} por galleta.`:'';
+  const id=$('#packId').value||'__nuevo';
+  const tmp={id,size,grams:num($('#packGrams').value)||BASE_GRAMS,price,ribbonCm:num($('#packRibbon').value)};
+  const prevBox=packagingCosts[id];packagingCosts[id]=num($('#packBoxCost').value);
+  $('#packCostBox').innerHTML=packCostHTML(tmp);
+  if(prevBox===undefined)delete packagingCosts[id];else packagingCosts[id]=prevBox;
 }
-['packSize','packPrice'].forEach(id=>$('#'+id).addEventListener('input',updatePackPerCookie));
+['packSize','packPrice','packGrams','packBoxCost','packRibbon'].forEach(id=>$('#'+id).addEventListener('input',updatePackPerCookie));
 $('#addPackBtn').addEventListener('click',()=>openPackDialog());
 $('#menuPacks').addEventListener('click',e=>{const b=e.target.closest('[data-pack]');if(b)openPackDialog(b.dataset.pack)});
 $('#savePack').addEventListener('click',()=>{
@@ -2520,7 +2715,8 @@ $('#savePack').addEventListener('click',()=>{
   if(!label){alert('Escribe el nombre de la presentación.');return}
   const id=$('#packId').value||'pk_'+Date.now();
   const prev=packById(id);
-  const rec=normPack({id,label,size:$('#packSize').value,grams:$('#packGrams').value,price:$('#packPrice').value,catalog:$('#packCatalog').value,active:$('#packActive').checked,coupon:$('#packCoupon').checked});
+  const rec=normPack({id,label,size:$('#packSize').value,grams:$('#packGrams').value,price:$('#packPrice').value,catalog:$('#packCatalog').value,active:$('#packActive').checked,coupon:$('#packCoupon').checked,ribbonCm:$('#packRibbon').value===''?0:$('#packRibbon').value});
+  const boxC=num($('#packBoxCost').value);if(boxC>0)packagingCosts[id]=boxC;else delete packagingCosts[id];
   if(prev)Object.assign(prev,rec);else packs.push(rec);
   // Igual que antes: al cambiar el precio individual se actualiza el precio por sabor.
   if(id==='pack1'&&prev&&rec.price>0)flavors.forEach(f=>manualCookieCosts[f.id]=rec.price);
@@ -2901,18 +3097,39 @@ const deleteFinance=window.deleteFinance;
    STOCK
    ========================================================= */
 let matFilter='all';
-// --- Aviso de stock bajo por WhatsApp (abre WhatsApp con la lista lista para enviar) ---
-function lowStockList(){
+// ===== STOCK: semáforo =====
+// Tengo = lo que hay en la cocina. Pedidos = lo que ocupan los pedidos pendientes.
+// Libre = Tengo − Pedidos. Mínimo = la reserva que quieres tener siempre.
+// 🔴 rojo: no alcanza para los pedidos (Libre < 0)
+// 🟡 amarillo: alcanza para los pedidos, pero lo libre queda debajo de tu mínimo
+// 🟢 verde: alcanza y queda arriba del mínimo
+// ⚪ gris: sin capturar (sin stock, sin mínimo y sin pedidos que lo usen)
+// Comprar = lo necesario para cubrir pedidos y volver al mínimo.
+function stockStatus(){
   ensureInventoryCatalog();
   const committed=openOrderMaterialCommitment();
-  return inventoryMaterials.map(m=>({m,left:num(m.stock)-num(committed[m.id])})).filter(x=>x.left<0||(num(x.m.min)>0&&x.left<=num(x.m.min))).sort((a,b)=>a.left-b.left);
+  return inventoryMaterials.map(m=>{
+    const have=num(m.stock),need=num(committed[m.id]),free=have-need,min=num(m.min);
+    const buy=Math.max(0,min+need-have);
+    let st;
+    if(free<0)st='red';
+    else if(have<=0&&need<=0&&min<=0)st='gray';
+    else if(min>0&&free<min)st='yellow';
+    else st='green';
+    return {m,have,need,free,min,buy,st};
+  });
 }
-function lowStockText(){
-  const buy=lowStockList();
+function sQty(n,u){return (n<0?'−':'')+fmtQty(Math.abs(n),u)}
+function lowStockList(){return stockStatus().filter(x=>x.st==='red'||x.st==='yellow').sort((a,b)=>(a.st==='red'?0:1)-(b.st==='red'?0:1)||a.m.name.localeCompare(b.m.name,'es'))}
+function lowStockText(items){
+  const buy=items||lowStockList();
   if(!buy.length)return null;
   const d=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long'});
-  const lines=buy.map(x=>x.left<0?`• ${x.m.name}: faltan ${fmtQty(-x.left,x.m.unit)}`:`• ${x.m.name}: quedan ${fmtQty(x.left,x.m.unit)} (mínimo ${fmtQty(num(x.m.min),x.m.unit)})`);
-  return `🍪 MAGU · Stock por comprar (${d})\n\n`+lines.join('\n')+`\n\n— Enviado desde la app MAGU`;
+  const red=buy.filter(x=>x.st==='red'),yel=buy.filter(x=>x.st!=='red');
+  let t=`🍪 MAGU · Lista de compras (${d})\n`;
+  if(red.length)t+=`\n🔴 Comprar ya (no alcanza para pedidos):\n`+red.map(x=>`• ${x.m.name}: ${fmtQty(x.buy,x.m.unit)}`).join('\n')+'\n';
+  if(yel.length)t+=`\n🟡 Reponer (debajo del mínimo):\n`+yel.map(x=>`• ${x.m.name}: ${fmtQty(x.buy,x.m.unit)}`).join('\n')+'\n';
+  return t+`\n— Enviado desde la app MAGU`;
 }
 function sendLowStockWhatsApp(){
   const txt=lowStockText();
@@ -2920,40 +3137,104 @@ function sendLowStockWhatsApp(){
   window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
 (function(){const b=$('#lowStockWa');if(b)b.addEventListener('click',sendLowStockWhatsApp);})();
+
+function stInfo(s){return {
+  red:{title:'🔴 Comprar ya',tile:'Comprar ya',hint:'No alcanza para pedidos'},
+  yellow:{title:'🟡 Atento',tile:'Atento',hint:'Debajo de tu mínimo'},
+  green:{title:'🟢 Bien',tile:'Bien',hint:'Alcanza y sobra'},
+  gray:{title:'⚪ Sin capturar',tile:'Sin capturar',hint:''}
+}[s]}
+function stockRowHTML(x){
+  const u=x.m.unit;
+  const badge=x.st==='gray'?'Sin capturar':x.buy>0?`Comprar ${fmtQty(x.buy,u)}`:'Bien';
+  const goal=x.need+x.min;
+  const pct=goal>0?Math.max(0,Math.min(100,x.have/goal*100)):(x.have>0?100:0);
+  return `<div class="srow ${x.st}">
+    <button type="button" class="srow-main" data-mat="${x.m.id}">
+      <div class="srow-top"><b>${esc(x.m.name)}</b><span class="srow-need">${badge}</span></div>
+      <div class="srow-nums">
+        <div><span>Tengo</span><b>${fmtQty(x.have,u)}</b></div>
+        <div><span>Pedidos</span><b>${fmtQty(x.need,u)}</b></div>
+        <div><span>Libre</span><b class="${x.free<0?'neg':''}">${sQty(x.free,u)}</b></div>
+        <div><span>Mínimo</span><b>${x.min>0?fmtQty(x.min,u):'—'}</b></div>
+      </div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </button>
+    <div class="srow-foot"><button type="button" data-buy-add="${x.m.id}">+ Compré</button></div>
+  </div>`;
+}
 function renderInventory(){
-  ensureInventoryCatalog();
-  const committed=openOrderMaterialCommitment();
-  const low=inventoryMaterials.filter(m=>num(m.min)>0&&num(m.stock)-num(committed[m.id])<=num(m.min)).length;
-  $('#invMaterialCount').textContent=inventoryMaterials.length;
-  $('#invLowCount').textContent=low;
+  const info=stockStatus();
+  const c={red:0,yellow:0,green:0,gray:0};info.forEach(x=>c[x.st]++);
+  if(matFilter!=='all'&&!c[matFilter])matFilter='all';
+  $('#stockTiles').innerHTML=['red','yellow','green'].map(s=>`<button type="button" class="stile ${s} ${matFilter===s?'on':''} ${matFilter!=='all'&&matFilter!==s?'dim':''}" data-sf="${s}"><b>${c[s]}</b><span>${stInfo(s).tile}</span><small>${stInfo(s).hint}</small></button>`).join('');
+  $('#stockGrayNote').innerHTML=c.gray?`<button type="button" class="gray-note" data-sf="gray"><span><b>${c.gray}</b> ${c.gray===1?'material sin capturar':'materiales sin capturar'} · toca para verlos</span><span>›</span></button>`:'';
   const q=clientKey($('#matSearch').value);
-  const info=inventoryMaterials.map(m=>{
-    const stock=num(m.stock),needed=num(committed[m.id]),projected=stock-needed,min=num(m.min);
-    const st=projected<0?'short':(min>0&&projected<=min)?'low':stock<=0?'zero':'ok';
-    return {m,stock,needed,projected,st,cost:materialUnitCost(m.id)};
+  const order=['red','yellow','green','gray'];
+  const list=info.filter(x=>(!q||clientKey(x.m.name).includes(q))&&(matFilter==='all'||x.st===matFilter));
+  let html='';
+  order.forEach(s=>{
+    const g=list.filter(x=>x.st===s).sort((a,b)=>(s==='red'||s==='yellow'?b.buy-a.buy:0)||a.m.name.localeCompare(b.m.name,'es'));
+    if(!g.length)return;
+    html+=`<div class="sgroup-title">${stInfo(s).title} · ${g.length}</div>`+g.map(stockRowHTML).join('');
   });
-  const counts={all:info.length,buy:info.filter(x=>x.st==='short'||x.st==='low').length,nocost:info.filter(x=>x.cost==null).length};
-  $('#invLowCount').textContent=counts.buy;
-  const chips=[['all','Todos'],['buy','Por comprar'],['nocost','Sin costo']];
-  $('#matChips').innerHTML=chips.map(([v,l])=>`<button type="button" class="chip ${v===matFilter?'active':''}" data-mf="${v}">${l} <span style="opacity:.7">${counts[v]}</span></button>`).join('');
-  const LBL={ok:'OK',low:'Bajo',short:'Falta',zero:'Sin stock'};
-  const list=info.filter(x=>(!q||clientKey(x.m.name).includes(q))&&(matFilter==='all'||(matFilter==='buy'?(x.st==='short'||x.st==='low'):x.cost==null)))
-    .sort((a,b)=>({short:0,low:1,zero:2,ok:3}[a.st]-{short:0,low:1,zero:2,ok:3}[b.st])||a.m.name.localeCompare(b.m.name,'es'));
-  $('#materialList').innerHTML=list.length?list.map(x=>{
-    const pct=x.stock>0?Math.max(0,Math.min(100,(x.projected/x.stock)*100)):0;
-    return `<button type="button" class="mrow" data-mat="${x.m.id}"><div style="min-width:0"><b>${esc(x.m.name)}</b><small>${x.needed>0?`Usarás ${fmtQty(x.needed,x.m.unit)} · quedan ${x.projected<0?'-':''}${fmtQty(Math.abs(x.projected),x.m.unit)}`:'Sin uso pendiente'}</small><div class="bar ${x.st==='ok'?'':'low'}"><i style="width:${pct}%"></i></div></div><div class="right"><strong>${fmtQty(x.stock,x.m.unit)}</strong><span class="tag ${x.st}">${LBL[x.st]}</span></div></button>`;
-  }).join(''):'<div class="empty">Sin resultados</div>';
+  if(matFilter!=='all')html=`<button type="button" class="ghost btn-sm" data-sf="all" style="margin-top:10px">← Ver todos</button>`+html;
+  $('#materialList').innerHTML=html||'<div class="empty">Sin resultados</div>';
   renderRecipes();
 }
-$('#materialList').addEventListener('click',e=>{const b=e.target.closest('[data-mat]');if(b)openMatSheet(b.dataset.mat)});
-$('#matChips').addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(b){matFilter=b.dataset.mf;renderInventory()}});
+$('#materialList').addEventListener('click',e=>{
+  const add=e.target.closest('[data-buy-add]');if(add){openStockDialog(add.dataset.buyAdd);return}
+  const f=e.target.closest('[data-sf]');if(f){matFilter=f.dataset.sf;renderInventory();return}
+  const b=e.target.closest('[data-mat]');if(b)openMatSheet(b.dataset.mat);
+});
+$('#stockTiles').addEventListener('click',e=>{const b=e.target.closest('[data-sf]');if(b){matFilter=matFilter===b.dataset.sf?'all':b.dataset.sf;renderInventory()}});
+$('#stockGrayNote').addEventListener('click',e=>{const b=e.target.closest('[data-sf]');if(b){matFilter=matFilter==='gray'?'all':'gray';renderInventory()}});
 $('#matSearch').addEventListener('input',renderInventory);
+
+// --- Conteo rápido: capturar Tengo y Mínimo de todo en una sola pantalla ---
+function openCountDialog(){
+  ensureInventoryCatalog();
+  const mats=[...inventoryMaterials].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  $('#countRows').innerHTML=mats.map(m=>`<div class="count-row"><div style="min-width:0"><b>${esc(m.name)}</b><small>en ${esc(m.unit||'')}</small></div><input type="number" min="0" step="0.01" inputmode="decimal" data-count-stock="${m.id}" value="${num(m.stock)||''}" placeholder="0"><input type="number" min="0" step="0.01" inputmode="decimal" data-count-min="${m.id}" value="${num(m.min)||''}" placeholder="0"></div>`).join('');
+  $('#countDialog').showModal();
+}
+$('#openCountBtn').addEventListener('click',openCountDialog);
+$('#closeCount').onclick=$('#cancelCount').onclick=()=>$('#countDialog').close();
+$('#saveCount').addEventListener('click',()=>{
+  $$('#countRows [data-count-stock]').forEach(inp=>{const m=materialById(inp.dataset.countStock);if(m)m.stock=num(inp.value)});
+  $$('#countRows [data-count-min]').forEach(inp=>{const m=materialById(inp.dataset.countMin);if(m)m.min=num(inp.value)});
+  saveSharedState();renderAll();$('#countDialog').close();
+});
+
+// --- Lista de compras ---
+function openShopDialog(){
+  const items=lowStockList();
+  if(!items.length){
+    $('#shopRows').innerHTML='<div class="alert-row ok"><div class="ico">✓</div><div><b>No hay nada que comprar</b><br><span class="sub">Todo alcanza para tus pedidos y está arriba de tu mínimo.</span></div><b></b></div>';
+    $('#shopShare').style.display='none';$('#shopApply').style.display='none';
+  }else{
+    $('#shopShare').style.display='';$('#shopApply').style.display='';
+    $('#shopRows').innerHTML='<p class="note" style="margin:0 0 6px">Ya viene calculado lo que necesitas para cubrir pedidos y volver a tu mínimo. Si compraste otra cantidad, cámbiala.</p>'+items.map(x=>`<label class="shop-row"><input type="checkbox" data-shop-chk="${x.m.id}"><div style="min-width:0"><b>${esc(x.m.name)}</b><small class="${x.st}">${x.st==='red'?'No alcanza para pedidos':'Debajo de tu mínimo'} · en ${esc(x.m.unit||'')}</small></div><input type="number" min="0" step="0.01" inputmode="decimal" data-shop-qty="${x.m.id}" value="${Math.round(x.buy*100)/100}"></label>`).join('');
+  }
+  $('#shopDialog').showModal();
+}
+$('#openShopBtn').addEventListener('click',openShopDialog);
+$('#closeShop').onclick=()=>$('#shopDialog').close();
+$('#shopCopy').addEventListener('click',async()=>{const t=lowStockText();const ok=t&&await copyText(t);alert(ok?'Lista copiada.':'No se pudo copiar.')});
+$('#shopWa').addEventListener('click',sendLowStockWhatsApp);
+$('#shopApply').addEventListener('click',()=>{
+  const chk=$$('#shopRows [data-shop-chk]').filter(c=>c.checked);
+  if(!chk.length){alert('Marca lo que ya compraste.');return}
+  chk.forEach(c=>{const id=c.dataset.shopChk,m=materialById(id),q=num($(`#shopRows [data-shop-qty="${id}"]`).value);if(m&&q>0)m.stock=num(m.stock)+q});
+  saveSharedState();renderAll();$('#shopDialog').close();
+});
 function openMatSheet(id){
   const m=materialById(id);if(!m)return;
   const needed=num(openOrderMaterialCommitment()[id]),stock=num(m.stock),uc=materialUnitCost(id);
   $('#matSheetTitle').textContent=m.name;
-  $('#matSheetBody').innerHTML=`<div class="detail-grid"><div><span>Tienes</span><b>${fmtQty(stock,m.unit)}</b></div><div><span>Pedidos usarán</span><b>${fmtQty(needed,m.unit)}</b></div><div><span>Te quedará</span><b class="${stock-needed<0?'money-neg':''}">${stock-needed<0?'-':''}${fmtQty(Math.abs(stock-needed),m.unit)}</b></div><div><span>Avisar bajo</span><b>${fmtQty(m.min,m.unit)}</b></div><div class="full" style="grid-column:1/-1"><span>Costo</span><b>${uc==null?'Sin registrar':money3(uc)+' / '+esc(m.unit)}</b></div></div>
-  <div class="sheet-actions"><button type="button" class="primary" data-ms="stock">+ Agregar stock</button><button type="button" class="secondary" data-ms="cost">Costo</button><button type="button" class="secondary" data-ms="edit">Editar</button><button type="button" class="danger-btn" data-ms="del">Eliminar</button></div>`;
+  const free=stock-needed,min=num(m.min),buyAmt=Math.max(0,min+needed-stock);
+  $('#matSheetBody').innerHTML=`<div class="detail-grid"><div><span>Tengo</span><b>${fmtQty(stock,m.unit)}</b></div><div><span>Ocupan mis pedidos</span><b>${fmtQty(needed,m.unit)}</b></div><div><span>Me queda libre</span><b class="${free<0?'money-neg':''}">${sQty(free,m.unit)}</b></div><div><span>Mínimo</span><b>${min>0?fmtQty(min,m.unit):'Sin definir'}</b></div><div><span>Comprar</span><b>${buyAmt>0?fmtQty(buyAmt,m.unit):'Nada'}</b></div><div><span>Costo</span><b>${uc==null?'Sin registrar':money3(uc)+' / '+esc(m.unit)}</b></div></div>
+  <div class="sheet-actions"><button type="button" class="primary" data-ms="stock">+ Compré</button><button type="button" class="secondary" data-ms="edit">Ajustar cantidad / mínimo</button><button type="button" class="secondary" data-ms="cost">Costo</button><button type="button" class="danger-btn" data-ms="del">Eliminar</button></div>`;
   $('#matSheetBody').onclick=e=>{const a=e.target.closest('[data-ms]')?.dataset.ms;if(!a)return;$('#matSheet').close();({stock:openStockDialog,cost:openMaterialCostDialog,edit:openMaterialDialog,del:deleteMaterial})[a](id)};
   $('#matSheet').showModal();
 }
@@ -2993,8 +3274,9 @@ $('#materialForm').addEventListener('submit',e=>{
 function openStockDialog(id){
   const m=materialById(id);if(!m)return;
   $('#stockMaterialId').value=id;$('#stockMaterialName').textContent=m.name;
-  $('#stockCurrentText').textContent=`Actualmente tienes ${fmtQty(m.stock,m.unit)}`;
-  $('#stockAddAmount').value='';$('#stockDialog').showModal();
+  const x=stockStatus().find(s=>s.m.id===id);
+  $('#stockCurrentText').textContent=`Tienes ${fmtQty(m.stock,m.unit)}`+(x&&x.buy>0?` · te falta comprar ${fmtQty(x.buy,m.unit)}`:'');
+  $('#stockAddAmount').value=x&&x.buy>0?Math.round(x.buy*100)/100:'';$('#stockDialog').showModal();
 }
 $('#closeStockDialog').onclick=$('#cancelStock').onclick=()=>$('#stockDialog').close();
 $('#saveStockAdd').addEventListener('click',()=>{
