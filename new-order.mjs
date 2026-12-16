@@ -53,6 +53,8 @@ export default async (req) => {
   if (!customer) return json({ error: "Falta el nombre del cliente" }, 400);
   if (!packs.length) return json({ error: "El pedido no trae presentaciones" }, 400);
 
+  const shippingFee = num(body?.shippingFee);
+
   const order = {
     id: String(body?.orderId || "").trim() || ("web_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
     customer,
@@ -65,10 +67,11 @@ export default async (req) => {
     extraConcept: "",
     discount: 0,
     cardSurcharge: 0,
-    subtotal: num(body?.total),
+    subtotal: num(body?.subtotal ?? body?.total),
+    shippingFee,
     coupon: false,
     freeCookies: 0,
-    notes: "Pedido hecho por el cliente en el armador web.",
+    notes: shippingFee > 0 ? `Pedido hecho por el cliente en el armador web. Incluye $${shippingFee} de envío.` : "Pedido hecho por el cliente en el armador web.",
     total: num(body?.total),
     cookies: num(body?.cookies),
     packs: packs.map(p => ({
