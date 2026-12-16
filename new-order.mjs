@@ -73,6 +73,8 @@ export default async (req) => {
     freeCookies: 0,
     notes: shippingFee > 0 ? `Pedido hecho por el cliente en el armador web. Incluye $${shippingFee} de envío.` : "Pedido hecho por el cliente en el armador web.",
     total: num(body?.total),
+    needsCoordination: body?.needsCoordination === true,
+    coordinated: false,
     cookies: num(body?.cookies),
     packs: packs.map(p => ({
       id: String(p.id || ""),
