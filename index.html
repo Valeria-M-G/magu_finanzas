@@ -23,6 +23,7 @@
   --yellow:#8A6814; --yellow-soft:#FFF6DA; --yellow-line:#EEDB9B;
   --orange:#A95D25; --orange-soft:#FFEEDD; --orange-line:#F1D1B6;
   --red:#A84E49; --red-soft:#FDEEEE; --red-line:#F0D0CD;
+  --violet:#6B3FA0; --violet-soft:#F1EAFB; --violet-line:#DCC9F2;
   --radius:18px; --shadow:0 6px 18px rgba(10,40,87,.06);
 }
 *{box-sizing:border-box}
@@ -387,6 +388,9 @@ dialog::backdrop{background:rgba(7,27,57,.45)}
 .orow-actions button{min-height:0;padding:7px 13px;border-radius:10px;border:1px solid #D5DEEA;background:#fff;font-size:12px;font-weight:800;white-space:nowrap}
 .orow-actions .qa-ready{background:var(--orange-soft);border-color:var(--orange-line);color:var(--orange)}
 .orow-actions .qa-pay{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
+.orow-actions .qa-coord{background:var(--violet-soft);border-color:var(--violet-line);color:var(--violet)}
+.orow.needs-coord{border:1.5px solid var(--violet-line);background:var(--violet-soft)}
+.tag.coord{background:var(--violet-soft);color:var(--violet);border:1px solid var(--violet-line)}
 .avatar{width:46px;height:46px;border-radius:50%;background:var(--blue-soft);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:17px}
 .orow .name{font-weight:800;font-size:15px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .orow small{display:block;color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2301,14 +2305,15 @@ function statusPill(o){
 function initials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'}
 function orderRowHTML(o,withActions=false){
   const f=(o.flavors||[]).map(x=>`${x.qty} ${x.name}`).join(', ');
+  const needsCoord=o.needsCoordination===true&&o.coordinated!==true;
   const main=`<button type="button" class="orow-main" data-order-sheet="${o.id}">
     <div class="avatar">${esc(initials(o.customer))}</div>
     <div style="min-width:0"><div class="name">${esc(o.customer||'Sin nombre')}</div><small>${o.deliveryTime?esc(o.deliveryTime)+' · ':''}${o.cookies||0} galletas${f?' · '+esc(f):''}</small></div>
-    <div class="right"><span class="amt">${money(realTotal(o))}</span>${statusPill(o).replace(/<span class="tag prep">En preparación<\/span>/,'')}</div>
+    <div class="right"><span class="amt">${money(realTotal(o))}</span>${needsCoord?'<span class="tag coord">📞 Coordinar</span>':''}${statusPill(o).replace(/<span class="tag prep">En preparación<\/span>/,'')}</div>
   </button>`;
   const ready=o.status==='Listo', paid=payState(o)==='paid';
-  const actions=(withActions&&(!ready||!paid))?`<div class="orow-actions">${!ready?`<button type="button" class="qa-ready" data-quick-ready="${o.id}">✓ Marcar listo</button>`:''}${!paid?`<button type="button" class="qa-pay" data-quick-pay="${o.id}">Marcar pagado</button>`:''}</div>`:'';
-  return `<div class="orow">${main}${actions}</div>`;
+  const actions=(withActions&&(!ready||!paid||needsCoord))?`<div class="orow-actions">${needsCoord?`<button type="button" class="qa-coord" data-quick-coord="${o.id}">📞 Ya coordiné</button>`:''}${!ready?`<button type="button" class="qa-ready" data-quick-ready="${o.id}">✓ Marcar listo</button>`:''}${!paid?`<button type="button" class="qa-pay" data-quick-pay="${o.id}">Marcar pagado</button>`:''}</div>`:'';
+  return `<div class="orow${needsCoord?' needs-coord':''}">${main}${actions}</div>`;
 }
 function renderOrders(){
   renderBake();
@@ -2337,6 +2342,8 @@ document.addEventListener('click',e=>{
   if(r){const o=orders.find(x=>String(x.id)===r.dataset.quickReady);if(o){const up={...o,status:'Listo'};adjustStockForOrderTransition(o,up);Object.assign(o,up);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll()}return}
   const p=e.target.closest('[data-quick-pay]');
   if(p){const o=orders.find(x=>String(x.id)===p.dataset.quickPay);if(o){o.paid=num(o.total);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll()}return}
+  const c=e.target.closest('[data-quick-coord]');
+  if(c){const o=orders.find(x=>String(x.id)===c.dataset.quickCoord);if(o){o.coordinated=true;saveSharedState();renderAll()}return}
 });
 
 /* ---------- Exportar pedidos a CSV (para base de datos / IA) ---------- */
@@ -2448,7 +2455,7 @@ function openOrderSheet(id){
       <h4>${esc(o.customer||'Sin nombre')}</h4>
       <div style="display:flex;justify-content:space-between;align-items:end;margin-top:8px"><span class="sub">${o.cookies} galletas · ${esc(o.paymentMethod||'')}</span><b style="font-size:24px">${money(realTotal(o))}</b></div>
     </div>
-    <div class="order-tags" style="margin:10px 0">${statusPill(o)}${ready?'<span class="tag ready">✓ Listo</span>':''}${o.coupon?'<span class="tag coupon">Cupón</span>':''}</div>
+    <div class="order-tags" style="margin:10px 0">${statusPill(o)}${ready?'<span class="tag ready">✓ Listo</span>':''}${o.coupon?'<span class="tag coupon">Cupón</span>':''}${(o.needsCoordination===true&&o.coordinated!==true)?'<span class="tag coord">📞 Falta coordinar entrega</span>':''}</div>
     <div class="card" style="margin-top:0">${packLines}${o.freeCookies?`<div class="sheet-line"><div></div><div><b>Galleta de regalo</b></div><b>$0</b></div>`:''}</div>
     <div class="card">${flavorLines||'<div class="empty">Sin sabores</div>'}</div>
     <div class="card">
@@ -2468,16 +2475,20 @@ function openOrderSheet(id){
       <button type="button" class="secondary" data-sheet-payfull style="width:100%;margin-top:8px">Pagó todo (faltan ${money(due)})</button>
     </div>`:''}
     <div class="sheet-actions">
+      ${(o.needsCoordination===true&&o.coordinated!==true)?`<button type="button" class="qa-coord" style="width:100%" data-sheet-coord>📞 Ya coordiné la entrega</button>`:''}
       ${!ready?`<button type="button" class="primary" data-sheet-ready>✓ Marcar listo</button>`:''}
+      ${ps==='paid'?`<button type="button" class="secondary" data-sheet-receipt>🧾 Comprobante de pago</button>`:''}
       <button type="button" class="secondary" data-sheet-doc>Confirmación de pedido</button>
       <button type="button" class="secondary" data-sheet-edit>Editar</button>
       <button type="button" class="danger-btn" data-sheet-del>Eliminar</button>
     </div>`;
   const body=$('#sheetBody');
   body.querySelector('[data-sheet-doc]').onclick=()=>openQuoteDoc(o,'pedido');
+  const rcpt=body.querySelector('[data-sheet-receipt]');if(rcpt)rcpt.onclick=()=>openQuoteDoc(o,'comprobante');
   body.querySelector('[data-sheet-edit]').onclick=()=>{$('#orderSheet').close();openOrder(o)};
   body.querySelector('[data-sheet-del]').onclick=()=>{$('#orderSheet').close();deleteOrder(o.id)};
   const r=body.querySelector('[data-sheet-ready]');if(r)r.onclick=()=>{const up={...o,status:'Listo'};adjustStockForOrderTransition(o,up);Object.assign(o,up);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll();openOrderSheet(o.id)};
+  const coord=body.querySelector('[data-sheet-coord]');if(coord)coord.onclick=()=>{o.coordinated=true;saveSharedState();renderAll();openOrderSheet(o.id)};
   const addp=body.querySelector('[data-sheet-addpay]');if(addp)addp.onclick=()=>{
     const amount=num(body.querySelector('#sheetPayInput')?.value);
     if(amount<=0){alert('Escribe un monto mayor a 0.');return}
@@ -2544,7 +2555,7 @@ $('#clientNewOrder').addEventListener('click',()=>{const name=$('#clientDialogTi
 let quoteFilter='__all';
 function quoteText(q,kind='cotizacion'){
   const L=[];
-  L.push(kind==='pedido'?'*Confirmación de pedido MAGU*':'*Cotización MAGU*');
+  L.push(kind==='comprobante'?'*Comprobante de pago MAGU*':kind==='pedido'?'*Confirmación de pedido MAGU*':'*Cotización MAGU*');
   L.push(`Cliente: ${q.customer}`);
   if(q.deliveryDate)L.push(`Entrega: ${prettyLong(q.deliveryDate)}${q.deliveryTime?' · '+q.deliveryTime:''}`);
   if(q.deliveryPlace)L.push(`Entregar en: ${q.deliveryPlace}`);
@@ -2558,6 +2569,7 @@ function quoteText(q,kind='cotizacion'){
   if(q.extra)L.push(`Envío: +${money(q.extra)}`);
   if(q.discount)L.push(`Descuento: −${money(q.discount)}`);
   L.push(`*Total: ${money(q.total)}*`);
+  if(kind==='comprobante')L.push(`✅ Pagado: ${money(q.paid!=null?q.paid:q.total)}`);
   if(q.paymentMethod!=='Tarjeta'){
     const paidCookies=(q.packs||[]).reduce((s,p)=>s+num(p.qty)*Number(p.size||packById(p.id)?.size||1),0);
     const alt=cardSurchargeFor('Tarjeta',paidCookies,num(q.subtotal));
@@ -2750,7 +2762,7 @@ $('#saveFlavor').addEventListener('click',()=>{
 /* Documento de cotización MAGU (mismo formato que la de Nuvem Coffee Bar, sin condiciones) */
 const MAGU_BANK={name:'Valeria Guardado Cárdenas',bank:'Mercado Pago W',clabe:'7229 6901 3262 6677 78'};
 function quoteDocHTML(q,{logo,qr,flavorName=f=>f.name,availableFlavors=[],shareText='',kind='cotizacion'}={}){
-  const DOCTITLE=kind==='pedido'?'CONFIRMACIÓN DE PEDIDO':'COTIZACIÓN', DOCLABEL=kind==='pedido'?'Confirmación de pedido':'Cotización';
+  const DOCTITLE=kind==='comprobante'?'COMPROBANTE DE PAGO':kind==='pedido'?'CONFIRMACIÓN DE PEDIDO':'COTIZACIÓN', DOCLABEL=kind==='comprobante'?'Comprobante de pago':kind==='pedido'?'Confirmación de pedido':'Cotización';
   const e=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
   const $m=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(Number(n)||0);
   const longDate=s=>s?new Date(String(s).slice(0,10)+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'';
@@ -2761,11 +2773,13 @@ function quoteDocHTML(q,{logo,qr,flavorName=f=>f.name,availableFlavors=[],shareT
   });
   if(q.freeCookies)rows.push(`<tr class="${rows.length%2?'':'alt'}"><td><b>Galleta de regalo</b><small>Cupón CUPONERA</small></td><td class="c">${q.freeCookies}</td><td class="r">$0</td><td class="r strong">$0</td></tr>`);
   const totals=[];
-  const hasExtras=Number(q.cardSurcharge)||Number(q.extra)||Number(q.discount);
+  const hasExtras=Number(q.cardSurcharge)||Number(q.extra)||Number(q.discount)||Number(q.shippingFee);
   if(hasExtras)totals.push(`<div><span>Subtotal</span><span>${$m(q.subtotal)}</span></div>`);
   if(Number(q.cardSurcharge))totals.push(`<div><span>Pago con tarjeta</span><span>+${$m(q.cardSurcharge)}</span></div>`);
+  if(Number(q.shippingFee))totals.push(`<div><span>Envío</span><span>+${$m(q.shippingFee)}</span></div>`);
   if(Number(q.extra))totals.push(`<div><span>Envío</span><span>+${$m(q.extra)}</span></div>`);
   if(Number(q.discount))totals.push(`<div><span>Descuento</span><span>−${$m(q.discount)}</span></div>`);
+  const paidStamp=kind==='comprobante'?`<div class="paid-stamp">✅ PAGADO · ${$m(q.paid!=null?q.paid:q.total)}${q.paymentMethod?' · '+e(q.paymentMethod):''}</div>`:'';
   const fl=(q.flavors||[]).filter(f=>Number(f.qty)>0);
   const flavorBlock=fl.length
     ?`<h2>Sabores del pedido</h2><div class="pills">${fl.map(f=>`<span>${e(flavorName(f))} <i>× ${f.qty}</i></span>`).join('')}</div>`
@@ -2804,7 +2818,7 @@ tbody tr:last-child td{border-bottom:2px solid #011F4D}
 .totals{margin:14px 0 0 auto;width:330px}
 .totals div{display:flex;justify-content:space-between;font-size:16px;padding:4px 18px;color:#2A3F66}
 .totals .grand{background:#011F4D;color:#fff;border-radius:10px;padding:12px 18px;margin-top:8px;font-size:22px;font-weight:700}
-.mxn{font-style:italic;font-size:12px;color:#5D6E8C;margin-top:8px}
+.mxn{font-style:italic;font-size:12px;color:#5D6E8C;margin-top:8px}.paid-stamp{margin:14px auto 0;max-width:330px;text-align:center;background:#EAF5EB;color:#2E6B33;border:2px solid #BEE0C2;border-radius:12px;padding:10px 14px;font-size:16px;font-weight:700;letter-spacing:.02em}
 h2{font-size:20px;margin:20px 0 9px}
 .pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
 .pills span{background:#8DA6D4;border-radius:99px;text-align:center;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap}
@@ -2837,6 +2851,7 @@ h2{font-size:20px;margin:20px 0 9px}
       <tbody>${rows.join('')}</tbody>
     </table></div>
     <div class="totals">${totals.join('')}<div class="grand"><span>Total</span><span>${$m(q.total)}</span></div></div>
+    ${paidStamp}
     <div class="mxn">Precios en pesos mexicanos (MXN).</div>
     ${flavorBlock}
     ${q.notes?`<div class="notes"><b>Notas:</b> ${e(q.notes)}</div>`:''}
@@ -2855,7 +2870,7 @@ h2{font-size:20px;margin:20px 0 9px}
 <script>
 (function(){
   var T=${JSON.stringify(shareText||'')};
-  var NAME=${JSON.stringify((kind==='pedido'?'Confirmacion-pedido':'Cotizacion')+'-MAGU.png')};
+  var NAME=${JSON.stringify((kind==='comprobante'?'Comprobante-pago':kind==='pedido'?'Confirmacion-pedido':'Cotizacion')+'-MAGU.png')};
   var DOC=${JSON.stringify(DOCLABEL+' MAGU')};
   async function makeBlob(){
     if(typeof html2canvas!=='function')return null;
