@@ -23,7 +23,6 @@
   --yellow:#8A6814; --yellow-soft:#FFF6DA; --yellow-line:#EEDB9B;
   --orange:#A95D25; --orange-soft:#FFEEDD; --orange-line:#F1D1B6;
   --red:#A84E49; --red-soft:#FDEEEE; --red-line:#F0D0CD;
-  --violet:#6B3FA0; --violet-soft:#F1EAFB; --violet-line:#DCC9F2;
   --radius:18px; --shadow:0 6px 18px rgba(10,40,87,.06);
 }
 *{box-sizing:border-box}
@@ -388,9 +387,6 @@ dialog::backdrop{background:rgba(7,27,57,.45)}
 .orow-actions button{min-height:0;padding:7px 13px;border-radius:10px;border:1px solid #D5DEEA;background:#fff;font-size:12px;font-weight:800;white-space:nowrap}
 .orow-actions .qa-ready{background:var(--orange-soft);border-color:var(--orange-line);color:var(--orange)}
 .orow-actions .qa-pay{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
-.orow-actions .qa-coord{background:var(--violet-soft);border-color:var(--violet-line);color:var(--violet)}
-.orow.needs-coord{border:1.5px solid var(--violet-line);background:var(--violet-soft)}
-.tag.coord{background:var(--violet-soft);color:var(--violet);border:1px solid var(--violet-line)}
 .avatar{width:46px;height:46px;border-radius:50%;background:var(--blue-soft);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:17px}
 .orow .name{font-weight:800;font-size:15px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .orow small{display:block;color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -646,7 +642,7 @@ body.sync-error .topbar{background:#8E2F2A}
 .split-box{background:rgba(169,194,230,.14);border-radius:12px;padding:10px 11px;margin:8px 0 4px}
 .split-total{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px;border-bottom:1px dashed rgba(255,255,255,.25)}
 .split-total span{font-size:13px;color:#C9D7EE;font-weight:800}
-.split-total b{font-size:22px;color:#fff}
+.split-total b{font-size:22px;color:#fff;white-space:nowrap}
 .split-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
 .split-row:nth-child(2){border-top:0}
 .split-row b{display:block;font-size:14px;color:#fff}
@@ -707,6 +703,25 @@ body.sync-error .topbar{background:#8E2F2A}
 .cost-line.total{border-top:2px solid var(--line);font-weight:900}
 .cost-line.total span{font-weight:900;color:var(--navy)}
 .cost-mini{color:var(--navy)!important;font-weight:800}
+
+.split-sub{font-size:12px;color:#C9D7EE;padding:6px 0 2px}
+.split-sub b{color:#fff}
+.split-note{font-size:11.5px;color:#B9CCEB;padding-top:8px;border-top:1px dashed rgba(255,255,255,.2);margin-top:4px;line-height:1.35}
+
+.split-parts{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.split-parts span{font-size:12.5px;color:#DCE6F5;background:rgba(255,255,255,.1);border-radius:8px;padding:3px 8px}
+.split-parts b{display:inline;font-size:13px;color:#fff}
+.split-sizes{margin-top:5px!important}
+.split-sizes i{font-style:normal;font-weight:900;color:#fff}
+
+.split-total span small{display:block;font-size:11.5px;font-weight:700;color:#9FB6D8;margin-top:2px}
+.sflav{padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.split-total+.sflav{border-top:0}
+.sflav-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sflav-top b{font-size:15px;color:#fff}
+.sflav-top span{font-size:15px;font-weight:900;color:var(--blue);white-space:nowrap}
+.sflav-sizes{font-size:13px;font-weight:800;color:#DCE6F5;margin-top:2px}
+.sflav-mix{font-size:12px;color:#9FB6D8;margin-top:2px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -1375,9 +1390,9 @@ function defaultRecipesPerCookie(){
     cream:[{materialId:inventoryIdForName('Oreo'),amount:15},...base()],
     hazel:[{materialId:inventoryIdForName('Nutella'),amount:20},...base()],
     red:[
-      {materialId:inventoryIdForName('Colorante rojo'),amount:2},
+      {materialId:inventoryIdForName('Colorante rojo'),amount:0.5},
       {materialId:inventoryIdForName('Chispas sin azúcar'),amount:15},
-      {materialId:inventoryIdForName('Cocoa'),amount:3},
+      {materialId:inventoryIdForName('Cocoa'),amount:1},
       ...base()
     ],
     biscoff:[{materialId:inventoryIdForName('Lotus'),amount:15},...base()]
@@ -1485,6 +1500,12 @@ function applyState(state){
   }
   navidadRevision2=NAVIDAD_REVISION2;
   {const bw=packs.find(x=>x.id==='navBowl6');if(bw&&bw.ribbonCm==null)bw.ribbonCm=65;}
+  // Red Velvet: cocoa 1 g y colorante 0.5 g por galleta de 90 g (se corrige una sola vez en la receta guardada)
+  if(!settings.rvCocoaFix){
+    const ids=new Set(['red',...flavors.filter(f=>/red\s*velvet/i.test(f.name)).map(f=>f.id)]);
+    ids.forEach(id=>{const r=cookieRecipes[id];if(!Array.isArray(r))return;r.forEach(x=>{if(x.materialId===inventoryIdForName('Cocoa'))x.amount=1;if(x.materialId===inventoryIdForName('Colorante rojo'))x.amount=0.5})});
+    settings={...settings,rvCocoaFix:true};
+  }
   if(needsPriceUpdate){
     flavors.forEach(f=>manualCookieCosts[f.id]=35);
     packPrices={pack1:35,pack4:130,pack6:190,pack10:300};
@@ -2305,15 +2326,14 @@ function statusPill(o){
 function initials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'}
 function orderRowHTML(o,withActions=false){
   const f=(o.flavors||[]).map(x=>`${x.qty} ${x.name}`).join(', ');
-  const needsCoord=o.needsCoordination===true&&o.coordinated!==true;
   const main=`<button type="button" class="orow-main" data-order-sheet="${o.id}">
     <div class="avatar">${esc(initials(o.customer))}</div>
     <div style="min-width:0"><div class="name">${esc(o.customer||'Sin nombre')}</div><small>${o.deliveryTime?esc(o.deliveryTime)+' · ':''}${o.cookies||0} galletas${f?' · '+esc(f):''}</small></div>
-    <div class="right"><span class="amt">${money(realTotal(o))}</span>${needsCoord?'<span class="tag coord">📞 Coordinar</span>':''}${statusPill(o).replace(/<span class="tag prep">En preparación<\/span>/,'')}</div>
+    <div class="right"><span class="amt">${money(realTotal(o))}</span>${statusPill(o).replace(/<span class="tag prep">En preparación<\/span>/,'')}</div>
   </button>`;
   const ready=o.status==='Listo', paid=payState(o)==='paid';
-  const actions=(withActions&&(!ready||!paid||needsCoord))?`<div class="orow-actions">${needsCoord?`<button type="button" class="qa-coord" data-quick-coord="${o.id}">📞 Ya coordiné</button>`:''}${!ready?`<button type="button" class="qa-ready" data-quick-ready="${o.id}">✓ Marcar listo</button>`:''}${!paid?`<button type="button" class="qa-pay" data-quick-pay="${o.id}">Marcar pagado</button>`:''}</div>`:'';
-  return `<div class="orow${needsCoord?' needs-coord':''}">${main}${actions}</div>`;
+  const actions=(withActions&&(!ready||!paid))?`<div class="orow-actions">${!ready?`<button type="button" class="qa-ready" data-quick-ready="${o.id}">✓ Marcar listo</button>`:''}${!paid?`<button type="button" class="qa-pay" data-quick-pay="${o.id}">Marcar pagado</button>`:''}</div>`:'';
+  return `<div class="orow">${main}${actions}</div>`;
 }
 function renderOrders(){
   renderBake();
@@ -2342,8 +2362,6 @@ document.addEventListener('click',e=>{
   if(r){const o=orders.find(x=>String(x.id)===r.dataset.quickReady);if(o){const up={...o,status:'Listo'};adjustStockForOrderTransition(o,up);Object.assign(o,up);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll()}return}
   const p=e.target.closest('[data-quick-pay]');
   if(p){const o=orders.find(x=>String(x.id)===p.dataset.quickPay);if(o){o.paid=num(o.total);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll()}return}
-  const c=e.target.closest('[data-quick-coord]');
-  if(c){const o=orders.find(x=>String(x.id)===c.dataset.quickCoord);if(o){o.coordinated=true;saveSharedState();renderAll()}return}
 });
 
 /* ---------- Exportar pedidos a CSV (para base de datos / IA) ---------- */
@@ -2455,7 +2473,7 @@ function openOrderSheet(id){
       <h4>${esc(o.customer||'Sin nombre')}</h4>
       <div style="display:flex;justify-content:space-between;align-items:end;margin-top:8px"><span class="sub">${o.cookies} galletas · ${esc(o.paymentMethod||'')}</span><b style="font-size:24px">${money(realTotal(o))}</b></div>
     </div>
-    <div class="order-tags" style="margin:10px 0">${statusPill(o)}${ready?'<span class="tag ready">✓ Listo</span>':''}${o.coupon?'<span class="tag coupon">Cupón</span>':''}${(o.needsCoordination===true&&o.coordinated!==true)?'<span class="tag coord">📞 Falta coordinar entrega</span>':''}</div>
+    <div class="order-tags" style="margin:10px 0">${statusPill(o)}${ready?'<span class="tag ready">✓ Listo</span>':''}${o.coupon?'<span class="tag coupon">Cupón</span>':''}</div>
     <div class="card" style="margin-top:0">${packLines}${o.freeCookies?`<div class="sheet-line"><div></div><div><b>Galleta de regalo</b></div><b>$0</b></div>`:''}</div>
     <div class="card">${flavorLines||'<div class="empty">Sin sabores</div>'}</div>
     <div class="card">
@@ -2475,20 +2493,16 @@ function openOrderSheet(id){
       <button type="button" class="secondary" data-sheet-payfull style="width:100%;margin-top:8px">Pagó todo (faltan ${money(due)})</button>
     </div>`:''}
     <div class="sheet-actions">
-      ${(o.needsCoordination===true&&o.coordinated!==true)?`<button type="button" class="qa-coord" style="width:100%" data-sheet-coord>📞 Ya coordiné la entrega</button>`:''}
       ${!ready?`<button type="button" class="primary" data-sheet-ready>✓ Marcar listo</button>`:''}
-      ${ps==='paid'?`<button type="button" class="secondary" data-sheet-receipt>🧾 Comprobante de pago</button>`:''}
       <button type="button" class="secondary" data-sheet-doc>Confirmación de pedido</button>
       <button type="button" class="secondary" data-sheet-edit>Editar</button>
       <button type="button" class="danger-btn" data-sheet-del>Eliminar</button>
     </div>`;
   const body=$('#sheetBody');
   body.querySelector('[data-sheet-doc]').onclick=()=>openQuoteDoc(o,'pedido');
-  const rcpt=body.querySelector('[data-sheet-receipt]');if(rcpt)rcpt.onclick=()=>openQuoteDoc(o,'comprobante');
   body.querySelector('[data-sheet-edit]').onclick=()=>{$('#orderSheet').close();openOrder(o)};
   body.querySelector('[data-sheet-del]').onclick=()=>{$('#orderSheet').close();deleteOrder(o.id)};
   const r=body.querySelector('[data-sheet-ready]');if(r)r.onclick=()=>{const up={...o,status:'Listo'};adjustStockForOrderTransition(o,up);Object.assign(o,up);o.paymentStatus=PAY_STATUS[payState(o)];saveSharedState();renderAll();openOrderSheet(o.id)};
-  const coord=body.querySelector('[data-sheet-coord]');if(coord)coord.onclick=()=>{o.coordinated=true;saveSharedState();renderAll();openOrderSheet(o.id)};
   const addp=body.querySelector('[data-sheet-addpay]');if(addp)addp.onclick=()=>{
     const amount=num(body.querySelector('#sheetPayInput')?.value);
     if(amount<=0){alert('Escribe un monto mayor a 0.');return}
@@ -2555,7 +2569,7 @@ $('#clientNewOrder').addEventListener('click',()=>{const name=$('#clientDialogTi
 let quoteFilter='__all';
 function quoteText(q,kind='cotizacion'){
   const L=[];
-  L.push(kind==='comprobante'?'*Comprobante de pago MAGU*':kind==='pedido'?'*Confirmación de pedido MAGU*':'*Cotización MAGU*');
+  L.push(kind==='pedido'?'*Confirmación de pedido MAGU*':'*Cotización MAGU*');
   L.push(`Cliente: ${q.customer}`);
   if(q.deliveryDate)L.push(`Entrega: ${prettyLong(q.deliveryDate)}${q.deliveryTime?' · '+q.deliveryTime:''}`);
   if(q.deliveryPlace)L.push(`Entregar en: ${q.deliveryPlace}`);
@@ -2569,7 +2583,6 @@ function quoteText(q,kind='cotizacion'){
   if(q.extra)L.push(`Envío: +${money(q.extra)}`);
   if(q.discount)L.push(`Descuento: −${money(q.discount)}`);
   L.push(`*Total: ${money(q.total)}*`);
-  if(kind==='comprobante')L.push(`✅ Pagado: ${money(q.paid!=null?q.paid:q.total)}`);
   if(q.paymentMethod!=='Tarjeta'){
     const paidCookies=(q.packs||[]).reduce((s,p)=>s+num(p.qty)*Number(p.size||packById(p.id)?.size||1),0);
     const alt=cardSurchargeFor('Tarjeta',paidCookies,num(q.subtotal));
@@ -2762,7 +2775,7 @@ $('#saveFlavor').addEventListener('click',()=>{
 /* Documento de cotización MAGU (mismo formato que la de Nuvem Coffee Bar, sin condiciones) */
 const MAGU_BANK={name:'Valeria Guardado Cárdenas',bank:'Mercado Pago W',clabe:'7229 6901 3262 6677 78'};
 function quoteDocHTML(q,{logo,qr,flavorName=f=>f.name,availableFlavors=[],shareText='',kind='cotizacion'}={}){
-  const DOCTITLE=kind==='comprobante'?'COMPROBANTE DE PAGO':kind==='pedido'?'CONFIRMACIÓN DE PEDIDO':'COTIZACIÓN', DOCLABEL=kind==='comprobante'?'Comprobante de pago':kind==='pedido'?'Confirmación de pedido':'Cotización';
+  const DOCTITLE=kind==='pedido'?'CONFIRMACIÓN DE PEDIDO':'COTIZACIÓN', DOCLABEL=kind==='pedido'?'Confirmación de pedido':'Cotización';
   const e=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
   const $m=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(Number(n)||0);
   const longDate=s=>s?new Date(String(s).slice(0,10)+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'';
@@ -2773,13 +2786,11 @@ function quoteDocHTML(q,{logo,qr,flavorName=f=>f.name,availableFlavors=[],shareT
   });
   if(q.freeCookies)rows.push(`<tr class="${rows.length%2?'':'alt'}"><td><b>Galleta de regalo</b><small>Cupón CUPONERA</small></td><td class="c">${q.freeCookies}</td><td class="r">$0</td><td class="r strong">$0</td></tr>`);
   const totals=[];
-  const hasExtras=Number(q.cardSurcharge)||Number(q.extra)||Number(q.discount)||Number(q.shippingFee);
+  const hasExtras=Number(q.cardSurcharge)||Number(q.extra)||Number(q.discount);
   if(hasExtras)totals.push(`<div><span>Subtotal</span><span>${$m(q.subtotal)}</span></div>`);
   if(Number(q.cardSurcharge))totals.push(`<div><span>Pago con tarjeta</span><span>+${$m(q.cardSurcharge)}</span></div>`);
-  if(Number(q.shippingFee))totals.push(`<div><span>Envío</span><span>+${$m(q.shippingFee)}</span></div>`);
   if(Number(q.extra))totals.push(`<div><span>Envío</span><span>+${$m(q.extra)}</span></div>`);
   if(Number(q.discount))totals.push(`<div><span>Descuento</span><span>−${$m(q.discount)}</span></div>`);
-  const paidStamp=kind==='comprobante'?`<div class="paid-stamp">✅ PAGADO · ${$m(q.paid!=null?q.paid:q.total)}${q.paymentMethod?' · '+e(q.paymentMethod):''}</div>`:'';
   const fl=(q.flavors||[]).filter(f=>Number(f.qty)>0);
   const flavorBlock=fl.length
     ?`<h2>Sabores del pedido</h2><div class="pills">${fl.map(f=>`<span>${e(flavorName(f))} <i>× ${f.qty}</i></span>`).join('')}</div>`
@@ -2818,7 +2829,7 @@ tbody tr:last-child td{border-bottom:2px solid #011F4D}
 .totals{margin:14px 0 0 auto;width:330px}
 .totals div{display:flex;justify-content:space-between;font-size:16px;padding:4px 18px;color:#2A3F66}
 .totals .grand{background:#011F4D;color:#fff;border-radius:10px;padding:12px 18px;margin-top:8px;font-size:22px;font-weight:700}
-.mxn{font-style:italic;font-size:12px;color:#5D6E8C;margin-top:8px}.paid-stamp{margin:14px auto 0;max-width:330px;text-align:center;background:#EAF5EB;color:#2E6B33;border:2px solid #BEE0C2;border-radius:12px;padding:10px 14px;font-size:16px;font-weight:700;letter-spacing:.02em}
+.mxn{font-style:italic;font-size:12px;color:#5D6E8C;margin-top:8px}
 h2{font-size:20px;margin:20px 0 9px}
 .pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
 .pills span{background:#8DA6D4;border-radius:99px;text-align:center;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap}
@@ -2851,7 +2862,6 @@ h2{font-size:20px;margin:20px 0 9px}
       <tbody>${rows.join('')}</tbody>
     </table></div>
     <div class="totals">${totals.join('')}<div class="grand"><span>Total</span><span>${$m(q.total)}</span></div></div>
-    ${paidStamp}
     <div class="mxn">Precios en pesos mexicanos (MXN).</div>
     ${flavorBlock}
     ${q.notes?`<div class="notes"><b>Notas:</b> ${e(q.notes)}</div>`:''}
@@ -2870,7 +2880,7 @@ h2{font-size:20px;margin:20px 0 9px}
 <script>
 (function(){
   var T=${JSON.stringify(shareText||'')};
-  var NAME=${JSON.stringify((kind==='comprobante'?'Comprobante-pago':kind==='pedido'?'Confirmacion-pedido':'Cotizacion')+'-MAGU.png')};
+  var NAME=${JSON.stringify((kind==='pedido'?'Confirmacion-pedido':'Cotizacion')+'-MAGU.png')};
   var DOC=${JSON.stringify(DOCLABEL+' MAGU')};
   async function makeBlob(){
     if(typeof html2canvas!=='function')return null;
@@ -3418,7 +3428,7 @@ function calcNeeds(){
     const fid=row.querySelector('[data-calc-flavor]').value,qty=int(row.querySelector('[data-calc-qty]').value),factor=Number(row.querySelector('[data-calc-grams]').value||BASE_GRAMS)/BASE_GRAMS;
     if(!fid||qty<=0)return;cookies+=qty;
     const g=doughOf(fid);groups[g]=groups[g]||{need:{},cookies:0,items:[]};groups[g].cookies+=qty;groups[g].items.push({fid,qty,factor});
-    ensureRecipeForFlavor(fid).forEach(r=>{if(r.materialId&&num(r.amount)>0)groups[g].need[r.materialId]=(groups[g].need[r.materialId]||0)+num(r.amount)*qty*factor});
+    Object.entries(cookieIngredients(fid,factor*BASE_GRAMS,g==='Masa normal')).forEach(([id,a])=>groups[g].need[id]=(groups[g].need[id]||0)+a*qty);
   });
   return {groups,cookies};
 }
@@ -3432,33 +3442,69 @@ function baseDoughPerCookie(fid){
 // Masa base por galleta, según el gramaje real:
 // Normal: 90 g → 75 de base (+15 agregado); 45 g → 35 de base (+10 agregado).  base = g*8/9 - 5
 // Avena: toda la galleta es masa (nuez y chispas van mezcladas), así que base = gramaje de la galleta.
-const normalBasePerCookie=g=>g*8/9-5;
+const normalBasePerCookie=g=>g*75/90; // proporcional: 90 g → 75 g de base · 45 g → 37.5 g (la mitad de todo)
+// ===== Cuánto lleva UNA galleta =====
+// Agregados (chispas, Oreo, Nutella, Lotus, nuez): en 90 g van EXACTO como en la receta;
+//   en 45 g va la mitad (45 g es la mitad de todo).
+// Cocoa y colorante (pintan la masa del Red Velvet): exactos en 90 g y la mitad en 45 g.
+// Masa base (harina, mantequilla, huevo…): lo que falte para que la galleta pese exacto 90 g o 45 g.
+// Avena: todo va mezclado; la receta se ajusta para que la galleta pese exacto su gramaje.
+const DOUGH_ADDITIVES=['Cocoa','Colorante rojo'];
+function isDoughAdditive(id){return DOUGH_ADDITIVES.some(n=>inventoryIdForName(n)===id)}
+function cookieParts(fid,grams,isNormal){
+  const rows=ensureRecipeForFlavor(fid).filter(r=>r.materialId&&num(r.amount)>0);
+  const isPza=r=>materialById(r.materialId)?.unit==='pza';
+  const plain={},extras={},pza={};
+  const add=(o,id,a)=>{o[id]=(o[id]||0)+a};
+  rows.filter(isPza).forEach(r=>add(pza,r.materialId,num(r.amount)*grams/BASE_GRAMS));
+  const real=rows.filter(r=>!isPza(r));
+  if(!isNormal){
+    const sum=real.reduce((s,r)=>s+num(r.amount),0);
+    real.forEach(r=>add(plain,r.materialId,sum>0?num(r.amount)*grams/sum:num(r.amount)*grams/BASE_GRAMS));
+    return {plain,extras,pza};
+  }
+  const addScale=(grams-normalBasePerCookie(grams))/(BASE_GRAMS-normalBasePerCookie(BASE_GRAMS)); // 90→1 · 45→1/2
+  const doughScale=normalBasePerCookie(grams)/normalBasePerCookie(BASE_GRAMS);                    // 90→1 · 45→1/2
+  let used=0;
+  real.forEach(r=>{
+    if(isDoughAdditive(r.materialId)){const a=num(r.amount)*doughScale;add(extras,r.materialId,a);used+=a}
+    else if(isMixIn(r.materialId)){const a=num(r.amount)*addScale;add(extras,r.materialId,a);used+=a}
+  });
+  const base=real.filter(r=>!isMixIn(r.materialId)&&!isDoughAdditive(r.materialId));
+  const bSum=base.reduce((s,r)=>s+num(r.amount),0),target=Math.max(0,grams-used);
+  base.forEach(r=>add(plain,r.materialId,bSum>0?num(r.amount)*target/bSum:0));
+  return {plain,extras,pza};
+}
+function cookieIngredients(fid,grams,isNormal){
+  const p=cookieParts(fid,grams,isNormal),out={};
+  [p.plain,p.extras,p.pza].forEach(o=>Object.entries(o).forEach(([id,a])=>out[id]=(out[id]||0)+a));
+  return out;
+}
 function splitHTML(g,gname){
+  const isNormal=gname==='Masa normal';
   const per={};
   g.items.forEach(({fid,qty,factor})=>{
-    const k=fid+'|'+factor;per[k]=per[k]||{fid,factor,qty:0};per[k].qty+=qty;
+    const grams=Math.round(factor*BASE_GRAMS);
+    per[fid]=per[fid]||{fid,sizes:{},plain:0,extras:{},total:0};
+    const x=per[fid];x.sizes[grams]=(x.sizes[grams]||0)+qty;
+    const parts=cookieParts(fid,factor*BASE_GRAMS,isNormal);
+    Object.values(parts.plain).forEach(a=>x.plain+=a*qty);
+    Object.entries(parts.extras).forEach(([id,a])=>x.extras[id]=(x.extras[id]||0)+a*qty);
+    x.total+=factor*BASE_GRAMS*qty;
   });
-  const list=Object.values(per).map(x=>{
-    const grams=x.factor*BASE_GRAMS;
-    const isNormal=gname==='Masa normal';
-    const base=isNormal?normalBasePerCookie(grams):grams;
-    const dough=base*x.qty;
-    // Agregado = peso de la galleta − base, repartido entre los mix-ins (chispas, oreo, etc.)
-    // para que base + agregado cuadre con el peso. En avena ya va mezclado en la masa.
-    let mix=[];
-    if(isNormal){
-      const rows=ensureRecipeForFlavor(x.fid).filter(r=>isMixIn(r.materialId)&&num(r.amount)>0);
-      const recipeTotal=rows.reduce((s,r)=>s+num(r.amount),0);
-      const addTotal=Math.max(0,grams-base);
-      mix=rows.map(r=>{const m=materialById(r.materialId);if(!m)return '';const share=recipeTotal>0?num(r.amount)/recipeTotal:0;return `${esc(recipeIngredientName(m.name))} ${batchQtyLabel(addTotal*share*x.qty,m.unit)}`}).filter(Boolean);
-    }
-    return {...x,dough,mix,name:flavorById(x.fid)?.name||'Sabor'};
-  });
-  const total=list.reduce((s,x)=>s+x.dough,0);
-  if(!total)return '';
+  const list=Object.values(per).map(x=>({...x,name:flavorById(x.fid)?.name||'Sabor',count:Object.values(x.sizes).reduce((s,n)=>s+n,0)})).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  const plainTotal=list.reduce((s,x)=>s+x.plain,0),grand=list.reduce((s,x)=>s+x.total,0);
+  if(!grand)return '';
+  const gfmt=n=>Math.round(n).toLocaleString('es-MX')+' g';
+  const xfmt=(n,u)=>u==='g'||!u?(n<10?(Math.round(n*10)/10).toLocaleString('es-MX'):Math.round(n).toLocaleString('es-MX'))+' g':batchQtyLabel(n,u);
+  const short=n=>({'Chispas sin azúcar':'Chispas','Colorante rojo':'Colorante'}[n]||n);
   return `<div class="split-box">
-    <div class="split-total"><span>Masa base</span><b>${Math.round(total).toLocaleString('es-MX')} g</b></div>
-    ${list.map(x=>`<div class="split-row"><div><b>${esc(x.name)}</b><small>${x.qty} × ${Math.round(x.factor*BASE_GRAMS)} g${x.mix.length?' · agregar '+x.mix.join(', '):''}</small></div><span>${Math.round(x.dough).toLocaleString('es-MX')} g</span></div>`).join('')}
+    <div class="split-total"><span>${isNormal?'Masa base':'Masa de avena'}${isNormal?`<small>${gfmt(grand)} ya con agregados</small>`:''}</span><b>${gfmt(isNormal?plainTotal:grand)}</b></div>
+    ${list.map(x=>{
+      const sizes=Object.keys(x.sizes).map(Number).sort((a,b)=>b-a).map(s=>`${x.sizes[s]} × ${s} g`).join(' · ');
+      const ex=Object.entries(x.extras).sort((a,b)=>b[1]-a[1]).map(([id,a])=>{const m=materialById(id);return m?`${esc(short(recipeIngredientName(m.name)))} ${xfmt(a,m.unit)}`:''}).filter(Boolean);
+      return `<div class="sflav"><div class="sflav-top"><b>${esc(x.name)}</b><span>${gfmt(x.total)}</span></div><div class="sflav-sizes">${sizes}</div>${isNormal?`<div class="sflav-mix">Masa ${gfmt(x.plain)}${ex.length?' · '+ex.join(' · '):''}</div>`:''}</div>`;
+    }).join('')}
   </div>`;
 }
 function renderCalc(){
